@@ -1,5 +1,8 @@
 import http.server, socketserver, os, json, urllib.parse, html
-os.chdir(os.path.expanduser("~/WILO-WEB"))
+import os as _o
+try:
+ _o.chdir(_o.path.expanduser("~/WILO-WEB"))
+except: pass
 PORT=int(os.environ.get("PORT",8000))
 def load(n):
     try: return json.load(open(n,encoding="utf-8"))

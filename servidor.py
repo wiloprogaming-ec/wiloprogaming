@@ -46,23 +46,19 @@ class H(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
     def do_POST(self):
         if self.path=='/subir_foto':
-            import cgi
-            form=cgi.FieldStorage(fp=self.rfile, headers=self.headers, environ={'REQUEST_METHOD':'POST','CONTENT_TYPE':self.headers.get('Content-Type')})
-            ff=form.getvalue('foto')
-            f=ff[0] if isinstance(ff,list) else ff
-            # si el primero esta vacio, agarra el segundo
-            import io as _io
             try:
-             _d=f.file.read()
-            except: _d=b''
-            if not _d and isinstance(ff,list) and len(ff)>1:
-             f=ff[1]
-             try: _d=f.file.read()
-             except: _d=b''
-            # guardamos _d directo abajo
-            if f.filename and _d:
-             open('wilo_foto.jpg','wb').write(_d)
-             u=users(); cur=u.get('wilo',{}); cur['foto']='wilo_foto.jpg'; u['wilo']=cur; save('usuarios.json',u)
+                import cgi
+                form=cgi.FieldStorage(fp=self.rfile, headers=self.headers, environ={'REQUEST_METHOD':'POST','CONTENT_TYPE':self.headers.get('Content-Type')})
+                item=form['foto'] if 'foto' in form else None
+                if isinstance(item, list):
+                    item = next((x for x in item if getattr(x,'filename',None)), item[0] if item else None)
+                if item is not None and getattr(item,'filename',None):
+                    data=item.file.read()
+                    if data:
+                        open('wilo_foto.jpg','wb').write(data)
+                        u=users(); cur=u.get('wilo',{}); cur['foto']='wilo_foto.jpg'; u['wilo']=cur; save('usuarios.json',u)
+            except Exception as e:
+                print('ERROR FOTO:', e)
             self.send_response(303); self.send_header('Location','/perfil'); self.end_headers(); return
         ln=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(ln).decode())
         u=users(); cur=u.get("wilo",{}); cur.update({k:v[0] for k,v in d.items() if k in ["color","juego","rango","rol","frase","bio","cancion"]}); u["wilo"]=cur; save("usuarios.json",u)

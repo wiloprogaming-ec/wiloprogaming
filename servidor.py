@@ -1,6 +1,6 @@
 import http.server, socketserver, os, json, urllib.parse, html
 os.chdir(os.path.expanduser("~/WILO-WEB"))
-PORT=8000
+PORT=int(os.environ.get("PORT",8000))
 def load(n):
     try: return json.load(open(n,encoding="utf-8"))
     except: return {}
@@ -45,5 +45,5 @@ class H(http.server.SimpleHTTPRequestHandler):
         ln=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(ln).decode())
         u=users(); cur=u.get("wilo",{}); cur.update({k:v[0] for k,v in d.items() if k in ["color","juego","rango","rol","frase","bio","cancion"]}); u["wilo"]=cur; save("usuarios.json",u)
         self.send_response(303);self.send_header("Location","/perfil");self.end_headers()
-print("WILOPROGAMING V5 PERFIL SUPER PRENDIDO en 8000")
-socketserver.TCPServer(("",8000),H).serve_forever()
+print("WILOPROGAMING V5 PERFIL SUPER PRENDIDO en PORT")
+socketserver.TCPServer(("",PORT),H).serve_forever()

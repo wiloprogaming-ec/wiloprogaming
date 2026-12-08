@@ -48,10 +48,21 @@ class H(http.server.SimpleHTTPRequestHandler):
         if self.path=='/subir_foto':
             import cgi
             form=cgi.FieldStorage(fp=self.rfile, headers=self.headers, environ={'REQUEST_METHOD':'POST','CONTENT_TYPE':self.headers.get('Content-Type')})
-            f=form['foto']
-            if f.filename:
-                data=f.file.read(); open('wilo_foto.jpg','wb').write(data)
-                u=users(); cur=u.get('wilo',{}); cur['foto']='wilo_foto.jpg'; u['wilo']=cur; save('usuarios.json',u)
+            ff=form['foto']
+            f=ff[0] if isinstance(ff,list) else ff
+            # si el primero esta vacio, agarra el segundo
+            import io as _io
+            try:
+             _d=f.file.read()
+            except: _d=b''
+            if not _d and isinstance(ff,list) and len(ff)>1:
+             f=ff[1]
+             try: _d=f.file.read()
+             except: _d=b''
+            # guardamos _d directo abajo
+            if f.filename and _d:
+             open('wilo_foto.jpg','wb').write(_d)
+             u=users(); cur=u.get('wilo',{}); cur['foto']='wilo_foto.jpg'; u['wilo']=cur; save('usuarios.json',u)
             self.send_response(303); self.send_header('Location','/perfil'); self.end_headers(); return
         ln=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(ln).decode())
         u=users(); cur=u.get("wilo",{}); cur.update({k:v[0] for k,v in d.items() if k in ["color","juego","rango","rol","frase","bio","cancion"]}); u["wilo"]=cur; save("usuarios.json",u)

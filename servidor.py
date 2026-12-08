@@ -1,105 +1,49 @@
-import http.server, socketserver, os, base64, urllib.parse, html
+import http.server, socketserver, os, json, urllib.parse, html
 os.chdir(os.path.expanduser("~/WILO-WEB"))
-os.makedirs("musica", exist_ok=True)
-USER="wilo"; PASS="wilo123"
-# PRINCIPAL - NO SE TOCA, QUEDA HERMOSA COMO ESTA
-CSS="<style>body{background:#0a0a0a;color:white;font-family:sans-serif;text-align:center;margin:0;padding:15px}h1{font-size:36px;background:linear-gradient(90deg,#00ff88,#00ccff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.nav a{background:#222;color:white;text-decoration:none;padding:10px 14px;border-radius:20px;font-size:14px}.card{background:#1a1a1a;border-radius:20px;padding:18px;margin:14px auto;max-width:430px;border:1px solid #333;text-align:left}.btn{display:block;background:#00ff88;color:black;font-weight:bold;text-decoration:none;padding:14px;border-radius:15px;margin:10px auto;max-width:430px}audio{width:100%;margin-top:10px}input{width:90%;padding:14px;border-radius:12px;border:none;background:#222;color:white;margin:5px 0}button{background:#00ff88;padding:13px 20px;border-radius:12px;font-weight:bold;border:none}.msg{background:#222;padding:11px;border-radius:14px;margin:7px 0;text-align:left}.msg b{color:#00ff88}.small{color:#aaa;font-size:13px}.search{background:#222;border:1px solid #333;color:white;padding:13px;border-radius:15px;width:90%;margin:10px 0}</style>"
-NAV="<div class='nav'><a href='/'>🏠 INICIO</a><a href='/musica'>🎵 RADIO</a><a href='/chat'>💬 CHAT</a><a href='/subir'>📤 SUBIR</a><a href='/archivos'>📁 ARCHIVOS</a><a href='/control'>📱 CONTROL</a></div>"
-def head(t): return f"<html><head><meta name='viewport' content='width=device-width, initial-scale=1'>{CSS}</head><body><h1>🔥 WILO WEB 🔥</h1>{NAV}"
+PORT=8000
+def load(n):
+    try: return json.load(open(n,encoding="utf-8"))
+    except: return {}
+def save(n,d): json.dump(d,open(n,"w",encoding="utf-8"),ensure_ascii=False,indent=2)
+def users(): return load("usuarios.json")
+def get_u():
+    u=users(); return u.get("wilo", {"nombre":"WILO 👑","bio":"👑 Dueño de WILOPROGAMING","foto":"","verificado":True,"color":"#ffcc00","juego":"Free Fire","rango":"Heroico","rol":"Rusher","frase":"No juego por jugar, juego para ganar","cancion":"","nivel":12,"racha":7})
+CSS="<style>body{background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:12px}.card{background:#1a1a1a;border-radius:20px;padding:18px;margin:12px auto;max-width:430px;border:1px solid #333;text-align:left}.btn{display:block;background:#00ff88;color:#000;font-weight:bold;text-decoration:none;padding:14px;border-radius:15px;margin:10px auto;max-width:430px}.gold{color:#ffcc00}.crown{font-size:28px;animation:brilla 1.2s infinite}@keyframes brilla{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}input,select{width:92%;padding:13px;border-radius:12px;border:none;background:#222;color:#fff;margin:6px 0}button{background:#ffcc00;padding:13px 20px;border-radius:12px;font-weight:bold;border:none;width:100%}.marco-ver{border:4px solid #ffcc00;box-shadow:0 0 20px #ffcc00;border-radius:50%}.marco{border:3px solid #00ff88;border-radius:50%}.badge{background:#ffcc00;color:#000;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold}</style>"
+def head(t,u=None):
+    c=u.get("color","#ffcc00") if u else "#ffcc00"
+    return f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>{CSS}</head><body><h1 style='color:{c}'>🔥 WILOPROGAMING 🔥</h1><div><a href='/' style='color:#fff'>🏠 INICIO</a> | <a href='/perfil' style='color:#fff'>👤 MI PERFIL</a> | <a href='/editar' style='color:#fff'>✏️ EDITAR</a> | <a href='/buscar' style='color:#fff'>🔍 BUSCAR</a></div>"
 class H(http.server.SimpleHTTPRequestHandler):
-    def check(self):
-        auth=self.headers.get('Authorization')
-        if not auth: return False
-        try:
-            u,p=base64.b64decode(auth.split()[1]).decode().split(":")
-            return u==USER and p==PASS
-        except: return False
     def do_GET(self):
-        if not self.check():
-            self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="WILO"'); self.end_headers(); self.wfile.write(b"Pon clave WILO"); return
-        # PRINCIPAL - IGUALITA, NO SE TOCA
+        u=get_u(); ver=u.get("verificado",False)
         if self.path=="/":
-            self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers()
-            self.wfile.write((head("WILO")+f"<p class='small'>Tu nube mundial - Quito 2026</p><div class='card'><h2>🎵 TU MUNDO WILO</h2><p>Musica, chat, archivos, todo en un lugar.</p></div><a class='btn' href='/musica'>▶️ MI RADIO</a><a class='btn' style='background:#00ccff' href='/chat'>💬 CHAT REAL</a><a class='btn' style='background:#ffcc00' href='/subir'>📤 SUBIR ARCHIVO</a><a class='btn' style='background:#ff55aa;color:white' href='/archivos'>📁 VER ARCHIVOS</a></body></html>").encode()); return
-        # RADIO / MUSICA - MEJORADA
-        if self.path in ["/musica","/musica/"]:
-            files=sorted([f for f in os.listdir("musica") if f.lower().endswith(".mp3")])
-            h=head("RADIO")+f"<h2>🎵 MI RADIO WILO</h2><p class='small'>{len(files)} canciones - Toca PLAY y suena</p><input class='search' id='b' placeholder='🔍 Buscar cancion...' onkeyup=\"let v=this.value.toLowerCase();document.querySelectorAll('.song').forEach(s=>s.style.display=s.innerText.toLowerCase().includes(v)?'block':'none')\">"
-            for i,f in enumerate(files):
-                url="/musica/"+urllib.parse.quote(f)
-                h+=f"<div class='card song'><div style='display:flex;gap:10px;align-items:center'><div style='background:linear-gradient(135deg,#00ff88,#00ccff);width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px'>🎵</div><div><b>{html.escape(f[:55])}</b><br><span class='small'>Cancion {i+1} - WILO RADIO</span></div></div><audio controls src='{url}' preload='none' style='margin-top:12px'></audio><a href='{url}' download style='color:#00ff88;font-size:14px'>⬇️ Descargar</a></div>"
-            if not files: h+="<div class='card'>No hay musica aun, Wilo. Sube en SUBIR.</div>"
-            h+="</body></html>"; self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(h.encode()); return
-        # CHAT - MEJORADO
-        if self.path in ["/chat","/chat.html"]:
-            msgs=""
-            if os.path.exists("chat.txt"):
-                for line in open("chat.txt",encoding="utf-8",errors="ignore").read().strip().split("\n")[-40:]:
-                    if line.strip(): msgs+=f"<div class='msg'><b>WILO 👉</b> {html.escape(line)}</div>"
-            h=head("CHAT")+f"<h2>💬 CHAT WILO</h2><p class='small'>Chat real, se guarda todo</p><div class='card'><form method='POST' action='/chat'><input name='m' placeholder='Escribe algo, Wilo...' required><br><button>💬 ENVIAR</button></form></div><div class='card'><h3>💬 Conversacion</h3>{msgs if msgs else '<p class=small>Aun no hay mensajes. Se el primero, Wilo.</p>'}</div><a class='btn' style='background:#00ccff' href='/chat'>🔄 Actualizar</a></body></html>"
-            self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(h.encode()); return
-        # SUBIR - MEJORADO
-        if self.path in ["/subir","/subir/"]:
-            h=head("SUBIR")+f"<h2>📤 SUBIR A WILO WEB</h2><div class='card' style='text-align:center'><div style='font-size:50px'>📤</div><h3>Sube tu archivo</h3><p class='small'>Musica, fotos, videos, lo que quieras. Se guarda en tu servidor.</p><form method='POST' action='/subir' enctype='multipart/form-data'><input type='file' name='f' required style='background:#222;padding:15px'><br><br><button style='width:100%;font-size:16px'>🚀 SUBIR AHORA</button></form></div><div class='card'><b>Tips WILO:</b><br><span class='small'>• Si subes MP3, aparece en RADIO<br>• Si subes foto/video, aparece en ARCHIVOS<br>• Maximo sin limite, es tu servidor</span></div></body></html>"
-            self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(h.encode()); return
-        if self.path in ["/archivos","/archivos/"]:
-            files=sorted([f for f in os.listdir(".") if os.path.isfile(f) and not f.startswith(".") and f not in ["servidor.py","chat.txt"]])
-            h=head("ARCHIVOS")+f"<h2>📁 ARCHIVOS</h2>"
-            for f in files: h+=f"<div class='card'>📄 {html.escape(f)}<br><a href='/{urllib.parse.quote(f)}' download style='color:#00ff88'>⬇️ Descargar</a></div>"
-            h+="</body></html>"; self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(h.encode()); return
-
-        # CONTROL WILO - SOLO TUS SCRIPTS, SOLO CON TU CLAVE
-        if self.path in ["/control","/control/"]:
-            self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers()
-            h = head("CONTROL")+f"<h2>📱 CONTROL WILO</h2><p class='small'>Solo para TUS celulares o con permiso del dueño. Elige y dale clic.</p><div class='card'><h3>📱 Celulares conectados</h3><p class='small'>Si no sale ninguno, conecta con adb connect primero en Termux.</p><a class='btn' style='background:#00ccff' href='/api/devices'>🔄 Ver celulares conectados</a></div><div class='card'><h3>🤖 Configurar con 1 clic</h3><p class='small'>Solo AUTO TODO, Wilo. Hace todo solo.</p><p class='small'>Toca el botón y espera 20 segundos sin desconectar.</p><a class='btn' style='background:#ffcc00' href='/api/run?script=auto-todo.sh'>🤖 AUTO TODO - Hace todo solo</a></div><div class='card'><p class='small'>✅ Lo que hace TODO EN UNO: Velocidad, densidad 340, anti-espia, bateria.<br>✅ Lo que hace ANTI ESPIA: Bloquea portapapeles / sensores a Facebook, TikTok, Instagram, WhatsApp, YouTube.</p></div></body></html>"
-            self.wfile.write(h.encode()); return
-        if self.path=="/api/devices":
-            import subprocess as sp
-            try:
-                r=sp.run("adb devices", shell=True, capture_output=True, text=True, timeout=8)
-                out=r.stdout+r.stderr
-            except Exception as e: out=str(e)
-            self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers()
-            self.wfile.write((head("DEVICES")+f"<div class='card'><h3>📱 Dispositivos</h3><pre style='color:#00ff88;white-space:pre-wrap'>{html.escape(out)}</pre></div><a class='btn' href='/control'>Volver a CONTROL</a></body></html>").encode()); return
-        if self.path.startswith("/api/run"):
-            import subprocess as sp, urllib.parse as up
-            q=up.urlparse(self.path).query
-            script=up.parse_qs(q).get("script",[""])[0]
-            # SOLO estos 2 scripts, nada más. Seguridad WILO.
-            if script not in ["todo-en-uno.sh","anti-espia.sh","auto-todo.sh"]:
-                self.send_response(403); self.end_headers(); self.wfile.write(b"Script no permitido"); return
-            ruta=os.path.expanduser(f"~/scripts-wilo/{script}")
-            try:
-                r=sp.run(f"bash {ruta}", shell=True, capture_output=True, text=True, timeout=60)
-                out=(r.stdout+r.stderr)[-3000:]
-            except Exception as e: out=str(e)
-            self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers()
-            self.wfile.write((head("OK")+f"<div class='card' style='text-align:center'><div style='font-size:50px'>✅</div><h2>LISTO WILO!</h2><p>Se ejecutó {html.escape(script)}</p></div><div class='card'><pre style='color:#00ff88;white-space:pre-wrap'>{html.escape(out)}</pre></div><a class='btn' href='/control'>Volver a CONTROL</a></body></html>").encode()); return
+            corona="<div class='crown'>👑</div>" if ver else ""
+            nom=f"<span class='gold'><b>{html.escape(u.get('nombre','WILO'))} 👑 VERIFICADO WILO</b></span>" if ver else f"<b>{html.escape(u.get('nombre','WILO'))}</b>"
+            foto=u.get("foto","")
+            foto_html=f"<img src='/{foto}' width='110' height='110' class='{'marco-ver' if ver else 'marco'}'>" if foto and os.path.exists(foto) else "<div style='font-size:60px'>👤</div>"
+            badges=" ".join([f"<span class='badge'>{b}</span>" for b in ["🔥 RACHA "+str(u.get("racha",7))+" DÍAS","⭐ NIVEL "+str(u.get("nivel",12)),"🏅 FUNDADOR"]]) if ver else f"<span class='badge'>🔥 RACHA {u.get('racha',7)} DÍAS</span> <span class='badge'>⭐ NIVEL {u.get('nivel',12)}</span>"
+            musica=f"<p>🎵 Tu canción: {html.escape(u.get('cancion',''))}</p><audio controls src='/musica/{html.escape(u.get('cancion',''))}' style='width:100%'></audio>" if ver and u.get("cancion") else ""
+            h=head("INICIO",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'>{corona}{foto_html}<h2>{nom}</h2><p>{html.escape(u.get('frase',''))}</p><p>{html.escape(u.get('bio',''))}</p><p>{badges}</p><p>🎮 {html.escape(u.get('juego',''))} | 🏆 {html.escape(u.get('rango',''))} | ⚔️ {html.escape(u.get('rol',''))}</p>{musica}</div><a class='btn' href='/perfil'>👤 VER MI PERFIL SÚPER</a><a class='btn' style='background:#ffcc00' href='/editar'>✏️ PERSONALIZAR MI PERFIL</a><div class='card'><h3>👑 ¿Quieres tu Corona?</h3><p>La Corona Dorada es solo para VERIFICADOS WILO. Música, tema animado, nombre dorado y salir primero en buscar.</p><a class='btn' style='background:#ffcc00' href='/quiero-corona'>👑 QUIERO MI CORONA</a></div></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
+        if self.path=="/perfil":
+            ver2=ver; nom2=f"<span class='gold'><b>{html.escape(u.get('nombre',''))} 👑</b></span>" if ver2 else html.escape(u.get("nombre",""))
+            h=head("PERFIL",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'><h2>👤 PERFIL SÚPER</h2><h2>{nom2}</h2><p>🎨 Color: {html.escape(u.get('color',''))}</p><p>🎮 Juego: {html.escape(u.get('juego',''))}</p><p>🏆 Rango: {html.escape(u.get('rango',''))}</p><p>⚔️ Rol: {html.escape(u.get('rol',''))}</p><p>📝 Frase: {html.escape(u.get('frase',''))}</p><p>📖 Bio: {html.escape(u.get('bio',''))}</p><p>🔥 Racha: {u.get('racha',7)} días | ⭐ Nivel: {u.get('nivel',12)}</p>{'<p>👑 <b>VERIFICADO WILO - Corona Dorada Activa</b><br>✅ Música ✅ Tema Animado ✅ Nombre Dorado ✅ Primero en Buscar</p>' if ver2 else '<p>🔒 No verificado - <a href=/quiero-corona style=color:#ffcc00>Quiero mi Corona</a></p>'}</div><a class='btn' href='/editar'>✏️ EDITAR PERFIL</a><a class='btn' href='/'>🏠 VOLVER</a></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
+        if self.path=="/editar":
+            h=head("EDITAR",u)+f"<div class='card'><h2>✏️ PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
+            if ver: h+=f"<div style='background:#2a2200;padding:12px;border-radius:12px;border:1px solid #ffcc00'><h3>👑 SOLO VERIFICADOS</h3><label>🎵 Tu Canción (nombre del mp3 en /musica)</label><input name='cancion' value='{html.escape(u.get('cancion',''))}' placeholder='ej: mi-cancion.mp3'></div>"
+            h+="<button>💾 GUARDAR MI PERFIL SÚPER</button></form></div><a class='btn' href='/perfil'>Ver Perfil</a></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
+        if self.path=="/buscar":
+            h=head("BUSCAR",u)+f"<div class='card'><h2>🔍 BUSCAR</h2><p>👑 Los Verificados salen primero</p><div style='border:2px solid #ffcc00;padding:12px;border-radius:15px'><b class='gold'>{html.escape(u.get('nombre','WILO'))} 👑 VERIFICADO</b><br><span>🎮 {html.escape(u.get('juego',''))} - 🏆 {html.escape(u.get('rango',''))}</span></div></div><a class='btn' href='/'>Volver</a></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
+        if self.path=="/quiero-corona":
+            c=load("quiero_corona.json"); c["total"]=c.get("total",0)+1; save("quiero_corona.json",c)
+            h=head("CORONA",u)+f"<div class='card' style='text-align:center'><div class='crown'>👑</div><h2>¡ANOTADO, GAMER!</h2><p>Ya eres el # {c['total']} que quiere su Corona Dorada.</p><p>WILO te avisará cuando se active el Verificado.</p></div><a class='btn' href='/'>Volver</a></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         return super().do_GET()
     def do_POST(self):
-        if not self.check():
-            self.send_response(401); self.end_headers(); return
-        if self.path=="/chat":
-            import urllib.parse as up2
-            ln=int(self.headers.get('Content-Length',0) or 0)
-            body=self.rfile.read(ln).decode(errors='ignore')
-            m=up2.parse_qs(body).get('m',[''])[0].strip()[:300]
-            if m: open("chat.txt","a",encoding="utf-8").write(m+"\n")
-            self.send_response(303); self.send_header("Location","/chat"); self.end_headers(); return
-        if self.path=="/subir":
-            import re
-            ln=int(self.headers.get('Content-Length',0) or 0)
-            data=self.rfile.read(ln)
-            # Busca el nombre del archivo y el contenido
-            m=re.search(rb'filename="([^"]+)"', data)
-            if m:
-                fn=os.path.basename(m.group(1).decode(errors='ignore'))
-                # El contenido viene después de doble salto de linea
-                parts=data.split(b'\r\n\r\n',1)
-                if len(parts)>1:
-                    content=parts[1].rsplit(b'\r\n--',1)[0]
-                    open(fn,'wb').write(content)
-            self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write((head("OK")+f"<div class='card' style='text-align:center'><div style='font-size:50px'>✅</div><h2>SUBIDO WILO!</h2><p>Ya quedo guardado.</p></div><a class='btn' href='/archivos'>Ver archivos</a><a class='btn' style='background:#00ccff' href='/'>Volver</a></body></html>").encode()); return
-PORT=8888
-socketserver.ThreadingTCPServer.allow_reuse_address=True
-socketserver.ThreadingTCPServer(("0.0.0.0",PORT),H).serve_forever()
+        ln=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(ln).decode())
+        u=users(); cur=u.get("wilo",{}); cur.update({k:v[0] for k,v in d.items() if k in ["color","juego","rango","rol","frase","bio","cancion"]}); u["wilo"]=cur; save("usuarios.json",u)
+        self.send_response(303);self.send_header("Location","/perfil");self.end_headers()
+print("WILOPROGAMING V5 PERFIL SUPER PRENDIDO en 8000")
+socketserver.TCPServer(("",8000),H).serve_forever()

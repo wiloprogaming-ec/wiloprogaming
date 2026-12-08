@@ -1,1 +1,15 @@
-{"wilo": {"user": "wilo", "nombre": "WILO \ud83d\udc51", "pass": "bdf6ac2721525909b237fbbbad61c3c21d01b4daa25bc83dbee5d0121fa4621a", "bio": "\ud83d\udc51 Due\u00f1o de WILOPROGAMING", "foto": "wilo_0_IMG-20261204-WA3313.jpg", "verificado": true, "seguidores": [], "color": "#ffcc00"}}
+{
+  "wilo": {
+    "user": "wilo",
+    "nombre": "WILO 👑",
+    "pass": "bdf6ac2721525909b237fbbbad61c3c21d01b4daa25bc83dbee5d0121fa4621a",
+    "bio": "👑 Dueño de WILOPROGAMING",
+    "foto": "wilo_0_IMG-20261204-WA3313.jpg",
+    "verificado": true,
+    "seguidores": [],
+    "color": "#ffcc00",
+    "juego": "Free Fire",
+    "rango": "Bronce",
+    "rol": "Rusher"
+  }
+}

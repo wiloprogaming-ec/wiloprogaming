@@ -41,6 +41,9 @@ class H(http.server.SimpleHTTPRequestHandler):
         if self.path=="/perfil":
             ver2=ver; nom2=f"<span class='gold'><b>{html.escape(u.get('nombre',''))} 👑</b></span>" if ver2 else html.escape(u.get("nombre",""))
             h=head("PERFIL",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'><h2><img class='avatar-wilo' src='/foto' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'> PERFIL SÚPER</h2><h2>{nom2}</h2><p>🎨 Color: {html.escape(u.get('color',''))}</p><p>🎮 Juego: {html.escape(u.get('juego',''))}</p><p>🏆 Rango: {html.escape(u.get('rango',''))}</p><p>⚔️ Rol: {html.escape(u.get('rol',''))}</p><p>📝 Frase: {html.escape(u.get('frase',''))}</p><p>📖 Bio: {html.escape(u.get('bio',''))}</p><p>🔥 Racha: {u.get('racha',7)} días | ⭐ Nivel: {u.get('nivel',12)}</p>{'<p>👑 <b>VERIFICADO WILO - Corona Dorada Activa</b><br>✅ Música ✅ Tema Animado ✅ Nombre Dorado ✅ Primero en Buscar</p>' if ver2 else '<p>🔒 No verificado - <a href=/quiero-corona style=color:#ffcc00>Quiero mi Corona</a></p>'}</div><a class='btn' href='/editar'>✏️ EDITAR PERFIL</a><a class='btn' href='/'>🏠 VOLVER</a></body></html>"
+            # AVATAR_EN_PERFIL
+            if u.get('avatar_emo'):
+                h=h.replace('PERFIL SÚPER', 'PERFIL SÚPER</h2><p style="text-align:center;font-size:70px">'+u.get('avatar_emo')+'</p><p style="text-align:center">Avatar: '+u.get('avatar','')+'</p><h2 style="display:none">')
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path.startswith("/elegir/"):
             try:

@@ -53,12 +53,12 @@ AVATARES=[
 {'id':'faraon-pro','nom':'FARAON PRO','emo':'🏺','col':'#ffcc00','tipo':'$1.99 PAGO'},
 {'id':'samurai-pro','nom':'SAMURAI PRO','emo':'⚔️','col':'#ff0000','tipo':'$1.99 PAGO'},
 {'id':'fuego-rosa-pro','nom':'FUEGO ROSA PRO','emo':'💥','col':'#ff0055','tipo':'$1.99 PAGO'},
-{'id':'galaxia-pro','nom':'GALAXIA PRO','emo':'🌌','col':'#7b00ff','tipo':'$1.99 PAGO'},
+{'id':'galaxia-pro','nom':'GALAXIA EXCLUSIVO $3.99 PRO 3D PRO','emo':'🌌','col':'#7b00ff','tipo':'$1.99 PAGO'},
 # 5 VERIFICADOS MAS PRO - CON FUNCIONES ESPECIALES Y ANIMADOS - SOLO VERIFICADOS
 {'id':'wilo-verificado','nom':'WILO VERIFICADO DIOS','emo':'👑','col':'#ffcc00','tipo':'$4.99 VERIFICADO'},
 {'id':'diamond-vip-ver','nom':'DIAMOND VERIFICADO','emo':'💎','col':'#00ccff','tipo':'$4.99 VERIFICADO'},
 {'id':'legend-verificado','nom':'LEGEND VERIFICADO','emo':'✅','col':'#000000','tipo':'$4.99 VERIFICADO'},
-{'id':'reina-galaxia-ver','nom':'REINA GALAXIA VERIFICADA','emo':'👸','col':'#7b00ff','tipo':'$4.99 VERIFICADO'},
+{'id':'reina-galaxia-ver','nom':'REINA GALAXIA EXCLUSIVO $3.99 PRO 3D VERIFICADA','emo':'👸','col':'#7b00ff','tipo':'$4.99 VERIFICADO'},
 {'id':'rey-inmortal-ver','nom':'REY INMORTAL VERIFICADO','emo':'♛','col':'#ffcc00','tipo':'$4.99 VERIFICADO'},
 ]
 JS_SUPABASE="<script>var SB_URL='https://pmhzrrnebpjuqujdydst.supabase.co';var SB_ANON='sb_publishable_1nYHyP1QYK3rRNSyzSPraA_ckQ302MK';async function subirFotoSupabase(i){var f=i.files[0];if(!f)return;var r=await fetch(SB_URL+'/storage/v1/object/fotos/WILO-'+Date.now()+'.jpg',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':f.type},body:f});if(!r.ok){alert('Error');return;}var j=await r.json();var u=SB_URL+'/storage/v1/object/public/fotos/'+(j.Key||j.key||'');await fetch(SB_URL+'/rest/v1/usuarios',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({nombre:'WILO',foto:u})});localStorage.setItem('wilo_foto',u);alert('FOTO GUARDADA PARA TODOS!');location.href='/perfil';}function ponerFoto(u){if(!u)return;document.querySelectorAll('.foto-perfil,.avatar-wilo,#miFotoPerfil').forEach(function(im){if(im.src.includes('placeholder')||im.src==''||im.src.endsWith('/')||im.alt=='WILO')im.src=u;});var mf=document.getElementById('miFotoPerfil');if(mf)mf.src=u;document.querySelectorAll('.avatar-wilo,.foto-perfil').forEach(function(x){x.src=u;});}async function cargarFoto(){var guardada=localStorage.getItem('wilo_foto');if(guardada)ponerFoto(guardada);try{var r=await fetch(SB_URL+'/rest/v1/usuarios?nombre=eq.WILO&select=foto',{headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON}});var j=await r.json();if(j[0]&&j[0].foto){ponerFoto(j[0].foto);localStorage.setItem('wilo_foto',j[0].foto);}}catch(e){}}window.addEventListener('load',cargarFoto);</script>"
@@ -98,7 +98,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             foto_html=f"<img src='/{foto}' width='110' height='110' class='{'marco-ver' if ver else 'marco'}'>" if foto and os.path.exists(foto) else "<div style='font-size:100px'><img class='avatar-wilo' src='/foto' id='miFotoPerfil' class='foto-perfil avatar-wilo' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'></div>"
             badges=" ".join([f"<span class='badge'>{b}</span>" for b in ["🔥 RACHA "+str(u.get("racha",7))+" DÍAS","⭐ NIVEL "+str(u.get("nivel",12)),"🏅 FUNDADOR"]]) if ver else f"<span class='badge'>🔥 RACHA {u.get('racha',7)} DÍAS</span> <span class='badge'>⭐ NIVEL {u.get('nivel',12)}</span>"
             musica=f"<p>🎵 Tu canción: {html.escape(u.get('cancion',''))}</p><audio controls src='/musica/{html.escape(u.get('cancion',''))}' style='width:100%'></audio>" if ver and u.get("cancion") else ""
-            h=head("INICIO",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'>{corona}{foto_html}<h2>{nom}</h2><p>{html.escape(u.get('frase',''))}</p><p>{html.escape(u.get('bio',''))}</p><p>{badges}</p><p>🎮 {html.escape(u.get('juego',''))} | 🏆 {html.escape(u.get('rango',''))} | ⚔️ {html.escape(u.get('rol',''))}</p>{musica}</div><a class='btn' href='/perfil'><img class='avatar-wilo' src='/foto' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'> VER MI PERFIL SÚPER</a><a class='btn' style='background:#ffcc00' href='/editar'>✏️ PERSONALIZAR MI PERFIL</a><div class='card'><h3>👑 ¿Quieres tu Corona?</h3><p>La Corona Dorada es solo para VERIFICADOS WILO. Música, tema animado, nombre dorado y salir primero en buscar.</p><a class='btn' style='background:#ffcc00' href='/quiero-corona'>👑 QUIERO MI CORONA</a></div></body></html>"
+            h=head("INICIO",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'>{corona}{foto_html}<h2>{nom}</h2><p>{html.escape(u.get('frase',''))}</p><p>{html.escape(u.get('bio',''))}</p><p>{badges}</p><p>🎮 {html.escape(u.get('juego',''))} | 🏆 {html.escape(u.get('rango',''))} | ⚔️ {html.escape(u.get('rol',''))}</p>{musica}</div><a class='btn' href='/perfil'><img class='avatar-wilo' src='/foto' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'> VER MI PERFIL EXCLUSIVO SÚPER</a><a class='btn' style='background:#ffcc00' href='/editar'>✏️ PERSONALIZAR MI PERFIL</a><div class='card'><h3>👑 ¿Quieres tu Corona?</h3><p>La Corona Dorada es solo para VERIFICADOS WILO. Música, tema animado, nombre dorado y salir primero en buscar.</p><a class='btn' style='background:#ffcc00' href='/quiero-corona'>👑 QUIERO MI CORONA</a></div></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/perfil":
             ver2=ver; nom2=f"<span class='gold'><b>{html.escape(u.get('nombre',''))} 👑</b></span>" if ver2 else html.escape(u.get("nombre",""))
@@ -115,9 +115,9 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if _avp == 'galaxia-pro':
                     _bloque_pro = f"<div class='perfil-pro'><div class='estrellas-pro'>✨ ⭐ ✨ ⭐ ✨ ⭐ ✨ ⭐</div><div style='text-align:center'><div class='avatar-pro-grande'>🌌</div><br><span class='insignia-pro'>👑 PRO VERIFICADO</span><br><br>"
                     if _fotop:
-                        _bloque_pro += f"<img src='{_fotop}' class='foto-pro'><br><br><div style='color:#fff;font-size:22px;font-weight:bold'>{_nomp} 👑</div><div style='color:#ffcc00;font-weight:bold'>GALAXIA PRO - EXCLUSIVO</div><div style='color:#fff;font-size:12px'>Este perfil es PRO - Solo los que pagan lo tienen</div>"
+                        _bloque_pro += f"<img src='{_fotop}' class='foto-pro'><br><br><div style='color:#fff;font-size:22px;font-weight:bold'>{_nomp} 👑</div><div style='color:#ffcc00;font-weight:bold'>GALAXIA EXCLUSIVO $3.99 PRO 3D PRO - EXCLUSIVO</div><div style='color:#fff;font-size:12px'>Este perfil es PRO - Solo los que pagan lo tienen</div>"
                     else:
-                        _bloque_pro += f"<div style='color:#fff;font-size:22px;font-weight:bold'>{_nomp} 👑</div><div style='color:#ffcc00;font-weight:bold'>GALAXIA PRO</div><div style='color:#fff;font-size:12px'>Sube tu foto en EDITAR para ponerla aqui</div>"
+                        _bloque_pro += f"<div style='color:#fff;font-size:22px;font-weight:bold'>{_nomp} 👑</div><div style='color:#ffcc00;font-weight:bold'>GALAXIA EXCLUSIVO $3.99 PRO 3D PRO</div><div style='color:#fff;font-size:12px'>Sube tu foto en EDITAR para ponerla aqui</div>"
                     _bloque_pro += "</div></div>"
                     h = h.replace("PERFIL SÚPER", f"PERFIL SÚPER<br>{_bloque_pro}")
             except Exception as _e: print("PRO ERR",_e)
@@ -128,7 +128,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _des_f=load("desbloqueados.json"); _per_f=load("perfil.json")
                 _av_f=_per_f.get('avatar','') if isinstance(_per_f,dict) else ''
                 if not _av_f and 'WILO' in _des_f: _av_f=_des_f['WILO']
-                _mapa_f={'galaxia-pro':('🌌','GALAXIA PRO'),'rey-fuego-pro':('👑','REY FUEGO PRO'),'dios-pro':('⚡','DIOS PRO'),'dragon-pro':('🐉','DRAGON PRO')}
+                _mapa_f={'galaxia-pro':('🌌','GALAXIA EXCLUSIVO $3.99 PRO 3D PRO'),'rey-fuego-pro':('👑','REY FUEGO PRO'),'dios-pro':('⚡','DIOS PRO'),'dragon-pro':('🐉','DRAGON PRO')}
                 if _av_f in _mapa_f:
                     _emo_f,_nom_f=_mapa_f[_av_f]
                     # No quitamos tu <img src='/foto'>, solo agregamos tu avatar ENCIMA de tu foto
@@ -143,7 +143,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _idx_e=int(self.path.split("/elegir/")[1].split("?")[0].split("/")[0])
                 _des_e=load("desbloqueados.json"); _ver_e=load("verificados.json"); _per_e=load("perfil.json")
                 _nom_e=_per_e.get('nombre','WILO').upper() if isinstance(_per_e,dict) else 'WILO'
-                # Mismos IDs que usa tu EDITAR: 0=RUSHER, 1=NEON, 2=REY, 3=REINA, 4=NINJA, 5=FUEGO, 6=DIAMOND, 7=LEGEND, 8=GALAXIA
+                # Mismos IDs que usa tu EDITAR: 0=RUSHER, 1=NEON, 2=REY, 3=REINA, 4=NINJA, 5=FUEGO, 6=DIAMOND, 7=LEGEND, 8=GALAXIA EXCLUSIVO $3.99 PRO 3D
                 _ids_e=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
                 _need_e=_ids_e[_idx_e] if 0 <= _idx_e < len(_ids_e) else ''
                 # Si el panel te dio EXACTAMENTE ese avatar, o te dio cualquier avatar y eres WILO, te dejamos pasar
@@ -155,7 +155,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                     _per_e['foto']=load("perfil.json").get('foto','') if isinstance(load("perfil.json"),dict) else ''
                     # NUNCA_BORRAR_FOTO - tu foto se mantiene aunque cambies avatar
                     save("perfil.json", _per_e)
-                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>AVATAR PUESTO</h2><p>Ya tienes - PRO 3D $3.99 -  - PRO 3D $3.99 -  - PRO 3D $3.99 -  {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>VER MI PERFIL</a></div>"
+                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>AVATAR PUESTO - EXCLUSIVO</h2><p>Ya tienes - PRO 3D $3.99 -  - PRO 3D $3.99 -  - PRO 3D $3.99 -  {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>VER MI PERFIL EXCLUSIVO</a></div>"
                     self.send_response(200); self.send_header('Content-type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h.encode()); return
             except Exception as _e: print("PERMISO ELEGIR ERR",_e)
 
@@ -177,7 +177,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 n=int(self.path.split("/")[-1])
             except:
                 n=0
-            NOM=['RUSHER FUEGO','NEON GAMER','REY DORADO','REINA DORADA','SHADOW NINJA','FUEGO ROSA','DIAMOND VIP','LEGEND VERIFICADO','REINA GALAXIA $3.99 PRO 3D']
+            NOM=['RUSHER FUEGO','NEON GAMER','REY DORADO','REINA DORADA','SHADOW NINJA','FUEGO ROSA','DIAMOND VIP','LEGEND VERIFICADO','REINA GALAXIA EXCLUSIVO $3.99 PRO 3D $3.99 PRO 3D - EXCLUSIVO']
             TIP=['GRATIS - $0 - $0','GRATIS - $0 - $0','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$2.99 VIP','$4.99 VERIFICADO','$2.99 VIP']
             EMO=['🔥','🎧','👑','👸','🥷','💥','💎','✅','🌌']
             if n<0 or n>=len(NOM):
@@ -188,7 +188,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 u['avatar']=NOM[n]
                 u['avatar_emo']=EMO[n]
                 uu=users(); uu['wilo']=u; save('usuarios.json',uu)
-                h=head("ELEGIDO",u)+"<div class='card'><h2>✅ AVATAR ELEGIDO</h2><p style='text-align:center;font-size:100px'>"+EMO[n]+"</p><p style='text-align:center'>Te elegiste <b>"+NOM[n]+"</b></p><a class='btn' href='/perfil'>VER MI PERFIL</a></div></body></html>"
+                h=head("ELEGIDO",u)+"<div class='card'><h2>✅ AVATAR ELEGIDO</h2><p style='text-align:center;font-size:100px'>"+EMO[n]+"</p><p style='text-align:center'>Te elegiste <b>"+NOM[n]+"</b></p><a class='btn' href='/perfil'>VER MI PERFIL EXCLUSIVO</a></div></body></html>"
             self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/editar":
             h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>PACK AVATAR 3D SUPER PRO - Desde GRATIS $0 hasta $4.99</p>___GRID_AVATAR___📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
@@ -215,7 +215,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _mi_avatar=_des.get(_nom,'')
                 _soy_ver=_nom in _ver or 'WILO' in _ver
                 _grid=""
-                _avatares=[('RUSHER','🔥','GRATIS - $0 - $0','0'),('NEON','🎧','GRATIS - $0 - $0','1'),('REY DORADO','👑','$1.99 PAGO','2'),('REINA','👸','$1.99 PAGO','3'),('NINJA','🥷','$1.99 PAGO','4'),('FUEGO','💥','$1.99 PAGO','5'),('DIAMOND','💎','$2.99 VIP','6'),('LEGEND','✅','$4.99 VERIFICADO','7'),('GALAXIA $3.99 PRO 3D','🌌','$2.99 VIP','8')]
+                _avatares=[('RUSHER','🔥','GRATIS - $0 - $0','0'),('NEON','🎧','GRATIS - $0 - $0','1'),('REY DORADO','👑','$1.99 PAGO','2'),('REINA','👸','$1.99 PAGO','3'),('NINJA','🥷','$1.99 PAGO','4'),('FUEGO','💥','$1.99 PAGO','5'),('DIAMOND','💎','$2.99 VIP','6'),('LEGEND','✅','$4.99 VERIFICADO','7'),('GALAXIA EXCLUSIVO $3.99 PRO 3D $3.99 PRO 3D - EXCLUSIVO','🌌','$2.99 VIP','8')]
                 _ids=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
                 for _i,(_n,_e,_tip,_idx) in enumerate(_avatares):
                     _id=_ids[_i]
@@ -247,7 +247,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             lista_mus="<br>".join([f"{k} <a href='/panel-quitar-musica?nombre={k}' style='color:red'>[QUITAR]</a>" for k in musica_l.keys()]) if musica_l else "Nadie"
             h=head("PANEL CONTROL WILO",u)+"<div class='card' style='text-align:center'><h2>PANEL DE CONTROL - WILO</h2><p>Da y quita acceso, Wilo. Tu mandas aqui.</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR VERIFICADO</h3><form method='POST' action='/panel-verificar'><input name='nombre' placeholder='Nombre del chico' required><button>DAR VERIFICADO</button></form><p><b>Verificados:</b><br>{lista_ver}</p></div>"
-            h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='galaxia-pro'>GALAXIA PRO</option><option value='rey-fuego-pro'>REY FUEGO PRO</option><option value='dios-pro'>DIOS PRO</option><option value='dragon-pro'>DRAGON PRO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
+            h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='galaxia-pro'>GALAXIA EXCLUSIVO $3.99 PRO 3D PRO</option><option value='rey-fuego-pro'>REY FUEGO PRO</option><option value='dios-pro'>DIOS PRO</option><option value='dragon-pro'>DRAGON PRO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
             h+=f"<div class='card'><h3>✏️ CAMBIAR NOMBRE - WILO</h3><p>Tu nombre actual es: <b>{u.get('nombre','WILO')}</b></p><form method='POST' action='/panel-cambiar-nombre'><input name='nombre' placeholder='Nuevo nombre' required><button>CAMBIAR NOMBRE</button></form></div>"
             h+="<a class='btn' href='/'>VOLVER</a></body></html>"

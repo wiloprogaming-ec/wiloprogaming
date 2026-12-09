@@ -122,6 +122,20 @@ class H(http.server.SimpleHTTPRequestHandler):
                     h = h.replace("PERFIL SÚPER", f"PERFIL SÚPER<br>{_bloque_pro}")
             except Exception as _e: print("PRO ERR",_e)
 
+            
+            # FOTO_MAS_AVATAR_JUNTOS - tu foto se mantiene + tu avatar arriba
+            try:
+                _des_f=load("desbloqueados.json"); _per_f=load("perfil.json")
+                _av_f=_per_f.get('avatar','') if isinstance(_per_f,dict) else ''
+                if not _av_f and 'WILO' in _des_f: _av_f=_des_f['WILO']
+                _mapa_f={'galaxia-pro':('🌌','GALAXIA PRO'),'rey-fuego-pro':('👑','REY FUEGO PRO'),'dios-pro':('⚡','DIOS PRO'),'dragon-pro':('🐉','DRAGON PRO')}
+                if _av_f in _mapa_f:
+                    _emo_f,_nom_f=_mapa_f[_av_f]
+                    # No quitamos tu <img src='/foto'>, solo agregamos tu avatar ENCIMA de tu foto
+                    _bloque_f=f'<div style="text-align:center"><div style="font-size:70px">{_emo_f}</div><div style="color:#ffcc00;font-weight:bold">{_nom_f} - APLICADO</div><div style="color:#aaa;font-size:12px">Tu foto se mantiene abajo</div></div>'
+                    h=h.replace('PERFIL SÚPER', f'PERFIL SÚPER</h2>{_bloque_f}<h2 style="display:none">')
+            except Exception as _e: print("FOTO AVATAR ERR",_e)
+
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path.startswith("/elegir/"):
             # PERMISO_PANEL_ELEGIR - si el panel ya te dio este avatar, DEJAR USARLO aunque no seas verificado
@@ -138,6 +152,8 @@ class H(http.server.SimpleHTTPRequestHandler):
                     # Le guardamos el avatar y lo mandamos a MI PERFIL, sin pasar por el BLOQUEADO
                     _per_e['avatar']=_need_e
                     # Guardamos en perfil.json
+                    _per_e['foto']=load("perfil.json").get('foto','') if isinstance(load("perfil.json"),dict) else ''
+                    # NUNCA_BORRAR_FOTO - tu foto se mantiene aunque cambies avatar
                     save("perfil.json", _per_e)
                     h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>✅ AVATAR PUESTO</h2><p>Ya tienes {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>✅ VER MI PERFIL</a></div>"
                     self.send_response(200); self.send_header('Content-type','text/html'); self.end_headers(); self.wfile.write(h.encode()); return

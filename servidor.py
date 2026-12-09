@@ -44,22 +44,22 @@ AVATARES=[
 {'id':'rusher','nom':'RUSHER FUEGO','emo':'🔥','col':'#ff3300','tipo':'GRATIS - $0 - $0'},
 {'id':'neon','nom':'NEON GAMER','emo':'🎧','col':'#ff00aa','tipo':'GRATIS - $0 - $0'},
 # 10 SUPER PRO ANIMADOS DE PAGO $1.99
-{'id':'rey-fuego-pro','nom':'REY FUEGO PRO','emo':'🔥','col':'#ff3300','tipo':'PAGO'},
-{'id':'neon-pro','nom':'NEON PRO','emo':'🎧','col':'#ff00aa','tipo':'PAGO'},
-{'id':'ninja-pro','nom':'SHADOW NINJA PRO','emo':'🥷','col':'#a100ff','tipo':'PAGO'},
-{'id':'dragon-pro','nom':'DRAGON PRO','emo':'🐉','col':'#ff0000','tipo':'PAGO'},
-{'id':'rey-oro-pro','nom':'REY DORADO PRO','emo':'👑','col':'#ffcc00','tipo':'PAGO'},
-{'id':'dios-pro','nom':'DIOS PRO','emo':'⚡','col':'#ffff00','tipo':'PAGO'},
-{'id':'faraon-pro','nom':'FARAON PRO','emo':'🏺','col':'#ffcc00','tipo':'PAGO'},
-{'id':'samurai-pro','nom':'SAMURAI PRO','emo':'⚔️','col':'#ff0000','tipo':'PAGO'},
-{'id':'fuego-rosa-pro','nom':'FUEGO ROSA PRO','emo':'💥','col':'#ff0055','tipo':'PAGO'},
-{'id':'galaxia-pro','nom':'GALAXIA PRO','emo':'🌌','col':'#7b00ff','tipo':'PAGO'},
+{'id':'rey-fuego-pro','nom':'REY FUEGO PRO','emo':'🔥','col':'#ff3300','tipo':'$1.99 PAGO'},
+{'id':'neon-pro','nom':'NEON PRO','emo':'🎧','col':'#ff00aa','tipo':'$1.99 PAGO'},
+{'id':'ninja-pro','nom':'SHADOW NINJA PRO','emo':'🥷','col':'#a100ff','tipo':'$1.99 PAGO'},
+{'id':'dragon-pro','nom':'DRAGON PRO','emo':'🐉','col':'#ff0000','tipo':'$1.99 PAGO'},
+{'id':'rey-oro-pro','nom':'REY DORADO PRO','emo':'👑','col':'#ffcc00','tipo':'$1.99 PAGO'},
+{'id':'dios-pro','nom':'DIOS PRO','emo':'⚡','col':'#ffff00','tipo':'$1.99 PAGO'},
+{'id':'faraon-pro','nom':'FARAON PRO','emo':'🏺','col':'#ffcc00','tipo':'$1.99 PAGO'},
+{'id':'samurai-pro','nom':'SAMURAI PRO','emo':'⚔️','col':'#ff0000','tipo':'$1.99 PAGO'},
+{'id':'fuego-rosa-pro','nom':'FUEGO ROSA PRO','emo':'💥','col':'#ff0055','tipo':'$1.99 PAGO'},
+{'id':'galaxia-pro','nom':'GALAXIA PRO','emo':'🌌','col':'#7b00ff','tipo':'$1.99 PAGO'},
 # 5 VERIFICADOS MAS PRO - CON FUNCIONES ESPECIALES Y ANIMADOS - SOLO VERIFICADOS
-{'id':'wilo-verificado','nom':'WILO VERIFICADO DIOS','emo':'👑','col':'#ffcc00','tipo':'VERIFICADO'},
-{'id':'diamond-vip-ver','nom':'DIAMOND VERIFICADO','emo':'💎','col':'#00ccff','tipo':'VERIFICADO'},
-{'id':'legend-verificado','nom':'LEGEND VERIFICADO','emo':'✅','col':'#000000','tipo':'VERIFICADO'},
-{'id':'reina-galaxia-ver','nom':'REINA GALAXIA VERIFICADA','emo':'👸','col':'#7b00ff','tipo':'VERIFICADO'},
-{'id':'rey-inmortal-ver','nom':'REY INMORTAL VERIFICADO','emo':'♛','col':'#ffcc00','tipo':'VERIFICADO'},
+{'id':'wilo-verificado','nom':'WILO VERIFICADO DIOS','emo':'👑','col':'#ffcc00','tipo':'$4.99 VERIFICADO'},
+{'id':'diamond-vip-ver','nom':'DIAMOND VERIFICADO','emo':'💎','col':'#00ccff','tipo':'$4.99 VERIFICADO'},
+{'id':'legend-verificado','nom':'LEGEND VERIFICADO','emo':'✅','col':'#000000','tipo':'$4.99 VERIFICADO'},
+{'id':'reina-galaxia-ver','nom':'REINA GALAXIA VERIFICADA','emo':'👸','col':'#7b00ff','tipo':'$4.99 VERIFICADO'},
+{'id':'rey-inmortal-ver','nom':'REY INMORTAL VERIFICADO','emo':'♛','col':'#ffcc00','tipo':'$4.99 VERIFICADO'},
 ]
 JS_SUPABASE="<script>var SB_URL='https://pmhzrrnebpjuqujdydst.supabase.co';var SB_ANON='sb_publishable_1nYHyP1QYK3rRNSyzSPraA_ckQ302MK';async function subirFotoSupabase(i){var f=i.files[0];if(!f)return;var r=await fetch(SB_URL+'/storage/v1/object/fotos/WILO-'+Date.now()+'.jpg',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':f.type},body:f});if(!r.ok){alert('Error');return;}var j=await r.json();var u=SB_URL+'/storage/v1/object/public/fotos/'+(j.Key||j.key||'');await fetch(SB_URL+'/rest/v1/usuarios',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({nombre:'WILO',foto:u})});localStorage.setItem('wilo_foto',u);alert('FOTO GUARDADA PARA TODOS!');location.href='/perfil';}function ponerFoto(u){if(!u)return;document.querySelectorAll('.foto-perfil,.avatar-wilo,#miFotoPerfil').forEach(function(im){if(im.src.includes('placeholder')||im.src==''||im.src.endsWith('/')||im.alt=='WILO')im.src=u;});var mf=document.getElementById('miFotoPerfil');if(mf)mf.src=u;document.querySelectorAll('.avatar-wilo,.foto-perfil').forEach(function(x){x.src=u;});}async function cargarFoto(){var guardada=localStorage.getItem('wilo_foto');if(guardada)ponerFoto(guardada);try{var r=await fetch(SB_URL+'/rest/v1/usuarios?nombre=eq.WILO&select=foto',{headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON}});var j=await r.json();if(j[0]&&j[0].foto){ponerFoto(j[0].foto);localStorage.setItem('wilo_foto',j[0].foto);}}catch(e){}}window.addEventListener('load',cargarFoto);</script>"
 def head(titulo, u):
@@ -155,7 +155,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                     _per_e['foto']=load("perfil.json").get('foto','') if isinstance(load("perfil.json"),dict) else ''
                     # NUNCA_BORRAR_FOTO - tu foto se mantiene aunque cambies avatar
                     save("perfil.json", _per_e)
-                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>AVATAR PUESTO</h2><p>Ya tienes {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>VER MI PERFIL</a></div>"
+                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>AVATAR PUESTO</h2><p>Ya tienes - PRO 3D $3.99 -  - PRO 3D $3.99 -  {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>VER MI PERFIL</a></div>"
                     self.send_response(200); self.send_header('Content-type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h.encode()); return
             except Exception as _e: print("PERMISO ELEGIR ERR",_e)
 
@@ -177,8 +177,8 @@ class H(http.server.SimpleHTTPRequestHandler):
                 n=int(self.path.split("/")[-1])
             except:
                 n=0
-            NOM=['RUSHER FUEGO','NEON GAMER','REY DORADO','REINA DORADA','SHADOW NINJA','FUEGO ROSA','DIAMOND VIP','LEGEND VERIFICADO','REINA GALAXIA']
-            TIP=['GRATIS - $0 - $0','GRATIS - $0 - $0','PAGO','PAGO','PAGO','PAGO','VIP','VERIFICADO','VIP']
+            NOM=['RUSHER FUEGO','NEON GAMER','REY DORADO','REINA DORADA','SHADOW NINJA','FUEGO ROSA','DIAMOND VIP','LEGEND VERIFICADO','REINA GALAXIA $3.99 PRO 3D']
+            TIP=['GRATIS - $0 - $0','GRATIS - $0 - $0','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$2.99 VIP','$4.99 VERIFICADO','$2.99 VIP']
             EMO=['🔥','🎧','👑','👸','🥷','💥','💎','✅','🌌']
             if n<0 or n>=len(NOM):
                 n=0
@@ -191,7 +191,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 h=head("ELEGIDO",u)+"<div class='card'><h2>✅ AVATAR ELEGIDO</h2><p style='text-align:center;font-size:100px'>"+EMO[n]+"</p><p style='text-align:center'>Te elegiste <b>"+NOM[n]+"</b></p><a class='btn' href='/perfil'>VER MI PERFIL</a></div></body></html>"
             self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/editar":
-            h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>GRATIS - $0 - $0: 1 HOMBRE 🔥 y 1 MUJER 🎧 - El resto de PAGO y VERIFICADO</p>___GRID_AVATAR___📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
+            h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>PACK AVATAR 3D SUPER PRO - Desde GRATIS $0 hasta $4.99</p>___GRID_AVATAR___📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
             if ver: h+=f""
             h+="<button>💾 GUARDAR MI PERFIL SÚPER</button></form></div><a class='btn' href='/perfil'>Ver Perfil</a></body></html>"
             
@@ -215,7 +215,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _mi_avatar=_des.get(_nom,'')
                 _soy_ver=_nom in _ver or 'WILO' in _ver
                 _grid=""
-                _avatares=[('RUSHER','🔥','GRATIS - $0 - $0','0'),('NEON','🎧','GRATIS - $0 - $0','1'),('REY DORADO','👑','PAGO','2'),('REINA','👸','PAGO','3'),('NINJA','🥷','PAGO','4'),('FUEGO','💥','PAGO','5'),('DIAMOND','💎','VIP','6'),('LEGEND','✅','VERIFICADO','7'),('GALAXIA','🌌','VIP','8')]
+                _avatares=[('RUSHER','🔥','GRATIS - $0 - $0','0'),('NEON','🎧','GRATIS - $0 - $0','1'),('REY DORADO','👑','$1.99 PAGO','2'),('REINA','👸','$1.99 PAGO','3'),('NINJA','🥷','$1.99 PAGO','4'),('FUEGO','💥','$1.99 PAGO','5'),('DIAMOND','💎','$2.99 VIP','6'),('LEGEND','✅','$4.99 VERIFICADO','7'),('GALAXIA $3.99 PRO 3D','🌌','$2.99 VIP','8')]
                 _ids=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
                 for _i,(_n,_e,_tip,_idx) in enumerate(_avatares):
                     _id=_ids[_i]

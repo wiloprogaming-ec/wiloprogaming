@@ -126,7 +126,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
 
         if self.path=="/panel":
-            if not ver:
+            if False: # sin bloqueo
                 h=head("PANEL",u)+"<div class='card'><h2>SOLO WILO</h2><p>Solo el VERIFICADO puede entrar.</p></div></body></html>"
                 self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
             desblo=load("desbloqueados.json")
@@ -157,43 +157,32 @@ class H(http.server.SimpleHTTPRequestHandler):
             d=load("musica_comprada.json"); d.pop(n,None); save("musica_comprada.json",d)
             self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
 
-        if self.path=="/panel":
-            if not ver:
-                h=head("PANEL",u)+"<div class='card'><h2>SOLO WILO</h2><p>Solo el VERIFICADO puede entrar.</p></div></body></html>"
-                self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
-            desblo=load("desbloqueados.json")
-            verif=load("verificados.json")
-            musica_l=load("musica_comprada.json")
-            lista_des="<br>".join([f"{k} -> {v} <a href='/panel-quitar-avatar?nombre={k}' style='color:red'>[QUITAR]</a>" for k,v in desblo.items()]) if desblo else "Nadie"
-            lista_ver="<br>".join([f"{k} <a href='/panel-quitar-verificado?nombre={k}' style='color:red'>[QUITAR VERIFICADO]</a>" for k in verif.keys()]) if verif else "Solo tu, Wilo"
-            lista_mus="<br>".join([f"{k} <a href='/panel-quitar-musica?nombre={k}' style='color:red'>[QUITAR]</a>" for k in musica_l.keys()]) if musica_l else "Nadie"
-            h=head("PANEL CONTROL WILO",u)+"<div class='card' style='text-align:center'><h2>PANEL DE CONTROL - WILO</h2><p>Da y quita acceso, Wilo. Tu mandas aqui.</p></div>"
-            h+=f"<div class='card'><h3>DAR / QUITAR VERIFICADO</h3><form method='POST' action='/panel-verificar'><input name='nombre' placeholder='Nombre del chico' required><button>DAR VERIFICADO</button></form><p><b>Verificados:</b><br>{lista_ver}</p></div>"
-            h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='rey-fuego-pro'>REY FUEGO PRO</option><option value='dios-pro'>DIOS PRO</option><option value='dragon-pro'>DRAGON PRO</option><option value='galaxia-pro'>GALAXIA PRO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
-            h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
-            h+="<a class='btn' href='/'>VOLVER</a></body></html>"
-            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
-        if self.path.startswith("/panel-quitar-avatar"):
-            import urllib.parse
-            q=urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query); n=q.get('nombre',[''])[0]
-            d=load("desbloqueados.json"); d.pop(n,None); save("desbloqueados.json",d)
-            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
-        if self.path.startswith("/panel-quitar-verificado"):
-            import urllib.parse
-            q=urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query); n=q.get('nombre',[''])[0]
-            d=load("verificados.json"); d.pop(n,None); save("verificados.json",d)
-            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
-        if self.path.startswith("/panel-quitar-musica"):
-            import urllib.parse
-            q=urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query); n=q.get('nombre',[''])[0]
-            d=load("musica_comprada.json"); d.pop(n,None); save("musica_comprada.json",d)
-            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
+        
+        
 
         if self.path=="/soy-wilo":
-            h=head("SOY WILO",u)+"<div class='card'><h2>🔑 SOLO WILO DUEÑO</h2><p>Escribe tu clave secreta, Wilo. Solo tu la sabes.</p><form onsubmit=\"if(document.getElementById('clave').value=='WILO_DUENO_123'){localStorage.setItem('soy_wilo_dueno','SI_SOY_WILO_123');alert('Listo Wilo, este celular ya es DUEÑO 👑');location.href='/panel';}else{alert('Clave mal');} return false;\"><input id='clave' placeholder='Tu clave secreta' type='password' required><button>🔓 ACTIVAR MI CELULAR COMO DUEÑO</button></form></div></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
+        if self.path=="/soy-wilo":
+            h=head("SOY WILO",u)+"<div class='card'><h2>SOLO WILO DUENO</h2><p>Escribe tu clave secreta, Wilo.</p><form onsubmit=\"if(document.getElementById('clave').value=='WILO_DUENO_123'){localStorage.setItem('soy_wilo_dueno','SI_SOY_WILO_123');alert('Listo Wilo');location.href='/panel';}else{alert('Clave mal');} return false;\"><input id='clave' placeholder='Tu clave secreta' type='password' required><button>ACTIVAR MI CELULAR COMO DUENO</button></form></div></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         return super().do_GET()
     def do_POST(self):
+        if self.path=='/panel-verificar':
+            import urllib.parse
+            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip()
+            v=load("verificados.json"); v[n]=True; save("verificados.json",v)
+            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
+        if self.path=='/panel-avatar':
+            import urllib.parse
+            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip(); av=d.get('avatar',['rey-fuego-pro'])[0]
+            v=load("desbloqueados.json"); v[n]=av; save("desbloqueados.json",v)
+            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
+        if self.path=='/panel-musica':
+            import urllib.parse
+            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip()
+            v=load("musica_comprada.json"); v[n]=True; save("musica_comprada.json",v)
+            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
+
         if self.path=='/subir_cancion':
             try:
                 import cgi, os

@@ -82,6 +82,17 @@ def head(titulo, u):
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith('/musica/'):
+            import os as _os
+            _f=self.path.lstrip('/').split('?')[0]
+            if _os.path.exists(_f):
+                _data=open(_f,'rb').read()
+                print('SIRVIENDO MUSICA:', _f, len(_data))
+                self.send_response(200); self.send_header('Content-Type','audio/wav'); self.send_header('Content-Length',str(len(_data))); self.end_headers(); self.wfile.write(_data); return
+            else:
+                print('MUSICA NO EXISTE:', _f)
+                self.send_response(404); self.end_headers(); self.wfile.write(b'NO HAY MUSICA'); return
+
         # --- Wp soporte ---
         if self.path.startswith('/wp-soporte'):
             import urllib.parse as _up

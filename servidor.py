@@ -14,37 +14,11 @@ def get_u():
 CSS="<style>body{background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:12px}.card{background:#1a1a1a;border-radius:20px;padding:18px;margin:12px auto;max-width:430px;border:1px solid #333;text-align:left}.btn{display:block;background:#00ff88;color:#000;font-weight:bold;text-decoration:none;padding:14px;border-radius:15px;margin:10px auto;max-width:430px}.gold{color:#ffcc00}.crown{font-size:28px;animation:brilla 1.2s infinite}@keyframes brilla{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}input,select{width:92%;padding:13px;border-radius:12px;border:none;background:#222;color:#fff;margin:6px 0}button{background:#ffcc00;padding:13px 20px;border-radius:12px;font-weight:bold;border:none;width:100%}.marco-ver{border:4px solid #ffcc00;box-shadow:0 0 20px #ffcc00;border-radius:50%}.marco{border:3px solid #00ff88;border-radius:50%}.badge{background:#ffcc00;color:#000;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold}</style>"
 JS_AVATAR='<script>function elegirAvatar(id,tipo){if(tipo==\'PAGO\'){alert(\'PAGO - ESCRIBE A WILO POR WHATSAPP $1.99\');return}if(tipo==\'VIP\'){alert(\'VIP SOLO PAGOS\');return}if(tipo==\'VERIFICADO\'){alert(\'SOLO VERIFICADOS\');return}localStorage.setItem(\'wilo_avatar\',id);alert(\'AVATAR ELEGIDO\');location.href=\'/perfil\'}</script>'
 AVATARES=[{'id':'rusher','nom':'RUSHER FUEGO','emo':'🔥','col':'#ff3300','tipo':'GRATIS'},{'id':'neon','nom':'NEON GAMER','emo':'🎧','col':'#ff00aa','tipo':'GRATIS'},{'id':'rey','nom':'REY DORADO','emo':'👑','col':'#ffcc00','tipo':'PAGO'},{'id':'reina','nom':'REINA DORADA','emo':'👸','col':'#ffcc00','tipo':'PAGO'},{'id':'ninja','nom':'SHADOW NINJA','emo':'🥷','col':'#a100ff','tipo':'PAGO'},{'id':'fuego','nom':'FUEGO ROSA','emo':'💥','col':'#ff0055','tipo':'PAGO'},{'id':'diamond','nom':'DIAMOND VIP','emo':'💎','col':'#00ccff','tipo':'VIP'},{'id':'legend','nom':'LEGEND VERIFICADO','emo':'✅','col':'#000000','tipo':'VERIFICADO'},{'id':'galaxia','nom':'REINA GALAXIA','emo':'🌌','col':'#7b00ff','tipo':'VIP'}]
-def head(t,u=None):
-    c=u.get("color","#ffcc00") if u else "#ffcc00"
-    return f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>{CSS}
-<script>
-var SB_URL="https://pmhzrrnebpjuqujdydst.supabase.co";
-var SB_ANON="PEGA_AQUI_TU_PUBLISHABLE";
-async function subirFotoSupabase(input){
-  var f=input.files[0]; if(!f) return;
-  var nombre="WILO";
-  var r=await fetch(SB_URL+"/storage/v1/object/fotos/"+nombre+"-"+Date.now()+".jpg", {method:"POST", headers:{"apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON,"Content-Type":f.type}, body:f});
-  if(!r.ok){ alert("Error subiendo foto"); return; }
-  var j=await r.json();
-  var fotoUrl=SB_URL+"/storage/v1/object/public/fotos/"+j.Key;
-  await fetch(SB_URL+"/rest/v1/usuarios", {method:"POST", headers:{"apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"}, body:JSON.stringify({nombre:nombre, foto:fotoUrl})});
-  localStorage.setItem("wilo_foto", fotoUrl);
-  alert("FOTO GUARDADA PARA TODOS!");
-  location.href="/perfil";
-}
-async function cargarFotoTodos(){
-  try{
-    var r=await fetch(SB_URL+"/rest/v1/usuarios?nombre=eq.WILO&select=foto", {headers:{"apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON}});
-    var j=await r.json();
-    if(j[0] && j[0].foto){
-      document.querySelectorAll(".avatar-wilo").forEach(function(x){x.src=j[0].foto});
-      var mf=document.getElementById("miFotoPerfil"); if(mf) mf.src=j[0].foto;
-    }
-  }catch(e){}
-}
-window.addEventListener("load", cargarFotoTodos);
-</script>
-{JS_AVATAR}<script>function guardarFotoCelular(i){{var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){{localStorage.setItem('wilo_foto',e.target.result);document.querySelectorAll('.avatar-wilo').forEach(function(x){{x.src=e.target.result}});alert('FOTO GUARDADA');location.href='/perfil'}};r.readAsDataURL(f)}}window.addEventListener('load',function(){{var p=localStorage.getItem('wilo_foto');if(p){{document.querySelectorAll('.avatar-wilo').forEach(function(x){{x.src=p}})}}}});</script></head><body><h1 style='color:{c}'>🔥 WILOPROGAMING 🔥</h1><div><a href='/' style='color:#fff'>🏠 INICIO</a> | <a href='/perfil' style='color:#fff'>👑 MI PERFIL</a> | <a href='/editar' style='color:#fff'>✏️ EDITAR</a> | <a href='/buscar' style='color:#fff'>🔍 BUSCAR</a></div>"
+JS_SUPABASE="<script>var SB_URL='https://pmhzrrnebpjuqujdydst.supabase.co';var SB_ANON='sb_publishable_1nYHyP1QYK3rRNSyzSPraA_ckQ302MK';async function subirFotoSupabase(i){var f=i.files[0];if(!f)return;var r=await fetch(SB_URL+'/storage/v1/object/fotos/WILO-'+Date.now()+'.jpg',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':f.type},body:f});if(!r.ok){alert('Error');return;}var j=await r.json();var u=SB_URL+'/storage/v1/object/public/fotos/'+j.Key;await fetch(SB_URL+'/rest/v1/usuarios',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({nombre:'WILO',foto:u})});alert('FOTO GUARDADA PARA TODOS!');location.href='/perfil';}async function cargarFoto(){try{var r=await fetch(SB_URL+'/rest/v1/usuarios?nombre=eq.WILO&select=foto',{headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON}});var j=await r.json();if(j[0]&&j[0].foto){document.querySelectorAll('.avatar-wilo').forEach(function(x){x.src=j[0].foto});}}catch(e){}}window.addEventListener('load',cargarFoto);</script>"
+def head(titulo, u):
+    c = u.get('color','#ffcc00') if isinstance(u, dict) else '#ffcc00'
+    return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>" + CSS + JS_AVATAR + JS_SUPABASE + "</head><body><h1 style='color:"+c+"'>WILOPROGAMING</h1><div><a href='/' style='color:#fff'>INICIO</a> | <a href='/perfil' style='color:#fff'>MI PERFIL</a> | <a href='/editar' style='color:#fff'>EDITAR</a> | <a href='/buscar' style='color:#fff'>BUSCAR</a></div>"
+
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path=="/foto":

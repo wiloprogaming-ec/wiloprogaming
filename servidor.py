@@ -123,6 +123,13 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if _tiene:
                     h=h.replace("🔒 PAGO","✅ DESBLOQUEADO").replace("🔒 VIP","✅ DESBLOQUEADO").replace("🔒 VERIFICADO","✅ DESBLOQUEADO")
             except: pass
+            
+            try:
+                _des=load("desbloqueados.json"); _ver=load("verificados.json"); _nom=u.get('nombre','WILO')
+                _tiene=(_nom in _des) or ('WILO' in _des) or (_nom in _ver) or ('WILO' in _ver)
+                if _tiene:
+                    h=h.replace("🔒 PAGO","✅ DESBLOQUEADO").replace("🔒 VIP","✅ DESBLOQUEADO").replace("🔒 VERIFICADO","✅ DESBLOQUEADO")
+            except: pass
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/buscar":
             h=head("BUSCAR",u)+f"<div class='card'><h2>🔍 BUSCAR</h2><p>👑 Los Verificados salen primero</p><div style='border:2px solid #ffcc00;padding:12px;border-radius:15px'><b class='gold'>{html.escape(u.get('nombre','WILO'))} 👑 VERIFICADO</b><br><span>🎮 {html.escape(u.get('juego',''))} - 🏆 {html.escape(u.get('rango',''))}</span></div></div><a class='btn' href='/'>Volver</a></body></html>"

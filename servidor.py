@@ -82,6 +82,16 @@ def head(titulo, u):
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
+        # --- Wp soporte ---
+        if self.path.startswith('/wp-soporte'):
+            import urllib.parse as _up
+            _q=_up.urlparse(self.path).query
+            _qd=_up.parse_qs(_q)
+            _quiero=_qd.get('quiero',['general'])[0]
+            _u=users().get('wilo',{})
+            h=head("Wp soporte",_u)+f"<div class='card'><h2>💬 Wp soporte</h2><p>Escribe aqui y WILO te responde. Sin dar tu numero, sin dar tu cuenta.</p><p>Quieres: <b>{_quiero}</b></p><form method='POST' action='/wp-soporte'><label>Tu nombre</label><input name='nombre' required><label>Tu WhatsApp o correo</label><input name='contacto' required><label>Que quieres comprar?</label><input name='mensaje' value='Quiero comprar {_quiero} $0.99' required><button class='btn' type='submit'>ENVIAR A Wp soporte</button></form><p style='color:#aaa;font-size:12px'>WILO te responde en tu WhatsApp o correo. No compartas tu cuenta de banco aqui.</p></div><a class='btn' href='/'>VOLVER</a></body></html>"
+            self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h.encode()); return
+
         if self.path=="/foto":
             try:
                 import base64
@@ -281,6 +291,22 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         return super().do_GET()
     def do_POST(self):
+        # --- Wp soporte POST ---
+        if self.path=='/wp-soporte':
+            import urllib.parse as _up2
+            ln=int(self.headers.get('Content-Length',0))
+            d=_up2.parse_qs(self.rfile.read(ln).decode())
+            try:
+                import json as _j
+                try: ms=_j.load(open('mensajes.json'))
+                except: ms=[]
+                ms.append({"nombre":d.get('nombre',[''])[0],"contacto":d.get('contacto',[''])[0],"mensaje":d.get('mensaje',[''])[0],"tipo":"wp-soporte"})
+                open('mensajes.json','w').write(_j.dumps(ms))
+            except Exception as e: print('ERROR WP SOPORTE:',e)
+            _u2=users().get('wilo',{})
+            h2=head("Wp soporte",_u2)+"<div class='card'><h2>✅ ENVIADO A Wp soporte</h2><p>WILO ya vio tu mensaje y te va a responder.</p><a class='btn' href='/'>VOLVER</a></div></body></html>"
+            self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h2.encode()); return
+
         if self.path=='/panel-cambiar-nombre':
             import urllib.parse
             l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip()
@@ -355,21 +381,3 @@ CSS_3D = "<style>.card-3d{transform:perspective(600px) rotateX(5deg);box-shadow:
 
 CSS_3D = "<style>.card-3d{transform:perspective(600px) rotateX(5deg);box-shadow:0 10px 30px rgba(123,0,255,.6);border:2px solid #ffcc00;transition:.3s}.card-3d:hover{transform:perspective(600px) rotateX(0) scale(1.05)}</style>"
 
-@app.route('/wp-soporte')
-def wp_soporte():
-    quiero=request.args.get('quiero','general')
-    h=head("Wp soporte",{})
-    return h+"<div class='card'><h2>💬 Wp soporte</h2><p>Escribe aqui y WILO te responde. Sin dar tu numero, sin dar tu cuenta.</p><p>Quieres: <b>"+quiero+"</b></p><form method='POST' action='/wp-soporte'><label>Tu nombre</label><input name='nombre' required><label>Tu WhatsApp o correo</label><input name='contacto' required><label>Que quieres comprar?</label><input name='mensaje' value='Quiero comprar "+quiero+" $0.99' required><button class='btn' type='submit'>ENVIAR A Wp soporte</button></form><p style='color:#aaa;font-size:12px'>WILO te responde en tu WhatsApp o correo. No compartas tu cuenta de banco aqui.</p></div></body></html>"
-
-@app.route('/wp-soporte', methods=['POST'])
-def wp_soporte_post():
-    try:
-        d={"nombre":request.form.get('nombre',''),"contacto":request.form.get('contacto',''),"mensaje":request.form.get('mensaje',''),"tipo":"wp-soporte"}
-        import json as _j
-        try: ms=_j.load(open('mensajes.json'))
-        except: ms=[]
-        ms.append(d)
-        open('mensajes.json','w').write(_j.dumps(ms))
-    except: pass
-    h=head("Wp soporte",{})
-    return h+"<div class='card'><h2>✅ ENVIADO A Wp soporte</h2><p>WILO ya vio tu mensaje y te va a responder.</p><a class='btn' href='/'>VOLVER</a></div></body></html>"

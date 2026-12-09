@@ -155,7 +155,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                     _per_e['foto']=load("perfil.json").get('foto','') if isinstance(load("perfil.json"),dict) else ''
                     # NUNCA_BORRAR_FOTO - tu foto se mantiene aunque cambies avatar
                     save("perfil.json", _per_e)
-                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>AVATAR PUESTO</h2><p>Ya tienes - PRO 3D $3.99 -  - PRO 3D $3.99 -  {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>VER MI PERFIL</a></div>"
+                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>AVATAR PUESTO</h2><p>Ya tienes - PRO 3D $3.99 -  - PRO 3D $3.99 -  - PRO 3D $3.99 -  {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>VER MI PERFIL</a></div>"
                     self.send_response(200); self.send_header('Content-type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h.encode()); return
             except Exception as _e: print("PERMISO ELEGIR ERR",_e)
 

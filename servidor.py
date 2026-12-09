@@ -139,6 +139,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             h+=f"<div class='card'><h3>DAR / QUITAR VERIFICADO</h3><form method='POST' action='/panel-verificar'><input name='nombre' placeholder='Nombre del chico' required><button>DAR VERIFICADO</button></form><p><b>Verificados:</b><br>{lista_ver}</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='rey-fuego-pro'>REY FUEGO PRO</option><option value='dios-pro'>DIOS PRO</option><option value='dragon-pro'>DRAGON PRO</option><option value='galaxia-pro'>GALAXIA PRO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
+            h+=f"<div class='card'><h3>✏️ CAMBIAR NOMBRE - WILO</h3><p>Tu nombre actual es: <b>{u.get('nombre','WILO')}</b></p><form method='POST' action='/panel-cambiar-nombre'><input name='nombre' placeholder='Nuevo nombre' required><button>CAMBIAR NOMBRE</button></form></div>"
             h+="<a class='btn' href='/'>VOLVER</a></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path.startswith("/panel-quitar-avatar"):
@@ -167,6 +168,13 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         return super().do_GET()
     def do_POST(self):
+        if self.path=='/panel-cambiar-nombre':
+            import urllib.parse
+            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip()
+            if n:
+                p=load("perfil.json"); p['nombre']=n; save("perfil.json",p)
+            self.send_response(303); self.send_header('Location','/'); self.end_headers(); return
+
         if self.path=='/panel-verificar':
             import urllib.parse
             l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip()

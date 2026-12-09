@@ -40,9 +40,9 @@ CSS="""
 body{background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:12px}.card{background:#1a1a1a;border-radius:20px;padding:18px;margin:12px auto;max-width:430px;border:1px solid #333;text-align:left}.btn{display:block;background:#00ff88;color:#000;font-weight:bold;text-decoration:none;padding:14px;border-radius:15px;margin:10px auto;max-width:430px}.gold{color:#ffcc00}.crown{font-size:28px;animation:brilla 1.2s infinite}@keyframes brilla{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}input,select{width:92%;padding:13px;border-radius:12px;border:none;background:#222;color:#fff;margin:6px 0}button{background:#ffcc00;padding:13px 20px;border-radius:12px;font-weight:bold;border:none;width:100%}.marco-ver{border:4px solid #ffcc00;box-shadow:0 0 20px #ffcc00;border-radius:50%}.marco{border:3px solid #00ff88;border-radius:50%}.badge{background:#ffcc00;color:#000;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold}</style>"""
 JS_AVATAR='<script>function elegirAvatar(id,tipo){if(tipo==\'PAGO\'){alert(\'PAGO - ESCRIBE A WILO POR WHATSAPP $1.99\');return}if(tipo==\'VIP\'){alert(\'VIP SOLO PAGOS\');return}if(tipo==\'VERIFICADO\'){alert(\'SOLO VERIFICADOS\');return}localStorage.setItem(\'wilo_avatar\',id);alert(\'AVATAR ELEGIDO\');location.href=\'/perfil\'}</script>'
 AVATARES=[
-# 2 PREDETERMINADOS GRATIS
-{'id':'rusher','nom':'RUSHER FUEGO','emo':'🔥','col':'#ff3300','tipo':'GRATIS'},
-{'id':'neon','nom':'NEON GAMER','emo':'🎧','col':'#ff00aa','tipo':'GRATIS'},
+# 2 PREDETERMINADOS GRATIS - $0
+{'id':'rusher','nom':'RUSHER FUEGO','emo':'🔥','col':'#ff3300','tipo':'GRATIS - $0'},
+{'id':'neon','nom':'NEON GAMER','emo':'🎧','col':'#ff00aa','tipo':'GRATIS - $0'},
 # 10 SUPER PRO ANIMADOS DE PAGO $1.99
 {'id':'rey-fuego-pro','nom':'REY FUEGO PRO','emo':'🔥','col':'#ff3300','tipo':'PAGO'},
 {'id':'neon-pro','nom':'NEON PRO','emo':'🎧','col':'#ff00aa','tipo':'PAGO'},
@@ -178,11 +178,11 @@ class H(http.server.SimpleHTTPRequestHandler):
             except:
                 n=0
             NOM=['RUSHER FUEGO','NEON GAMER','REY DORADO','REINA DORADA','SHADOW NINJA','FUEGO ROSA','DIAMOND VIP','LEGEND VERIFICADO','REINA GALAXIA']
-            TIP=['GRATIS','GRATIS','PAGO','PAGO','PAGO','PAGO','VIP','VERIFICADO','VIP']
+            TIP=['GRATIS - $0','GRATIS - $0','PAGO','PAGO','PAGO','PAGO','VIP','VERIFICADO','VIP']
             EMO=['🔥','🎧','👑','👸','🥷','💥','💎','✅','🌌']
             if n<0 or n>=len(NOM):
                 n=0
-            if TIP[n]!='GRATIS':
+            if TIP[n]!='GRATIS - $0':
                 h=head("BLOQUEADO",u)+"<div class='card'><h2>🔒 "+NOM[n]+" BLOQUEADO</h2><p>Este avatar es "+TIP[n]+". Escribe a WILO por WhatsApp para desbloquearlo por $1.99</p><a class='btn' href='/editar'>VOLVER A AVATARES</a></div></body></html>"
             else:
                 u['avatar']=NOM[n]
@@ -191,7 +191,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 h=head("ELEGIDO",u)+"<div class='card'><h2>✅ AVATAR ELEGIDO</h2><p style='text-align:center;font-size:100px'>"+EMO[n]+"</p><p style='text-align:center'>Te elegiste <b>"+NOM[n]+"</b></p><a class='btn' href='/perfil'>VER MI PERFIL</a></div></body></html>"
             self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/editar":
-            h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>GRATIS: 1 HOMBRE 🔥 y 1 MUJER 🎧 - El resto de PAGO y VERIFICADO</p>___GRID_AVATAR___📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
+            h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>GRATIS - $0: 1 HOMBRE 🔥 y 1 MUJER 🎧 - El resto de PAGO y VERIFICADO</p>___GRID_AVATAR___📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
             if ver: h+=f""
             h+="<button>💾 GUARDAR MI PERFIL SÚPER</button></form></div><a class='btn' href='/perfil'>Ver Perfil</a></body></html>"
             
@@ -215,11 +215,11 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _mi_avatar=_des.get(_nom,'')
                 _soy_ver=_nom in _ver or 'WILO' in _ver
                 _grid=""
-                _avatares=[('RUSHER','🔥','GRATIS','0'),('NEON','🎧','GRATIS','1'),('REY DORADO','👑','PAGO','2'),('REINA','👸','PAGO','3'),('NINJA','🥷','PAGO','4'),('FUEGO','💥','PAGO','5'),('DIAMOND','💎','VIP','6'),('LEGEND','✅','VERIFICADO','7'),('GALAXIA','🌌','VIP','8')]
+                _avatares=[('RUSHER','🔥','GRATIS - $0','0'),('NEON','🎧','GRATIS - $0','1'),('REY DORADO','👑','PAGO','2'),('REINA','👸','PAGO','3'),('NINJA','🥷','PAGO','4'),('FUEGO','💥','PAGO','5'),('DIAMOND','💎','VIP','6'),('LEGEND','✅','VERIFICADO','7'),('GALAXIA','🌌','VIP','8')]
                 _ids=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
                 for _i,(_n,_e,_tip,_idx) in enumerate(_avatares):
                     _id=_ids[_i]
-                    # GRATIS siempre desbloqueado. PRO solo si es el que le diste en panel o si es verificado
+                    # GRATIS - $0 siempre desbloqueado. PRO solo si es el que le diste en panel o si es verificado
                     _ok=(_i<2) or (_mi_avatar==_id) or (_soy_ver and _i>=2) or (_mi_avatar!='' and _id in str(_des.values()))
                     _txt="✅ DESBLOQUEADO" if _ok else f"🔒 {_tip}"
                     _grid+=f"<a href='/elegir/{_idx}' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>{_e}</div><div style='font-size:11px'>{_n}</div><div style='font-size:10px'>{_txt}</div></a>"
@@ -345,3 +345,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_response(303);self.send_header("Location","/perfil");self.end_headers()
 print("WILOPROGAMING V5 PERFIL SUPER PRENDIDO en PORT")
 socketserver.TCPServer(("",PORT),H).serve_forever()
+
+# AVATAR_PUESTO_BONITO_3D
+
+CSS_3D = "<style>.card-3d{transform:perspective(600px) rotateX(5deg);box-shadow:0 10px 30px rgba(123,0,255,.6);border:2px solid #ffcc00;transition:.3s}.card-3d:hover{transform:perspective(600px) rotateX(0) scale(1.05)}</style>"

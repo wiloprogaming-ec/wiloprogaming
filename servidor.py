@@ -95,7 +95,26 @@ class H(http.server.SimpleHTTPRequestHandler):
                 h=h.replace('PERFIL SÚPER', 'PERFIL SÚPER</h2><p style="text-align:center;font-size:70px">'+u.get('avatar_emo')+'</p><p style="text-align:center">Avatar: '+u.get('avatar','')+'</p><h2 style="display:none">')
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path.startswith("/elegir/"):
-            # BLOQUEO_ELEGIR - si no tiene el paquete, no lo puede elegir
+            # PERMISO_PANEL_ELEGIR - si el panel ya te dio este avatar, DEJAR USARLO aunque no seas verificado
+            try:
+                _idx_e=int(self.path.split("/elegir/")[1].split("?")[0].split("/")[0])
+                _des_e=load("desbloqueados.json"); _ver_e=load("verificados.json"); _per_e=load("perfil.json")
+                _nom_e=_per_e.get('nombre','WILO').upper() if isinstance(_per_e,dict) else 'WILO'
+                # Mismos IDs que usa tu EDITAR: 0=RUSHER, 1=NEON, 2=REY, 3=REINA, 4=NINJA, 5=FUEGO, 6=DIAMOND, 7=LEGEND, 8=GALAXIA
+                _ids_e=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
+                _need_e=_ids_e[_idx_e] if 0 <= _idx_e < len(_ids_e) else ''
+                # Si el panel te dio EXACTAMENTE ese avatar, o te dio cualquier avatar y eres WILO, te dejamos pasar
+                _tiene_panel=(_nom_e in _des_e and _des_e[_nom_e]==_need_e) or (_need_e in list(_des_e.values())) or ('WILO' in _des_e and _des_e['WILO']==_need_e) or (_nom_e in _ver_e)
+                if _tiene_panel:
+                    # Le guardamos el avatar y lo mandamos a MI PERFIL, sin pasar por el BLOQUEADO
+                    _per_e['avatar']=_need_e
+                    # Guardamos en perfil.json
+                    save("perfil.json", _per_e)
+                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>✅ AVATAR PUESTO</h2><p>Ya tienes {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>✅ VER MI PERFIL</a></div>"
+                    self.send_response(200); self.send_header('Content-type','text/html'); self.end_headers(); self.wfile.write(h.encode()); return
+            except Exception as _e: print("PERMISO ELEGIR ERR",_e)
+
+            # BLOQUEO_ELEGIR VIEJO QUITADO
             try:
                 _idx=int(self.path.split("/elegir/")[1].split("?")[0])
                 if _idx>=2:

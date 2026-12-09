@@ -77,7 +77,7 @@ def head(titulo, u):
 .estrellas-pro{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;font-size:20px;animation:estrellas 3s linear infinite}
 @keyframes estrellas{0%{opacity:0.2}50%{opacity:1}100%{opacity:0.2}}
 </style>
-<meta name='viewport' content='width=device-width,initial-scale=1'>""" + CSS + JS_AVATAR + JS_SUPABASE + """</head><body><script>if(localStorage.getItem('soy_wilo_dueno')=='SI_SOY_WILO_123'){var b=document.createElement('a');b.href='/panel';b.innerHTML='👑 ADMIN';b.style='position:fixed;bottom:20px;right:20px;background:#ffcc00;color:#000;padding:12px 18px;border-radius:50px;font-weight:bold;text-decoration:none;z-index:999;box-shadow:0 0 20px #ffcc00';document.body.appendChild(b);}</script><h1 style='color:"+c+"'>WILOPROGAMING</h1><div><a href='/' style='color:#fff'>INICIO</a> | <a href='/perfil' style='color:#fff'>MI PERFIL</a> | <a href='/editar' style='color:#fff'>EDITAR</a> | <a href='/buscar' style='color:#fff'>BUSCAR</a></div>"""""
+<meta name='viewport' content='width=device-width,initial-scale=1'>""" + CSS + JS_AVATAR + JS_SUPABASE + """</head><body><script>if(localStorage.getItem('soy_wilo_dueno')=='SI_SOY_WILO_123'){var b=document.createElement('a');b.href='/panel';b.innerHTML='ADMIN';b.style='position:fixed;bottom:20px;right:20px;background:#ffcc00;color:#000;padding:12px 18px;border-radius:50px;font-weight:bold;text-decoration:none;z-index:999;box-shadow:0 0 20px #ffcc00';document.body.appendChild(b);}</script><h1 style='color:"+c+"'>WILOPROGAMING</h1><div><a href='/' style='color:#fff'>INICIO</a> | <a href='/perfil' style='color:#fff'>MI PERFIL</a> | <a href='/editar' style='color:#fff'>EDITAR</a> | <a href='/buscar' style='color:#fff'>BUSCAR</a></div>"""""
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -95,7 +95,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             corona="<div class='crown'>👑</div>" if ver else ""
             nom=f"<span class='gold'><b>{html.escape(u.get('nombre','WILO'))} 👑 VERIFICADO WILO</b></span>" if ver else f"<b>{html.escape(u.get('nombre','WILO'))}</b>"
             foto=u.get("foto","")
-            foto_html=f"<img src='/{foto}' width='110' height='110' class='{'marco-ver' if ver else 'marco'}'>" if foto and os.path.exists(foto) else "<div style='font-size:60px'><img class='avatar-wilo' src='/foto' id='miFotoPerfil' class='foto-perfil avatar-wilo' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'></div>"
+            foto_html=f"<img src='/{foto}' width='110' height='110' class='{'marco-ver' if ver else 'marco'}'>" if foto and os.path.exists(foto) else "<div style='font-size:100px'><img class='avatar-wilo' src='/foto' id='miFotoPerfil' class='foto-perfil avatar-wilo' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'></div>"
             badges=" ".join([f"<span class='badge'>{b}</span>" for b in ["🔥 RACHA "+str(u.get("racha",7))+" DÍAS","⭐ NIVEL "+str(u.get("nivel",12)),"🏅 FUNDADOR"]]) if ver else f"<span class='badge'>🔥 RACHA {u.get('racha',7)} DÍAS</span> <span class='badge'>⭐ NIVEL {u.get('nivel',12)}</span>"
             musica=f"<p>🎵 Tu canción: {html.escape(u.get('cancion',''))}</p><audio controls src='/musica/{html.escape(u.get('cancion',''))}' style='width:100%'></audio>" if ver and u.get("cancion") else ""
             h=head("INICIO",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'>{corona}{foto_html}<h2>{nom}</h2><p>{html.escape(u.get('frase',''))}</p><p>{html.escape(u.get('bio',''))}</p><p>{badges}</p><p>🎮 {html.escape(u.get('juego',''))} | 🏆 {html.escape(u.get('rango',''))} | ⚔️ {html.escape(u.get('rol',''))}</p>{musica}</div><a class='btn' href='/perfil'><img class='avatar-wilo' src='/foto' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'> VER MI PERFIL SÚPER</a><a class='btn' style='background:#ffcc00' href='/editar'>✏️ PERSONALIZAR MI PERFIL</a><div class='card'><h3>👑 ¿Quieres tu Corona?</h3><p>La Corona Dorada es solo para VERIFICADOS WILO. Música, tema animado, nombre dorado y salir primero en buscar.</p><a class='btn' style='background:#ffcc00' href='/quiero-corona'>👑 QUIERO MI CORONA</a></div></body></html>"
@@ -105,7 +105,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             h=head("PERFIL",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'><h2><img class='avatar-wilo' src='/foto' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'> PERFIL SÚPER</h2><h2>{nom2}</h2><p>🎨 Color: {html.escape(u.get('color',''))}</p><p>🎮 Juego: {html.escape(u.get('juego',''))}</p><p>🏆 Rango: {html.escape(u.get('rango',''))}</p><p>⚔️ Rol: {html.escape(u.get('rol',''))}</p><p>📝 Frase: {html.escape(u.get('frase',''))}</p><p>📖 Bio: {html.escape(u.get('bio',''))}</p><p>🔥 Racha: {u.get('racha',7)} días | ⭐ Nivel: {u.get('nivel',12)}</p>{'<p>👑 <b>VERIFICADO WILO - Corona Dorada Activa</b><br>✅ Música ✅ Tema Animado ✅ Nombre Dorado ✅ Primero en Buscar</p>' if ver2 else '<p>🔒 No verificado - <a href=/quiero-corona style=color:#ffcc00>Quiero mi Corona</a></p>'}</div><a class='btn' href='/editar'>✏️ EDITAR PERFIL</a><a class='btn' href='/'>🏠 VOLVER</a></body></html>"
             # AVATAR_EN_PERFIL
             if u.get('avatar_emo'):
-                h=h.replace('PERFIL SÚPER', 'PERFIL SÚPER</h2><p style="text-align:center;font-size:70px">'+u.get('avatar_emo')+'</p><p style="text-align:center">Avatar: '+u.get('avatar','')+'</p><h2 style="display:none">')
+                h=h.replace('PERFIL SÚPER', 'PERFIL SÚPER</h2><p style="text-align:center;font-size:110px">'+u.get('avatar_emo')+'</p><p style="text-align:center">Avatar: '+u.get('avatar','')+'</p><h2 style="display:none">')
             
             # PERFIL_SUPER_PRO - si es PRO, perfil entero se vuelve PRO
             try:
@@ -132,7 +132,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if _av_f in _mapa_f:
                     _emo_f,_nom_f=_mapa_f[_av_f]
                     # No quitamos tu <img src='/foto'>, solo agregamos tu avatar ENCIMA de tu foto
-                    _bloque_f=f'<div style="text-align:center"><div style="font-size:70px">{_emo_f}</div><div style="color:#ffcc00;font-weight:bold">{_nom_f} - APLICADO</div><div style="color:#aaa;font-size:12px">Tu foto se mantiene abajo</div></div>'
+                    _bloque_f=f'<div style="text-align:center"><div style="font-size:110px">{_emo_f}</div><div style="color:#ffcc00;font-weight:bold">{_nom_f}</div><div style="color:#aaa;font-size:12px"></div></div>'
                     h=h.replace('PERFIL SÚPER', f'PERFIL SÚPER</h2>{_bloque_f}<h2 style="display:none">')
             except Exception as _e: print("FOTO AVATAR ERR",_e)
 
@@ -155,8 +155,8 @@ class H(http.server.SimpleHTTPRequestHandler):
                     _per_e['foto']=load("perfil.json").get('foto','') if isinstance(load("perfil.json"),dict) else ''
                     # NUNCA_BORRAR_FOTO - tu foto se mantiene aunque cambies avatar
                     save("perfil.json", _per_e)
-                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>✅ AVATAR PUESTO</h2><p>Ya tienes {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>✅ VER MI PERFIL</a></div>"
-                    self.send_response(200); self.send_header('Content-type','text/html'); self.end_headers(); self.wfile.write(h.encode()); return
+                    h=head("AVATAR LISTO",_nom_e)+f"<div class='card'><h2>AVATAR PUESTO</h2><p>Ya tienes {_need_e}</p><a href='/perfil' style='display:block;background:#00ff88;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>VER MI PERFIL</a></div>"
+                    self.send_response(200); self.send_header('Content-type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h.encode()); return
             except Exception as _e: print("PERMISO ELEGIR ERR",_e)
 
             # BLOQUEO_ELEGIR VIEJO QUITADO
@@ -170,7 +170,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                     _ok2=(_n2 in _des2 and _des2[_n2]==_need) or (_n2 in _ver2) or (_need in str(_des2.values()))
                     if not _ok2:
                         h=head("BLOQUEADO",_n2)+"<div class='card'><h2>🔒 BLOQUEADO</h2><p>Este avatar es de PAGO / VIP. Pide a WILO que te lo desbloquee en el panel.</p><a href='/editar' style='display:block;background:#ffcc00;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>⬅️ VOLVER A EDITAR</a></div>"
-                        self.send_response(200); self.send_header('Content-type','text/html'); self.end_headers(); self.wfile.write(h.encode()); return
+                        self.send_response(200); self.send_header('Content-type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h.encode()); return
             except Exception as _e: print("ELEGIR CHECK ERR",_e)
 
             try:
@@ -188,7 +188,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 u['avatar']=NOM[n]
                 u['avatar_emo']=EMO[n]
                 uu=users(); uu['wilo']=u; save('usuarios.json',uu)
-                h=head("ELEGIDO",u)+"<div class='card'><h2>✅ AVATAR ELEGIDO</h2><p style='text-align:center;font-size:60px'>"+EMO[n]+"</p><p style='text-align:center'>Te elegiste <b>"+NOM[n]+"</b></p><a class='btn' href='/perfil'>VER MI PERFIL</a></div></body></html>"
+                h=head("ELEGIDO",u)+"<div class='card'><h2>✅ AVATAR ELEGIDO</h2><p style='text-align:center;font-size:100px'>"+EMO[n]+"</p><p style='text-align:center'>Te elegiste <b>"+NOM[n]+"</b></p><a class='btn' href='/perfil'>VER MI PERFIL</a></div></body></html>"
             self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/editar":
             h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>GRATIS: 1 HOMBRE 🔥 y 1 MUJER 🎧 - El resto de PAGO y VERIFICADO</p>___GRID_AVATAR___📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"

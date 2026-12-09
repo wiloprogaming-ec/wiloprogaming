@@ -137,7 +137,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             lista_mus="<br>".join([f"{k} <a href='/panel-quitar-musica?nombre={k}' style='color:red'>[QUITAR]</a>" for k in musica_l.keys()]) if musica_l else "Nadie"
             h=head("PANEL CONTROL WILO",u)+"<div class='card' style='text-align:center'><h2>PANEL DE CONTROL - WILO</h2><p>Da y quita acceso, Wilo. Tu mandas aqui.</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR VERIFICADO</h3><form method='POST' action='/panel-verificar'><input name='nombre' placeholder='Nombre del chico' required><button>DAR VERIFICADO</button></form><p><b>Verificados:</b><br>{lista_ver}</p></div>"
-            h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='galaxia'>GALAXIA VIP</option><option value='rey-dorado'>REY DORADO PAGO</option><option value='reina'>REINA PAGO</option><option value='ninja'>NINJA PAGO</option><option value='fuego'>FUEGO PAGO</option><option value='diamond'>DIAMOND VIP</option><option value='legend'>LEGEND VERIFICADO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
+            h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='galaxia-pro'>GALAXIA PRO</option><option value='rey-fuego-pro'>REY FUEGO PRO</option><option value='dios-pro'>DIOS PRO</option><option value='dragon-pro'>DRAGON PRO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
             h+=f"<div class='card'><h3>✏️ CAMBIAR NOMBRE - WILO</h3><p>Tu nombre actual es: <b>{u.get('nombre','WILO')}</b></p><form method='POST' action='/panel-cambiar-nombre'><input name='nombre' placeholder='Nuevo nombre' required><button>CAMBIAR NOMBRE</button></form></div>"
             h+="<a class='btn' href='/'>VOLVER</a></body></html>"
@@ -166,6 +166,16 @@ class H(http.server.SimpleHTTPRequestHandler):
         if self.path=="/soy-wilo":
             h=head("SOY WILO",u)+"<div class='card'><h2>SOLO WILO DUENO</h2><p>Escribe tu clave secreta, Wilo.</p><form onsubmit=\"if(document.getElementById('clave').value=='WILO_DUENO_123'){localStorage.setItem('soy_wilo_dueno','SI_SOY_WILO_123');alert('Listo Wilo');location.href='/panel';}else{alert('Clave mal');} return false;\"><input id='clave' placeholder='Tu clave secreta' type='password' required><button>ACTIVAR MI CELULAR COMO DUENO</button></form></div></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
+
+            # DESBLOQUEAR_AVATARES_EDITAR - si WILO tiene avatar en desbloqueados, quitamos candados en EDITAR
+            try:
+                _des = load("desbloqueados.json")
+                _ver = load("verificados.json")
+                _nom = u.get('nombre','WILO') if isinstance(u, dict) else 'WILO'
+                _tiene = (_nom in _des) or ('WILO' in _des) or (_nom in _ver) or ('WILO' in _ver)
+                if _tiene and "/editar" in self.path:
+                    h = h.replace("🔒 PAGO","✅ DESBLOQUEADO").replace("🔒 VIP","✅ DESBLOQUEADO").replace("🔒 VERIFICADO","✅ DESBLOQUEADO")
+            except: pass
         return super().do_GET()
     def do_POST(self):
         if self.path=='/panel-cambiar-nombre':
@@ -182,7 +192,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
         if self.path=='/panel-avatar':
             import urllib.parse
-            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip(); av=d.get('avatar',['galaxia'])[0].replace('-pro','')
+            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip(); av=d.get('avatar',['galaxia-pro'])[0]
             v=load("desbloqueados.json"); v[n]=av; save("desbloqueados.json",v)
             self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
         if self.path=='/panel-musica':

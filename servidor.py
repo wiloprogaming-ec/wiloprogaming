@@ -95,6 +95,20 @@ class H(http.server.SimpleHTTPRequestHandler):
                 h=h.replace('PERFIL SÚPER', 'PERFIL SÚPER</h2><p style="text-align:center;font-size:70px">'+u.get('avatar_emo')+'</p><p style="text-align:center">Avatar: '+u.get('avatar','')+'</p><h2 style="display:none">')
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path.startswith("/elegir/"):
+            # BLOQUEO_ELEGIR - si no tiene el paquete, no lo puede elegir
+            try:
+                _idx=int(self.path.split("/elegir/")[1].split("?")[0])
+                if _idx>=2:
+                    _des2=load("desbloqueados.json"); _ver2=load("verificados.json")
+                    _u2=load("perfil.json"); _n2=_u2.get('nombre','WILO').upper() if isinstance(_u2,dict) else 'WILO'
+                    _ids2=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
+                    _need=_ids2[_idx] if _idx < len(_ids2) else ''
+                    _ok2=(_n2 in _des2 and _des2[_n2]==_need) or (_n2 in _ver2) or (_need in str(_des2.values()))
+                    if not _ok2:
+                        h=head("BLOQUEADO",_n2)+"<div class='card'><h2>🔒 BLOQUEADO</h2><p>Este avatar es de PAGO / VIP. Pide a WILO que te lo desbloquee en el panel.</p><a href='/editar' style='display:block;background:#ffcc00;color:#000;padding:14px;border-radius:12px;text-align:center;font-weight:bold'>⬅️ VOLVER A EDITAR</a></div>"
+                        self.send_response(200); self.send_header('Content-type','text/html'); self.end_headers(); self.wfile.write(h.encode()); return
+            except Exception as _e: print("ELEGIR CHECK ERR",_e)
+
             try:
                 n=int(self.path.split("/")[-1])
             except:
@@ -113,7 +127,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 h=head("ELEGIDO",u)+"<div class='card'><h2>✅ AVATAR ELEGIDO</h2><p style='text-align:center;font-size:60px'>"+EMO[n]+"</p><p style='text-align:center'>Te elegiste <b>"+NOM[n]+"</b></p><a class='btn' href='/perfil'>VER MI PERFIL</a></div></body></html>"
             self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/editar":
-            h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>GRATIS: 1 HOMBRE 🔥 y 1 MUJER 🎧 - El resto de PAGO y VERIFICADO</p><div id='gridAvatar' style='display:flex;flex-wrap:wrap;justify-content:center;gap:8px'><a href='/elegir/0' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>🔥</div><div style='font-size:11px'>RUSHER</div><div style='font-size:10px'>GRATIS</div></a><a href='/elegir/1' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>🎧</div><div style='font-size:11px'>NEON</div><div style='font-size:10px'>GRATIS</div></a><a href='/elegir/2' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>👑</div><div style='font-size:11px'>REY DORADO</div><div style='font-size:10px'>🔒 PAGO</div></a><a href='/elegir/3' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>👸</div><div style='font-size:11px'>REINA</div><div style='font-size:10px'>🔒 PAGO</div></a><a href='/elegir/4' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>🥷</div><div style='font-size:11px'>NINJA</div><div style='font-size:10px'>🔒 PAGO</div></a><a href='/elegir/5' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>💥</div><div style='font-size:11px'>FUEGO</div><div style='font-size:10px'>🔒 PAGO</div></a><a href='/elegir/6' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>💎</div><div style='font-size:11px'>DIAMOND</div><div style='font-size:10px'>🔒 VIP</div></a><a href='/elegir/7' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>✅</div><div style='font-size:11px'>LEGEND</div><div style='font-size:10px'>🔒 VERIFICADO</div></a><a href='/elegir/8' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>🌌</div><div style='font-size:11px'>GALAXIA</div><div style='font-size:10px'>🔒 VIP</div></a></div>📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
+            h=head("EDITAR",u)+f"<div class='card'><h2>✏️ <h2>🎭 ELIGE TU AVATAR</h2><p style='text-align:center;color:#aaa'>GRATIS: 1 HOMBRE 🔥 y 1 MUJER 🎧 - El resto de PAGO y VERIFICADO</p>___GRID_AVATAR___📸 MI FOTO DE PERFIL<br><label class='file-label'>📸 ELEGIR FOTO <input type='file' accept='image/*' onchange='subirFotoSupabase(this)' style='display:none'></label><p style='color:#aaa;font-size:12px'>Sube tu foto y le saldra a TODOS</p><br><div class='card' style='text-align:center;border:2px solid #ff00aa'><h3>🎵 PONER MUSICA EN MI PERFIL</h3><p style='color:#aaa;font-size:13px'>Toca para subir tu cancion MP3 - Solo VERIFICADOS o si compraste la opcion $1.99</p><label style='display:block;background:#ff00aa;color:#fff;padding:16px;border-radius:15px;font-weight:bold;cursor:pointer;text-align:center'>🎵 TOCA AQUI PARA SUBIR TU CANCION <input type='file' accept='audio/*' onchange='subirCancion(this)' style='display:none'></label></label><p style='color:#aaa;font-size:12px'>Si eres NORMAL y no compraste, escribe a WILO por WhatsApp $1.99</p></div><h2>PERSONALIZA TU PERFIL - PARA TODOS</h2><form method='POST' action='/editar'><label>🎨 Color de tu perfil</label><select name='color'><option value='#ffcc00'>🟡 Dorado WILO</option><option value='#ff0055'>🔴 Rojo Fuego</option><option value='#a100ff'>🟣 Morado Neón</option><option value='#00ff88'>🟢 Verde Neón</option><option value='#00ccff'>🔵 Azul Hielo</option></select><label>🎮 Tu Juego</label><select name='juego'><option>Free Fire</option><option>COD Mobile</option><option>Fortnite</option><option>PUBG</option><option>Roblox</option></select><label>🏆 Tu Rango</label><select name='rango'><option>Bronce</option><option>Plata</option><option>Oro</option><option>Platino</option><option>Diamante</option><option>Heroico</option><option>Leyenda</option></select><label>⚔️ Tu Rol</label><select name='rol'><option>Rusher</option><option>Sniper</option><option>Soporte</option><option>Francotirador</option><option>Capitán</option></select></label><label>📝 Tu Frase Gamer</label><input name='frase' value='{html.escape(u.get('frase',''))}' maxlength='80'></label><label>📖 Tu Bio</label><input name='bio' value='{html.escape(u.get('bio',''))}' maxlength='120'>"
             if ver: h+=f""
             h+="<button>💾 GUARDAR MI PERFIL SÚPER</button></form></div><a class='btn' href='/perfil'>Ver Perfil</a></body></html>"
             
@@ -130,6 +144,24 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if _tiene:
                     h=h.replace("🔒 PAGO","✅ DESBLOQUEADO").replace("🔒 VIP","✅ DESBLOQUEADO").replace("🔒 VERIFICADO","✅ DESBLOQUEADO")
             except: pass
+            
+            try:
+                _des=load("desbloqueados.json"); _ver=load("verificados.json")
+                _nom=u.get('nombre','WILO').upper()
+                _mi_avatar=_des.get(_nom,'')
+                _soy_ver=_nom in _ver or 'WILO' in _ver
+                _grid=""
+                _avatares=[('RUSHER','🔥','GRATIS','0'),('NEON','🎧','GRATIS','1'),('REY DORADO','👑','PAGO','2'),('REINA','👸','PAGO','3'),('NINJA','🥷','PAGO','4'),('FUEGO','💥','PAGO','5'),('DIAMOND','💎','VIP','6'),('LEGEND','✅','VERIFICADO','7'),('GALAXIA','🌌','VIP','8')]
+                _ids=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
+                for _i,(_n,_e,_tip,_idx) in enumerate(_avatares):
+                    _id=_ids[_i]
+                    # GRATIS siempre desbloqueado. PRO solo si es el que le diste en panel o si es verificado
+                    _ok=(_i<2) or (_mi_avatar==_id) or (_soy_ver and _i>=2) or (_mi_avatar!='' and _id in str(_des.values()))
+                    _txt="✅ DESBLOQUEADO" if _ok else f"🔒 {_tip}"
+                    _grid+=f"<a href='/elegir/{_idx}' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>{_e}</div><div style='font-size:11px'>{_n}</div><div style='font-size:10px'>{_txt}</div></a>"
+                h=h.replace("___GRID_AVATAR___", f"<div id='gridAvatar' style='display:flex;flex-wrap:wrap;justify-content:center;gap:8px'>{_grid}</div>")
+            except Exception as _e: print("GRID ERR",_e)
+
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path=="/buscar":
             h=head("BUSCAR",u)+f"<div class='card'><h2>🔍 BUSCAR</h2><p>👑 Los Verificados salen primero</p><div style='border:2px solid #ffcc00;padding:12px;border-radius:15px'><b class='gold'>{html.escape(u.get('nombre','WILO'))} 👑 VERIFICADO</b><br><span>🎮 {html.escape(u.get('juego',''))} - 🏆 {html.escape(u.get('rango',''))}</span></div></div><a class='btn' href='/'>Volver</a></body></html>"
@@ -196,7 +228,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
         if self.path=='/panel-avatar':
             import urllib.parse
-            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip(); av=d.get('avatar',['galaxia-pro'])[0]
+            l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip().upper(); av=d.get('avatar',['galaxia-pro'])[0]
             v=load("desbloqueados.json"); v[n]=av; save("desbloqueados.json",v)
             self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
         if self.path=='/panel-musica':

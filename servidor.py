@@ -177,8 +177,8 @@ class H(http.server.SimpleHTTPRequestHandler):
                 n=int(self.path.split("/")[-1])
             except:
                 n=0
-            NOM=['RUSHER FUEGO','NEON GAMER','REY DORADO','REINA DORADA','SHADOW NINJA','FUEGO ROSA','DIAMOND VIP','LEGEND VERIFICADO','REINA GALAXIA EXCLUSIVO $3.99 PRO 3D $3.99 PRO 3D - EXCLUSIVO']
-            TIP=['GRATIS - $0 - $0','GRATIS - $0 - $0','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$2.99 VIP','$4.99 VERIFICADO','$2.99 VIP']
+            NOM=['RUSHER FUEGO','NEON GAMER','REY DORADO','REINA DORADA','SHADOW NINJA','FUEGO ROSA','DIAMOND VIP','LEGEND VERIFICADO','GALAXIA EXCLUSIVO - $3.99 PRO 3D']
+            TIP=['GRATIS - $0 - $0','GRATIS - $0 - $0','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$1.99 PAGO','$2.99 VIP','$4.99 VERIFICADO','$3.99 PRO 3D EXCLUSIVO']
             EMO=['🔥','🎧','👑','👸','🥷','💥','💎','✅','🌌']
             if n<0 or n>=len(NOM):
                 n=0

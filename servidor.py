@@ -264,6 +264,21 @@ class H(http.server.SimpleHTTPRequestHandler):
             h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='galaxia-pro'>GALAXIA PRO</option><option value='rey-fuego-pro'>REY FUEGO PRO</option><option value='dios-pro'>DIOS PRO</option><option value='dragon-pro'>DRAGON PRO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
             h+=f"<div class='card'><h3>✏️ CAMBIAR NOMBRE - WILO</h3><p>Tu nombre actual es: <b>{u.get('nombre','WILO')}</b></p><form method='POST' action='/panel-cambiar-nombre'><input name='nombre' placeholder='Nuevo nombre' required><button>CAMBIAR NOMBRE</button></form></div>"
+            # --- MENSAJES Wp soporte en Panel ---
+            try:
+                import json as _jm
+                try: _ms=_jm.load(open('mensajes.json'))
+                except: _ms=[]
+                _html_ms="<div class='card'><h3>💬 MENSAJES DE Wp soporte - "+str(len(_ms))+"</h3>"
+                if not _ms:
+                    _html_ms+="<p>Todavia nadie escribio a Wp soporte.</p>"
+                else:
+                    for _m in reversed(_ms[-20:]):
+                        _html_ms+=f"<div style='border:1px solid #555;padding:10px;border-radius:10px;margin:8px 0;background:#111'><b>{_m.get('nombre','?')}</b> - {_m.get('contacto','?')}<br><small style='color:#ffcc00'>{_m.get('tipo','')} - {_m.get('mensaje','')}</small></div>"
+                _html_ms+="</div>"
+                h+=_html_ms
+            except Exception as e:
+                print('ERROR PANEL MENSAJES:',e)
             h+="<a class='btn' href='/'>VOLVER</a></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path.startswith("/panel-quitar-avatar"):

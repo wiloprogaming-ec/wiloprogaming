@@ -64,7 +64,20 @@ AVATARES=[
 JS_SUPABASE="<script>var SB_URL='https://pmhzrrnebpjuqujdydst.supabase.co';var SB_ANON='sb_publishable_1nYHyP1QYK3rRNSyzSPraA_ckQ302MK';async function subirFotoSupabase(i){var f=i.files[0];if(!f)return;var r=await fetch(SB_URL+'/storage/v1/object/fotos/WILO-'+Date.now()+'.jpg',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':f.type},body:f});if(!r.ok){alert('Error');return;}var j=await r.json();var u=SB_URL+'/storage/v1/object/public/fotos/'+(j.Key||j.key||'');await fetch(SB_URL+'/rest/v1/usuarios',{method:'POST',headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({nombre:'WILO',foto:u})});localStorage.setItem('wilo_foto',u);alert('FOTO GUARDADA PARA TODOS!');location.href='/perfil';}function ponerFoto(u){if(!u)return;document.querySelectorAll('.foto-perfil,.avatar-wilo,#miFotoPerfil').forEach(function(im){if(im.src.includes('placeholder')||im.src==''||im.src.endsWith('/')||im.alt=='WILO')im.src=u;});var mf=document.getElementById('miFotoPerfil');if(mf)mf.src=u;document.querySelectorAll('.avatar-wilo,.foto-perfil').forEach(function(x){x.src=u;});}async function cargarFoto(){var guardada=localStorage.getItem('wilo_foto');if(guardada)ponerFoto(guardada);try{var r=await fetch(SB_URL+'/rest/v1/usuarios?nombre=eq.WILO&select=foto',{headers:{apikey:SB_ANON,Authorization:'Bearer '+SB_ANON}});var j=await r.json();if(j[0]&&j[0].foto){ponerFoto(j[0].foto);localStorage.setItem('wilo_foto',j[0].foto);}}catch(e){}}window.addEventListener('load',cargarFoto);</script>"
 def head(titulo, u):
     c = u.get('color','#ffcc00') if isinstance(u, dict) else '#ffcc00'
-    return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>" + CSS + JS_AVATAR + JS_SUPABASE + "</head><body><script>if(localStorage.getItem('soy_wilo_dueno')=='SI_SOY_WILO_123'){var b=document.createElement('a');b.href='/panel';b.innerHTML='👑 ADMIN';b.style='position:fixed;bottom:20px;right:20px;background:#ffcc00;color:#000;padding:12px 18px;border-radius:50px;font-weight:bold;text-decoration:none;z-index:999;box-shadow:0 0 20px #ffcc00';document.body.appendChild(b);}</script><h1 style='color:"+c+"'>WILOPROGAMING</h1><div><a href='/' style='color:#fff'>INICIO</a> | <a href='/perfil' style='color:#fff'>MI PERFIL</a> | <a href='/editar' style='color:#fff'>EDITAR</a> | <a href='/buscar' style='color:#fff'>BUSCAR</a></div>"
+    return "<html><head>
+<style>
+.perfil-pro{position:relative;overflow:hidden;border-radius:20px;padding:20px;background:linear-gradient(135deg,#0a001a,#2a0066,#7b00ff,#ff00aa);background-size:300% 300%;animation:fondoPro 6s ease infinite;border:3px solid #ffcc00;box-shadow:0 0 30px #ffcc00,0 0 60px #7b00ff}
+@keyframes fondoPro{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.foto-pro{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid #ffcc00;box-shadow:0 0 25px #ffcc00,0 0 50px #ff00ff;animation:flotaPro 2s ease-in-out infinite}
+@keyframes flotaPro{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.avatar-pro-grande{font-size:110px;animation:giraPro 4s linear infinite,brilloPro 1s infinite;display:inline-block}
+@keyframes giraPro{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes brilloPro{0%,100%{filter:drop-shadow(0 0 10px #ffcc00)}50%{filter:drop-shadow(0 0 30px #ff00ff)}}
+.insignia-pro{background:linear-gradient(45deg,#ffcc00,#ff9900);color:#000;padding:4px 12px;border-radius:20px;font-weight:bold;font-size:13px;box-shadow:0 0 15px #ffcc00}
+.estrellas-pro{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;font-size:20px;animation:estrellas 3s linear infinite}
+@keyframes estrellas{0%{opacity:0.2}50%{opacity:1}100%{opacity:0.2}}
+</style>
+<meta name='viewport' content='width=device-width,initial-scale=1'>" + CSS + JS_AVATAR + JS_SUPABASE + "</head><body><script>if(localStorage.getItem('soy_wilo_dueno')=='SI_SOY_WILO_123'){var b=document.createElement('a');b.href='/panel';b.innerHTML='👑 ADMIN';b.style='position:fixed;bottom:20px;right:20px;background:#ffcc00;color:#000;padding:12px 18px;border-radius:50px;font-weight:bold;text-decoration:none;z-index:999;box-shadow:0 0 20px #ffcc00';document.body.appendChild(b);}</script><h1 style='color:"+c+"'>WILOPROGAMING</h1><div><a href='/' style='color:#fff'>INICIO</a> | <a href='/perfil' style='color:#fff'>MI PERFIL</a> | <a href='/editar' style='color:#fff'>EDITAR</a> | <a href='/buscar' style='color:#fff'>BUSCAR</a></div>"
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -93,6 +106,22 @@ class H(http.server.SimpleHTTPRequestHandler):
             # AVATAR_EN_PERFIL
             if u.get('avatar_emo'):
                 h=h.replace('PERFIL SÚPER', 'PERFIL SÚPER</h2><p style="text-align:center;font-size:70px">'+u.get('avatar_emo')+'</p><p style="text-align:center">Avatar: '+u.get('avatar','')+'</p><h2 style="display:none">')
+            
+            # PERFIL_SUPER_PRO - si es PRO, perfil entero se vuelve PRO
+            try:
+                _avp = u.get('avatar','') if isinstance(u, dict) else ''
+                _fotop = u.get('foto','') if isinstance(u, dict) else ''
+                _nomp = u.get('nombre','WILO') if isinstance(u, dict) else 'WILO'
+                if _avp == 'galaxia-pro':
+                    _bloque_pro = f"<div class='perfil-pro'><div class='estrellas-pro'>✨ ⭐ ✨ ⭐ ✨ ⭐ ✨ ⭐</div><div style='text-align:center'><div class='avatar-pro-grande'>🌌</div><br><span class='insignia-pro'>👑 PRO VERIFICADO</span><br><br>"
+                    if _fotop:
+                        _bloque_pro += f"<img src='{_fotop}' class='foto-pro'><br><br><div style='color:#fff;font-size:22px;font-weight:bold'>{_nomp} 👑</div><div style='color:#ffcc00;font-weight:bold'>GALAXIA PRO - EXCLUSIVO</div><div style='color:#fff;font-size:12px'>Este perfil es PRO - Solo los que pagan lo tienen</div>"
+                    else:
+                        _bloque_pro += f"<div style='color:#fff;font-size:22px;font-weight:bold'>{_nomp} 👑</div><div style='color:#ffcc00;font-weight:bold'>GALAXIA PRO</div><div style='color:#fff;font-size:12px'>Sube tu foto en EDITAR para ponerla aqui</div>"
+                    _bloque_pro += "</div></div>"
+                    h = h.replace("PERFIL SÚPER", f"PERFIL SÚPER<br>{_bloque_pro}")
+            except Exception as _e: print("PRO ERR",_e)
+
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         if self.path.startswith("/elegir/"):
             # PERMISO_PANEL_ELEGIR - si el panel ya te dio este avatar, DEJAR USARLO aunque no seas verificado

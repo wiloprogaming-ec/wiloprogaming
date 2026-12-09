@@ -274,7 +274,10 @@ class H(http.server.SimpleHTTPRequestHandler):
                     _html_ms+="<p>Todavia nadie escribio a Wp soporte.</p>"
                 else:
                     for _m in reversed(_ms[-20:]):
-                        _html_ms+=f"<div style='border:1px solid #555;padding:10px;border-radius:10px;margin:8px 0;background:#111'><b>{_m.get('nombre','?')}</b> - {_m.get('contacto','?')}<br><small style='color:#ffcc00'>{_m.get('tipo','')} - {_m.get('mensaje','')}</small></div>"
+                        _idx = len(_ms)-1-_ms.index(_m) if _m in _ms else 0
+                        _contacto_limpio=''.join([c for c in str(_m.get('contacto','')) if c.isdigit()])
+                        _link_resp=f"https://wa.me/{_contacto_limpio}" if len(_contacto_limpio)>=7 else "#"
+                        _html_ms+=f"<div style='border:1px solid #555;padding:10px;border-radius:10px;margin:8px 0;background:#111'><b>{_m.get('nombre','?')}</b> - {_m.get('contacto','?')}<br><small style='color:#ffcc00'>{_m.get('tipo','')} - {_m.get('mensaje','')}</small><br><a href='{_link_resp}' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;margin-top:8px;font-weight:bold'>📲 RESPONDER</a> <a href='/panel-borrar-mensaje?i={_idx}' style='display:inline-block;background:#ff0055;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;margin-top:8px;font-weight:bold' onclick=\"return confirm('¿Borrar este mensaje?')\">🗑️ BORRAR</a></div>"
                 _html_ms+="</div>"
                 h+=_html_ms
             except Exception as e:

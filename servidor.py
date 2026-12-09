@@ -321,6 +321,30 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         return super().do_GET()
     def do_POST(self):
+        # --- RECIBIR MUSICA ---
+        if self.path=='/subir_musica_cortada':
+            try:
+                _len=int(self.headers.get('Content-Length') or 0)
+                _body=self.rfile.read(_len)
+                print('SUBIR MUSICA BODY LEN:', len(_body))
+                _start=_body.find(b'\r\n\r\n')
+                _data=_body[_start+4:] if _start!=-1 else b''
+                _end=_data.rfind(b'\r\n--')
+                if _end!=-1: _data=_data[:_end]
+                print('SUBIR MUSICA DATA LEN:', len(_data))
+                if len(_data)==0:
+                    self.send_response(400); self.end_headers(); self.wfile.write(b'VACIO'); return
+                if len(_data)>4*1024*1024:
+                    self.send_response(400); self.end_headers(); self.wfile.write(b'MAS DE 4MB'); return
+                import os as _os
+                _os.makedirs('musica', exist_ok=True)
+                open('musica/wilo_60s.wav','wb').write(_data)
+                print('MUSICA GUARDADA OK:', len(_data))
+                self.send_response(200); self.end_headers(); self.wfile.write(b'OK'); return
+            except Exception as e:
+                print('ERROR MUSICA:', e)
+                self.send_response(500); self.end_headers(); return
+
         # --- Wp soporte POST ---
         if self.path=='/wp-soporte':
             import urllib.parse as _up2

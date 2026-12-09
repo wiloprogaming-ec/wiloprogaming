@@ -38,7 +38,7 @@ CSS="""
 .file-label{display:inline-block;background:#ffcc00;color:#000;padding:14px 25px;border-radius:25px;font-weight:bold;cursor:pointer;font-size:16px}
 .file-label input{display:none}
 body{background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:12px}.card{background:#1a1a1a;border-radius:20px;padding:18px;margin:12px auto;max-width:430px;border:1px solid #333;text-align:left}.btn{display:block;background:#00ff88;color:#000;font-weight:bold;text-decoration:none;padding:14px;border-radius:15px;margin:10px auto;max-width:430px}.gold{color:#ffcc00}.crown{font-size:28px;animation:brilla 1.2s infinite}@keyframes brilla{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}input,select{width:92%;padding:13px;border-radius:12px;border:none;background:#222;color:#fff;margin:6px 0}button{background:#ffcc00;padding:13px 20px;border-radius:12px;font-weight:bold;border:none;width:100%}.marco-ver{border:4px solid #ffcc00;box-shadow:0 0 20px #ffcc00;border-radius:50%}.marco{border:3px solid #00ff88;border-radius:50%}.badge{background:#ffcc00;color:#000;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold}</style>"""
-JS_AVATAR='<script>function elegirAvatar(id,tipo){if(tipo==\'PAGO\'){alert(\'Wp soporte\');return}if(tipo==\'VIP\'){alert(\'VIP SOLO PAGOS\');return}if(tipo==\'VERIFICADO\'){alert(\'SOLO VERIFICADOS\');return}localStorage.setItem(\'wilo_avatar\',id);alert(\'AVATAR ELEGIDO\');location.href=\'/perfil\'}</script>'
+JS_AVATAR='<script>function elegirAvatar(id,tipo){if(tipo==\'PAGO\'){location.href=\'/wp-soporte?quiero=avatar\';return}if(tipo==\'VIP\'){alert(\'VIP SOLO PAGOS\');return}if(tipo==\'VERIFICADO\'){alert(\'SOLO VERIFICADOS\');return}localStorage.setItem(\'wilo_avatar\',id);alert(\'AVATAR ELEGIDO\');location.href=\'/perfil\'}</script>'
 AVATARES=[
 # 2 PREDETERMINADOS GRATIS $0
 {'id':'rusher','nom':'RUSHER FUEGO','emo':'🔥','col':'#ff3300','tipo':'GRATIS $0'},
@@ -354,3 +354,22 @@ socketserver.TCPServer(("",PORT),H).serve_forever()
 CSS_3D = "<style>.card-3d{transform:perspective(600px) rotateX(5deg);box-shadow:0 10px 30px rgba(123,0,255,.6);border:2px solid #ffcc00;transition:.3s}.card-3d:hover{transform:perspective(600px) rotateX(0) scale(1.05)}</style>"
 
 CSS_3D = "<style>.card-3d{transform:perspective(600px) rotateX(5deg);box-shadow:0 10px 30px rgba(123,0,255,.6);border:2px solid #ffcc00;transition:.3s}.card-3d:hover{transform:perspective(600px) rotateX(0) scale(1.05)}</style>"
+
+@app.route('/wp-soporte')
+def wp_soporte():
+    quiero=request.args.get('quiero','general')
+    h=head("Wp soporte",{})
+    return h+"<div class='card'><h2>💬 Wp soporte</h2><p>Escribe aqui y WILO te responde. Sin dar tu numero, sin dar tu cuenta.</p><p>Quieres: <b>"+quiero+"</b></p><form method='POST' action='/wp-soporte'><label>Tu nombre</label><input name='nombre' required><label>Tu WhatsApp o correo</label><input name='contacto' required><label>Que quieres comprar?</label><input name='mensaje' value='Quiero comprar "+quiero+" $0.99' required><button class='btn' type='submit'>ENVIAR A Wp soporte</button></form><p style='color:#aaa;font-size:12px'>WILO te responde en tu WhatsApp o correo. No compartas tu cuenta de banco aqui.</p></div></body></html>"
+
+@app.route('/wp-soporte', methods=['POST'])
+def wp_soporte_post():
+    try:
+        d={"nombre":request.form.get('nombre',''),"contacto":request.form.get('contacto',''),"mensaje":request.form.get('mensaje',''),"tipo":"wp-soporte"}
+        import json as _j
+        try: ms=_j.load(open('mensajes.json'))
+        except: ms=[]
+        ms.append(d)
+        open('mensajes.json','w').write(_j.dumps(ms))
+    except: pass
+    h=head("Wp soporte",{})
+    return h+"<div class='card'><h2>✅ ENVIADO A Wp soporte</h2><p>WILO ya vio tu mensaje y te va a responder.</p><a class='btn' href='/'>VOLVER</a></div></body></html>"

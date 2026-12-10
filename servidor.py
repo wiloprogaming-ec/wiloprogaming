@@ -322,7 +322,18 @@ class H(http.server.SimpleHTTPRequestHandler):
               ("👑 VERIFICADO", "Necesitas: Nivel 12 + Pedir a WILO", u.get("nivel",0)>=12),
             ]
             for _tit,_req,_ok in _items:
-                _h += f"<div style='border:2px solid {'#00ff88' if _ok else '#ffcc00'};padding:12px;margin:8px;border-radius:12px'><b>{_tit}</b><br>{_req}<br>{'✅ DESBLOQUEADO - Si eres WILO, ya lo tienes' if _ok or _es_admin else '🔒 BLOQUEADO - Completa MISIONES'}</div>"
+                _key='musica'
+                if 'Avatar' in _tit: _key='avatar'
+                if 'Tema' in _tit: _key='tema'
+                if 'VERIFICADO' in _tit: _key='verificado'
+                _btn=''
+                _txt='BLOQUEADO - Completa MISIONES'
+                _col='#ffcc00'
+                if _ok or _es_admin:
+                    _txt='DESBLOQUEADO'
+                    _col='#00ff88'
+                    _btn='<br><button onclick="alert(\'ACTIVADO WILO!\');localStorage.setItem(\'wilo_'+_key+'\',\'on\')" style="background:#00ff88;padding:10px 18px;border-radius:20px;font-weight:bold">ACTIVAR AHORA</button>'
+                _h += '<div style="border:2px solid '+_col+';padding:12px;margin:8px;border-radius:12px"><b>'+_tit+'</b><br>'+_req+'<br>'+_txt+_btn+'</div>'
             _h += "<a class='btn' href='/misiones'>🎯 IR A MISIONES</a><a class='btn' href='/perfil'>👤 MI PERFIL</a></div></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(_h.encode());return
         if self.path=="/panel":

@@ -86,6 +86,17 @@ def pagina_login():
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith('/perfil'):
+            import urllib.parse as _up2, json as _js2
+            _q=_up2.urlparse(self.path).query; _params=_up2.parse_qs(_q); _u=_params.get('u',['wilo'])[0].lower()
+            try: _users2=_js2.load(open('usuarios.json',encoding='utf-8'))
+            except: _users2={}
+            _d=_users2.get(_u, {'nombre':_u.upper(),'bio':'Nuevo en WILOPROGAMING','foto':'','verificado':False,'color':'#ffcc00','juego':'Free Fire','rango':'Diamante','rol':'Rusher','frase':'Voy por la cima','cancion':'','nivel':1,'racha':0})
+            _foto=_d.get('foto','')
+            _img=f"<img src='{_foto}' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00'>" if _foto else "<div style='width:120px;height:120px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-size:60px;margin:auto'>🎮</div>"
+            _html=f"<html><head><meta name=viewport content='width=device-width, initial-scale=1'><title>{_d.get('nombre','WILO')}</title></head><body style=background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px><h1 style=color:#ffcc00>WILOPROGAMING</h1>{_img}<h2>{_d.get('nombre','WILO')} {'✅' if _d.get('verificado') else ''}</h2><p>{_d.get('bio','')}</p><p>🎮 {_d.get('juego','')} | 🏆 {_d.get('rango','')} | ⚡ {_d.get('rol','')}</p><p>💬 {_d.get('frase','')}</p><p>⭐ Nivel {_d.get('nivel',1)} | 🔥 Racha {_d.get('racha',0)}</p><br><a href=/login style=color:#00ccff>Salir / Cambiar cuenta</a> | <a href=/ style=color:#00ccff>Inicio</a></body></html>"
+            self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(_html.encode());return
+
         if self.path=='/login' or self.path=='/entrar':
             self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(pagina_login().encode());return
         if self.path.startswith('/musica/'):
@@ -343,7 +354,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if _u in _users and _users[_u].get('clave')==_c: _msg='BIENVENIDO '+_u.upper()
                 elif _u=='wilo' and _c=='wilo123': _msg='BIENVENIDO WILO DUENO'
                 else: _msg='USUARIO O CLAVE MAL - Dale a CREAR MI CUENTA'
-            self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(('<h1 style="color:#ffcc00;text-align:center;font-family:sans-serif">'+_msg+'</h1><br><center><a href="/login">Volver</a> | <a href="/perfil">Ir a perfil</a></center>').encode());return
+            self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(('<meta http-equiv="refresh" content="1;url=/perfil?u='+_u+'"><h1 style="color:#ffcc00;text-align:center;font-family:sans-serif">'+_msg+'</h1><br><center><a href="/login">Volver</a> | <a href="/perfil">Ir a perfil</a></center>').encode());return
 
         if self.path=='/eliminar_musica':
             try:

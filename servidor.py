@@ -296,7 +296,19 @@ class H(http.server.SimpleHTTPRequestHandler):
             h=head("PANEL CONTROL WILO",u)+"<div class='card' style='text-align:center'><h2>PANEL DE CONTROL - WILO</h2><p>Da y quita acceso, Wilo. Tu mandas aqui.</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR VERIFICADO</h3><form method='POST' action='/panel-verificar'><input name='nombre' placeholder='Nombre del chico' required><button>DAR VERIFICADO</button></form><p><b>Verificados:</b><br>{lista_ver}</p></div>"
             h+=f"<div class='card'><h3>DAR / QUITAR AVATAR PRO</h3><form method='POST' action='/panel-avatar'><input name='nombre' placeholder='Nombre del chico' required><select name='avatar'><option value='galaxia-pro'>GALAXIA PRO</option><option value='rey-fuego-pro'>REY FUEGO PRO</option><option value='dios-pro'>DIOS PRO</option><option value='dragon-pro'>DRAGON PRO</option></select><button>DAR AVATAR</button></form><p><b>Con avatar:</b><br>{lista_des}</p></div>"
-            h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
+            # LISTAS NUEVAS ADMIN
+        try:
+            _ban = load("baneados.json")
+        except: _ban = {}
+        try:
+            _us = load("usuarios.json")
+        except: _us = {}
+        lista_ban="<br>".join([f"{k} <a href='/panel-quitar-ban?nombre={k}' style='color:#00ff88'>[QUITAR BAN]</a>" for k in _ban.keys()]) if _ban else "Nadie baneado"
+        lista_us="<br>".join([f"{k} - NIVEL:{v.get('nivel',1) if isinstance(v,dict) else 1} RACHA:{v.get('racha',0) if isinstance(v,dict) else 0}" for k,v in _us.items()]) if _us else "No hay usuarios"
+        h+=f"<div class='card'><h3>🚫 BANEAR USUARIO</h3><form method='POST' action='/panel-ban'><input name='nombre' placeholder='Nombre del chico' required><button style='background:#ff0000'>BANEAR</button></form><p><b>Baneados:</b><br>{lista_ban}</p></div>"
+        h+=f"<div class='card'><h3>📈 CAMBIAR NIVEL / RACHA</h3><form method='POST' action='/panel-nivel'><input name='nombre' placeholder='Nombre del chico' required><input name='nivel' type='number' placeholder='Nivel ej: 10' required><input name='racha' type='number' placeholder='Racha ej: 5' required><button>CAMBIAR</button></form><p><b>Usuarios:</b><br>{lista_us}</p></div>"
+        h+=f"<div class='card'><h3>🗑️ BORRAR USUARIO</h3><form method='POST' action='/panel-borrar-usuario'><input name='nombre' placeholder='Nombre del chico' required><button style='background:#ff0055' onclick=\"return confirm('¿Borrar este usuario?')\">BORRAR</button></form></div>"
+        h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
             h+=f"<div class='card'><h3>✏️ CAMBIAR NOMBRE - WILO</h3><p>Tu nombre actual es: <b>{u.get('nombre','WILO')}</b></p><form method='POST' action='/panel-cambiar-nombre'><input name='nombre' placeholder='Nuevo nombre' required><button>CAMBIAR NOMBRE</button></form></div>"
             # --- MENSAJES Wp soporte en Panel ---
             try:
@@ -433,6 +445,30 @@ class H(http.server.SimpleHTTPRequestHandler):
             h2=head("Wp soporte",_u2)+"<div class='card'><h2>[VERIFICADO]  ENVIADO A Wp soporte</h2><p>WILO ya vio tu mensaje y te va a responder.</p><a class='btn' href='/'>VOLVER</a></div></body></html>"
             self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.end_headers(); self.wfile.write(h2.encode()); return
 
+        if self.path=='/panel-ban':
+            _d=parse_qs(self.rfile.read(int(self.headers.get('Content-Length',0))).decode())
+            _n=_d.get('nombre',[''])[0].strip()
+            _b=load("baneados.json"); _b[_n]=True; save("baneados.json",_b)
+            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
+        if self.path.startswith("/panel-quitar-ban"):
+            _n=parse_qs(urlparse(self.path).query).get('nombre',[''])[0]
+            _b=load("baneados.json"); _b.pop(_n,None); save("baneados.json",_b)
+            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
+        if self.path=='/panel-nivel':
+            _d=parse_qs(self.rfile.read(int(self.headers.get('Content-Length',0))).decode())
+            _n=_d.get('nombre',[''])[0].strip()
+            _u=load("usuarios.json")
+            if _n not in _u: _u[_n]={}
+            if not isinstance(_u[_n],dict): _u[_n]={}
+            _u[_n]['nivel']=int(_d.get('nivel',['1'])[0]); _u[_n]['racha']=int(_d.get('racha',['0'])[0]); save("usuarios.json",_u)
+            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
+        if self.path=='/panel-borrar-usuario':
+            _d=parse_qs(self.rfile.read(int(self.headers.get('Content-Length',0))).decode())
+            _n=_d.get('nombre',[''])[0].strip()
+            _u=load("usuarios.json"); _u.pop(_n,None); save("usuarios.json",_u)
+            _v=load("verificados.json"); _v.pop(_n,None); save("verificados.json",_v)
+            _b=load("baneados.json"); _b.pop(_n,None); save("baneados.json",_b)
+            self.send_response(303); self.send_header('Location','/panel'); self.end_headers(); return
         if self.path=='/panel-cambiar-nombre':
             import urllib.parse
             l=int(self.headers.get('Content-Length',0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); n=d.get('nombre',[''])[0].strip()

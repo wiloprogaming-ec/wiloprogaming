@@ -1,6 +1,4 @@
+__pycache__/
 musica/
-*.mp3
-*.jpg
-servidor_v1_backup.py
-usuarios.json
-perfil.json
+*.pyc
+backup_reciclaje/

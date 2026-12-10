@@ -97,7 +97,7 @@ def head(titulo, u):
 
 
 def pagina_login():
-    return "<html><head><meta name=viewport content='width=device-width, initial-scale=1'><title>WILOPROGAMING</title></head><body style=background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px><style>@keyframes parpadeo{0%{opacity:1}50%{opacity:0.3}100%{opacity:1}}.logo-wp{font-size:70px;font-weight:900;color:#ffcc00;-webkit-text-stroke:3px #00ff00;text-shadow:0 0 15px #00ff00,0 0 30px #ffcc00;animation:parpadeo 1s infinite;letter-spacing:5px;margin:10px 0}</style><div class=logo-wp>WP</div><h1 style=color:#ffcc00>WILOPROGAMING</h1><h2>ENTRAR / CREAR CUENTA</h2><form action=/login method=POST style='background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto'><p>USUARIO</p><input name=usuario required style='width:100%;padding:12px;border-radius:10px'><p>CLAVE</p><input name=clave type=password required style='width:100%;padding:12px;border-radius:10px'><br><br><button name=accion value=entrar style='background:#ffcc00;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>ENTRAR</button><br><br><button name=accion value=crear style='background:#00ff88;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>CREAR MI CUENTA</button></form><br><a href=/perfil style=color:#00ccff>Ver perfil de WILO</a><script>let _f=localStorage.getItem('wilo_foto');if(_f){document.querySelectorAll('img').forEach(im=>{im.src=_f;});}</script></body></html>"
+    return "<html><head><meta name=viewport content='width=device-width, initial-scale=1'><title>WILOPROGAMING</title></head><body style=background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px><style>@keyframes parpadeo{0%{opacity:1}50%{opacity:0.3}100%{opacity:1}}.logo-wp{font-size:70px;font-weight:900;color:#ffcc00;-webkit-text-stroke:3px #00ff00;text-shadow:0 0 15px #00ff00,0 0 30px #ffcc00;animation:parpadeo 1s infinite;letter-spacing:5px;margin:10px 0}</style><div class=logo-wp>WP</div><h1 style=color:#ffcc00>WILOPROGAMING</h1><h2>ENTRAR / CREAR CUENTA</h2><form action=/login method=POST style='background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto'><p>USUARIO</p><input name=usuario required style='width:100%;padding:12px;border-radius:10px'><p>CLAVE</p><input name=clave type=password required style='width:100%;padding:12px;border-radius:10px'><br><br><p>GENERO</p><select name=genero required style='width:100%;padding:12px;border-radius:10px'><option value=''>Elige tu genero</option><option value='Masculino'>Masculino</option><option value='Femenino'>Femenino</option><option value='Otro'>Otro</option><option value='Prefiero no decir'>Prefiero no decir</option></select><p>FECHA DE NACIMIENTO</p><input name=fecha_nacimiento type=date required style='width:100%;padding:12px;border-radius:10px'><p><label><input type=checkbox name=terminos value=si required> Acepto los <a href=/terminos style=color:#ffcc00>Terminos y Condiciones</a> de WILOPROGAMING</label></p><button name=accion value=entrar style='background:#ffcc00;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>ENTRAR</button><br><br><button name=accion value=crear style='background:#00ff88;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>CREAR MI CUENTA</button></form><br><a href=/perfil style=color:#00ccff>Ver perfil de WILO</a><script>let _f=localStorage.getItem('wilo_foto');if(_f){document.querySelectorAll('img').forEach(im=>{im.src=_f;});}</script></body></html>"
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -431,13 +431,17 @@ class H(http.server.SimpleHTTPRequestHandler):
         if self.path=='/login':
             import urllib.parse as _up, json as _js
             _len=int(self.headers.get('Content-Length',0)); _data=self.rfile.read(_len).decode(); _f=_up.parse_qs(_data)
-            _u=(_f.get('usuario',[''])[0] or '').strip().lower(); _c=_f.get('clave',[''])[0] or ''; _acc=_f.get('accion',['entrar'])[0]
+            _u=(_f.get('usuario',[''])[0] or '').strip().lower(); _c=_f.get('clave',[''])[0] or ''; _acc=_f.get('accion',['entrar'])[0]; _gen=_f.get('genero',[''])[0] or ''; _nac=_f.get('fecha_nacimiento',[''])[0] or ''; _ter=_f.get('terminos',[''])[0] or ''
             try: _users=_js.load(open('usuarios.json',encoding='utf-8'))
             except: _users={}
             if _acc=='crear':
-                if _u in _users: _msg='ESE USUARIO YA EXISTE'
+                if not _u or len(_u)<3: _msg='USUARIO MINIMO 3 LETRAS'
+                elif _u in _users: _msg='ESE USUARIO YA EXISTE - ELIGE OTRO'
+                elif _acc=='crear' and _ter!='si': _msg='DEBES ACEPTAR TERMINOS Y CONDICIONES'
+                elif _acc=='crear' and not _gen: _msg='ELIGE TU GENERO'
+                elif _acc=='crear' and not _nac: _msg='PON TU FECHA DE NACIMIENTO'
                 else:
-                    _users[_u]={'nombre':_u.upper(),'bio':'Nuevo en WILOPROGAMING','foto':'','verificado':False,'color':'#ffcc00','juego':'Free Fire','rango':'Diamante','rol':'Rusher','frase':'Voy por la cima','cancion':'','nivel':1,'racha':0,'clave':_c}
+                    _users[_u]={'nombre':_u.upper(),'bio':'Nuevo en WILOPROGAMING','foto':'','verificado':False,'color':'#ffcc00','juego':'Free Fire','rango':'Diamante','rol':'Rusher','frase':'Voy por la cima','cancion':'','nivel':1,'racha':0,'clave':_c,'genero':_gen,'fecha_nacimiento':_nac,'terminos':True,'avatar':'','avatar_emo':''}
                     _js.dump(_users, open('usuarios.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)
                     _msg='CUENTA CREADA - '+_u
             else:

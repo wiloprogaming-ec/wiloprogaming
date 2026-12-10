@@ -80,8 +80,22 @@ def head(titulo, u):
 </style>
 <meta name='viewport' content='width=device-width,initial-scale=1'>""" + CSS + JS_AVATAR + JS_SUPABASE + """</head><body><script>if(localStorage.getItem('soy_wilo_dueno')=='SI_SOY_WILO_123'){var b=document.createElement('a');b.href='/panel';b.innerHTML='ADMIN';b.style='position:fixed;bottom:20px;right:20px;background:#ffcc00;color:#000;padding:12px 18px;border-radius:50px;font-weight:bold;text-decoration:none;z-index:999;box-shadow:0 0 20px #ffcc00';document.body.appendChild(b);}</script><h1 style='color:"+c+"'>WILOPROGAMING</h1><div><a href='/' style='color:#fff'>INICIO</a> | <a href='/perfil' style='color:#fff'>MI PERFIL</a> | <a href='/editar' style='color:#fff'>EDITAR</a> | <a href='/buscar' style='color:#fff'>BUSCAR</a></div>"""""
 
+
+def pagina_login():
+    return """<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>WILOPROGAMING - Entrar</title></head><body style="background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
+    <h1 style="color:#ffcc00">👑 WILOPROGAMING 👑</h1>
+    <h2>ENTRAR / CREAR CUENTA</h2>
+    <form action="/login" method="POST" style="background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto">
+    <p>USUARIO</p><input name="usuario" required style="width:100%;padding:12px;border-radius:10px;border:none">
+    <p>CLAVE</p><input name="clave" type="password" required style="width:100%;padding:12px;border-radius:10px;border:none">
+    <br><br><button name="accion" value="entrar" style="background:#ffcc00;color:#000;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold">ENTRAR</button>
+    <br><br><button name="accion" value="crear" style="background:#00ff88;color:#000;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold">CREAR MI CUENTA</button>
+    </form><br><a href="/perfil" style="color:#00ccff">Ver perfil de WILO</a></body></html>"""
+
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path=='/login' or self.path=='/entrar':
+            self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(pagina_login().encode());return
         if self.path.startswith('/musica/'):
             import os as _os
             _f=self.path.lstrip('/').split('?')[0]

@@ -308,6 +308,15 @@ class H(http.server.SimpleHTTPRequestHandler):
         h+=f"<div class='card'><h3>🚫 BANEAR USUARIO</h3><form method='POST' action='/panel-ban'><input name='nombre' placeholder='Nombre del chico' required><button style='background:#ff0000'>BANEAR</button></form><p><b>Baneados:</b><br>{lista_ban}</p></div>"
         h+=f"<div class='card'><h3>📈 CAMBIAR NIVEL / RACHA</h3><form method='POST' action='/panel-nivel'><input name='nombre' placeholder='Nombre del chico' required><input name='nivel' type='number' placeholder='Nivel ej: 10' required><input name='racha' type='number' placeholder='Racha ej: 5' required><button>CAMBIAR</button></form><p><b>Usuarios:</b><br>{lista_us}</p></div>"
         h+=f"<div class='card'><h3>🗑️ BORRAR USUARIO</h3><form method='POST' action='/panel-borrar-usuario'><input name='nombre' placeholder='Nombre del chico' required><button style='background:#ff0055' onclick=\"return confirm('¿Borrar este usuario?')\">BORRAR</button></form></div>"
+        # LISTAS NUEVAS ADMIN
+        try:
+            _ban = load("baneados.json")
+        except: _ban = {}
+        try:
+            _us = load("usuarios.json")
+        except: _us = {}
+        lista_ban="<br>".join([f"{k} <a href='/panel-quitar-ban?nombre={k}' style='color:#00ff88'>[QUITAR BAN]</a>" for k in _ban.keys()]) if _ban else "Nadie baneado"
+        lista_us="<br>".join([f"{k} - NIVEL:{v.get('nivel',1) if isinstance(v,dict) else 1} RACHA:{v.get('racha',0) if isinstance(v,dict) else 0}" for k,v in _us.items()]) if _us else "No hay usuarios"
         h+=f"<div class='card'><h3>DAR / QUITAR MUSICA</h3><form method='POST' action='/panel-musica'><input name='nombre' placeholder='Nombre del chico' required><button>DAR MUSICA</button></form><p><b>Con musica:</b><br>{lista_mus}</p></div>"
             h+=f"<div class='card'><h3>✏️ CAMBIAR NOMBRE - WILO</h3><p>Tu nombre actual es: <b>{u.get('nombre','WILO')}</b></p><form method='POST' action='/panel-cambiar-nombre'><input name='nombre' placeholder='Nuevo nombre' required><button>CAMBIAR NOMBRE</button></form></div>"
             # --- MENSAJES Wp soporte en Panel ---

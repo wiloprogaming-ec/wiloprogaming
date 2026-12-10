@@ -560,7 +560,12 @@ class H(http.server.SimpleHTTPRequestHandler):
                     data=item.file.read()
                     nombre=item.filename
                     open('musica/'+nombre,'wb').write(data)
-                    uu=users(); cur=uu.get('wilo',{}); cur['cancion']=nombre; uu['wilo']=cur; save('usuarios.json',uu)
+                    uu=users(); cur=uu.get('wilo',{})
+                    _pf=load('perfil.json')
+                    if isinstance(_pf,dict):
+                        for _k in ['foto','foto_b64','avatar','avatar_emo','avatar_nombre']:
+                            if not cur.get(_k) and _pf.get(_k): cur[_k]=_pf.get(_k)
+                    _foto_vieja=cur.get('foto','') or cur.get('foto_b64',''); cur['cancion']=nombre; uu['wilo']=cur; save('usuarios.json',uu); save('perfil.json',cur)
             except Exception as e:
                 print('ERROR CANCION:', e)
             self.send_response(200); self.end_headers(); return
@@ -590,7 +595,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 print('ERROR FOTO:', e)
             self.send_response(303); self.send_header('Location','/perfil'); self.end_headers(); return
         ln=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(ln).decode())
-        u=users(); cur=u.get("wilo",{}); cur.update({k:v[0] for k,v in d.items() if k in ["color","juego","rango","rol","frase","bio","cancion"]}); u["wilo"]=cur; save("usuarios.json",u)
+        u=users(); cur=u.get("wilo",{}); _fv=cur.get("foto","") or cur.get("foto_b64",""); _av=cur.get("avatar_emo",""); cur.update({k:v[0] for k,v in d.items() if k in ["color","juego","rango","rol","frase","bio","cancion"]}); cur["foto"]=_fv or cur.get("foto",""); cur["avatar_emo"]=_av or cur.get("avatar_emo",""); u["wilo"]=cur; save("usuarios.json",u); save("perfil.json",cur)
         self.send_response(303);self.send_header("Location","/perfil");self.end_headers()
 print("WILOPROGAMING V5 PERFIL SUPER PRENDIDO en PORT")
 socketserver.TCPServer(("",PORT),H).serve_forever()

@@ -9,6 +9,21 @@ def load(n):
     except: return {}
 def save(n,d): json.dump(d,open(n,"w",encoding="utf-8"),ensure_ascii=False,indent=2)
 def users(): return load("usuarios.json")
+def foto_wilo():
+    try:
+        _per=load("perfil.json")
+        if isinstance(_per,dict) and _per.get("foto"):
+            return _per.get("foto")
+    except: pass
+    try:
+        _u2=load("usuarios.json").get("wilo",{})
+        if isinstance(_u2,dict) and _u2.get("foto"):
+            return _u2.get("foto")
+        if isinstance(_u2,dict) and _u2.get("foto_b64"):
+            return _u2.get("foto_b64")
+    except: pass
+    return ""
+
 def get_u():
     u=users(); return u.get("wilo", {"nombre":"WILO 👑","bio":"👑 Dueño de WILOPROGAMING","foto":"","verificado":True,"color":"#ffcc00","juego":"Free Fire","rango":"Heroico","rol":"Rusher","frase":"No juego por jugar, juego para ganar","cancion":"","nivel":12,"racha":7})
 CSS="""
@@ -141,7 +156,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             corona="<div class='crown'>👑</div>" if ver else ""
             nom=f"<span class='gold'><b>{html.escape(u.get('nombre','WILO'))} 👑 VERIFICADO WILO</b></span>" if ver else f"<b>{html.escape(u.get('nombre','WILO'))}</b>"
             foto=u.get("foto","")
-            foto_html=f"<img src='/{foto}' width='110' height='110' class='{'marco-ver' if ver else 'marco'}'>" if foto and os.path.exists(foto) else "<div style='font-size:100px'><img class='avatar-wilo' src='/foto' id='miFotoPerfil' class='foto-perfil avatar-wilo' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'></div>"
+            foto_html=f"<img src='/foto' width='110' height='110' class='foto-perfil avatar-wilo' style='border-radius:50%;object-fit:cover;border:3px solid #ffcc00'>"
             badges=" ".join([f"<span class='badge'>{b}</span>" for b in ["[RACHA]  RACHA "+str(u.get("racha",7))+" DÍAS","[NIVEL]  NIVEL "+str(u.get("nivel",12)),"🏅 FUNDADOR"]]) if ver else f"<span class='badge'>[RACHA]  RACHA {u.get('racha',7)} DÍAS</span> <span class='badge'>[NIVEL]  NIVEL {u.get('nivel',12)}</span>"
             musica=f"<p>🎵 Tu canción: {html.escape(u.get('cancion',''))}</p><audio controls src='/musica/{html.escape(u.get('cancion',''))}' style='width:100%'></audio>" if ver and u.get("cancion") else ""
             h=head("INICIO",u)+f"<div class='card' style='border:3px solid {u.get('color','#ffcc00')};text-align:center'>{corona}{foto_html}<h2>{nom}</h2><p>{html.escape(u.get('frase',''))}</p><p>{html.escape(u.get('bio',''))}</p><p>{badges}</p><p>[JUEGO]  {html.escape(u.get('juego',''))} | [COPA]  {html.escape(u.get('rango',''))} | ⚔️ {html.escape(u.get('rol',''))}</p>{musica}</div><a class='btn' href='/perfil'><img class='avatar-wilo' src='/foto' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00;display:block;margin:0 auto'> VER MI PERFIL EXCLUSIVO SÚPER</a><a class='btn' style='background:#ffcc00' href='/editar'>✏️ PERSONALIZAR MI PERFIL</a><div class='card'><h3>👑 ¿Quieres tu Corona?</h3><p>La Corona Dorada es solo para VERIFICADOS WILO. Música, tema animado, nombre dorado y salir primero en buscar.</p><a class='btn' style='background:#ffcc00' href='/quiero-corona'>👑 QUIERO MI CORONA</a></div></body></html>"
@@ -522,7 +537,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                     data=item.file.read()
                     if data:
                         open('wilo_foto.jpg','wb').write(data)
-                        u=users(); cur=u.get('wilo',{}); cur['foto']='wilo_foto.jpg'; u['wilo']=cur; save('usuarios.json',u)
+                        u=users(); cur=u.get('wilo',{}); cur['foto']='wilo_foto.jpg'; u['wilo']=cur; save('usuarios.json',u); save('perfil.json',cur)
             except Exception as e:
                 print('ERROR FOTO:', e)
             self.send_response(303); self.send_header('Location','/perfil'); self.end_headers(); return

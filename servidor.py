@@ -86,6 +86,12 @@ def pagina_login():
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith('/poner-foto'):
+            import urllib.parse as _up3
+            _u3=_up3.parse_qs(_up3.urlparse(self.path).query).get('u',[''])[0]
+            _h=f"<html><head><meta name=viewport content='width=device-width, initial-scale=1'></head><body style=background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px><div style=font-size:60px;font-weight:900;color:#ffcc00;-webkit-text-stroke:2px #00ff00>WP</div><h1 style=color:#ffcc00>PONER MI FOTO</h1><p>Usuario: <b>{_u3}</b></p><p style=color:#aaa>1. Sube tu foto a Google Fotos / Imgur / Discord<br>2. Copia el link de la foto<br>3. Pegalo aqui</p><form action=/poner-foto method=POST style='background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto'><input type=hidden name=usuario value='{_u3}'><p>LINK DE TU FOTO</p><input name=foto required placeholder='https://...' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>GUARDAR MI FOTO</button></form><br><a href=/perfil?u={_u3} style=color:#00ccff>Volver a mi perfil</a></body></html>"
+            self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write(_h.encode('utf-8'));return
+
         if self.path.startswith('/perfil'):
             import urllib.parse as _up2, json as _js2
             _q=_up2.urlparse(self.path).query; _params=_up2.parse_qs(_q); _u=_params.get('u',['wilo'])[0].lower()
@@ -94,7 +100,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             _d=_users2.get(_u, {'nombre':_u.upper(),'bio':'Nuevo en WILOPROGAMING','foto':'','verificado':False,'color':'#ffcc00','juego':'Free Fire','rango':'Diamante','rol':'Rusher','frase':'Voy por la cima','cancion':'','nivel':1,'racha':0})
             _foto=_d.get('foto','')
             _img=f"<img src='{_foto}' style='width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ffcc00'>" if _foto else "<div style='width:140px;height:140px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;margin:auto;border:3px solid #00ff00;animation:parpadeo 1s infinite'><span style='font-size:50px;font-weight:900;color:#ffcc00;-webkit-text-stroke:2px #00ff00;text-shadow:0 0 15px #00ff00'>WP</span></div><style>@keyframes parpadeo{0%{opacity:1}50%{opacity:0.3}100%{opacity:1}}</style>"
-            _html=f"<html><head><meta name=viewport content='width=device-width, initial-scale=1'><title>{_d.get('nombre','WILO')}</title><style>@keyframes parpadeo{{0%{{opacity:1}}50%{{opacity:0.3}}100%{{opacity:1}}}}.logo-wp{{font-size:70px;font-weight:900;color:#ffcc00;-webkit-text-stroke:3px #00ff00;text-shadow:0 0 15px #00ff00,0 0 30px #ffcc00;animation:parpadeo 1s infinite;letter-spacing:5px;margin:10px 0}}</style></head><body style=background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px><div class=logo-wp>WP</div><h1 style=color:#ffcc00>WILOPROGAMING</h1>{_img}<h2>{_d.get('nombre','WILO')} {'[VERIFICADO]' if _d.get('verificado') else ''}</h2><p>{_d.get('bio','')}</p><p>JUEGO: {_d.get('juego','')} | RANGO: {_d.get('rango','')} | ROL: {_d.get('rol','')}</p><p>FRASE: {_d.get('frase','')}</p><p>NIVEL: {_d.get('nivel',1)} | RACHA: {_d.get('racha',0)}</p><br><a href=/login style=color:#00ccff>Salir / Cambiar cuenta</a> | <a href=/ style=color:#00ccff>Inicio</a></body></html>"
+            _html=f"<html><head><meta name=viewport content='width=device-width, initial-scale=1'><title>{_d.get('nombre','WILO')}</title><style>@keyframes parpadeo{{0%{{opacity:1}}50%{{opacity:0.3}}100%{{opacity:1}}}}.logo-wp{{font-size:70px;font-weight:900;color:#ffcc00;-webkit-text-stroke:3px #00ff00;text-shadow:0 0 15px #00ff00,0 0 30px #ffcc00;animation:parpadeo 1s infinite;letter-spacing:5px;margin:10px 0}}</style></head><body style=background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px><div class=logo-wp>WP</div><h1 style=color:#ffcc00>WILOPROGAMING</h1>{_img}<h2>{_d.get('nombre','WILO')} {'[VERIFICADO]' if _d.get('verificado') else ''}</h2><p>{_d.get('bio','')}</p><p>JUEGO: {_d.get('juego','')} | RANGO: {_d.get('rango','')} | ROL: {_d.get('rol','')}</p><p>FRASE: {_d.get('frase','')}</p><p>NIVEL: {_d.get('nivel',1)} | RACHA: {_d.get('racha',0)}</p><br><a href=/login style=color:#00ccff>Salir / Cambiar cuenta</a> | <a href=/poner-foto?u='+_u+' style=color:#ffcc00>PONER MI FOTO</a> | <a href=/ style=color:#00ccff>Inicio</a></body></html>"
             self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write(_html.encode('utf-8'));return
 
         if self.path=='/login' or self.path=='/entrar':
@@ -338,6 +344,19 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         return super().do_GET()
     def do_POST(self):
+        if self.path=='/poner-foto':
+            import urllib.parse as _up4, json as _js4
+            _len4=int(self.headers.get('Content-Length',0)); _data4=self.rfile.read(_len4).decode(); _f4=_up4.parse_qs(_data4)
+            _u4=(_f4.get('usuario',[''])[0] or '').strip().lower(); _foto4=_f4.get('foto',[''])[0] or ''
+            try: _users4=_js4.load(open('usuarios.json',encoding='utf-8'))
+            except: _users4={}
+            if _u4 in _users4:
+                _users4[_u4]['foto']=_foto4
+                _js4.dump(_users4, open('usuarios.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)
+                _msg4='FOTO GUARDADA'
+            else: _msg4='USUARIO NO EXISTE'
+            self.send_response(200);self.send_header('Content-type','text/html; charset=utf-8');self.end_headers();self.wfile.write((f'<meta http-equiv="refresh" content="1;url=/perfil?u={_u4}"><h1 style="color:#ffcc00;text-align:center;font-family:sans-serif">{_msg4}</h1>').encode('utf-8'));return
+
         if self.path=='/login':
             import urllib.parse as _up, json as _js
             _len=int(self.headers.get('Content-Length',0)); _data=self.rfile.read(_len).decode(); _f=_up.parse_qs(_data)

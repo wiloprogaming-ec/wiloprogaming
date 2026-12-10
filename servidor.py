@@ -148,7 +148,8 @@ class H(http.server.SimpleHTTPRequestHandler):
                 u2=users().get("wilo",{})
                 if u2.get("foto_b64"):
                     d=base64.b64decode(u2["foto_b64"]); self.send_response(200); self.send_header("Content-type","image/jpeg"); self.end_headers(); self.wfile.write(d); return
-                d=open("wilo_foto.jpg","rb").read(); self.send_response(200); self.send_header("Content-type","image/jpeg"); self.end_headers(); self.wfile.write(d); return
+                _f=u2.get("foto","") or "wilo_foto.jpg"
+                d=open(_f,"rb").read() if _f.startswith("/") is False and __import__("os").path.exists(_f) else open("wilo_foto.jpg","rb").read(); self.send_response(200); self.send_header("Content-type","image/jpeg"); self.end_headers(); self.wfile.write(d); return
             except:
                 self.send_response(302); self.send_header("Location","/"); self.end_headers(); return
         u=get_u(); ver=u.get("verificado",False)

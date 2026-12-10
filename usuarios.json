@@ -9,8 +9,12 @@
     "seguidores": [],
     "color": "#ffcc00",
     "juego": "Free Fire",
-    "rango": "Bronce",
-    "rol": "Rusher"
+    "rango": "Heroico",
+    "rol": "Rusher",
+    "frase": "No juego por jugar, juego para ganar",
+    "nivel": 12,
+    "racha": 7,
+    "cancion": ""
   },
   "prueba1": {
     "nombre": "PRUEBA1",

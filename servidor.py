@@ -1,3 +1,46 @@
+
+import os as _os, urllib.request as _ur, json as _js2
+def _sb_url():
+    return _os.environ.get("SUPABASE_URL") or _os.environ.get("SB_URL") or _os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or ""
+def _sb_key():
+    return _os.environ.get("SUPABASE_KEY") or _os.environ.get("SB_KEY") or _os.environ.get("SUPABASE_ANON_KEY") or _os.environ.get("NEXT_PUBLIC_SUPABASE_ANON_KEY") or ""
+def guardar_en_supabase(_u, _datos):
+    try:
+        _url=_sb_url(); _key=_sb_key()
+        if not _url or not _key: return False
+        _data=_js2.dumps({"usuario":_u,"datos":_datos}).encode()
+        _req=_ur.Request(_url.rstrip("/")+"/rest/v1/usuarios", data=_data, headers={"apikey":_key,"Authorization":"Bearer "+_key,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"}, method="POST")
+        _ur.urlopen(_req, timeout=5)
+        return True
+    except Exception as _e:
+        print("SUPABASE GUARDAR ERROR", _e)
+        return False
+def cargar_desde_supabase():
+    try:
+        _url=_sb_url(); _key=_sb_key()
+        if not _url or not _key: return {}
+        _req=_ur.Request(_url.rstrip("/")+"/rest/v1/usuarios?select=usuario,datos", headers={"apikey":_key,"Authorization":"Bearer "+_key})
+        _res=_ur.urlopen(_req, timeout=8)
+        _lista=_js2.loads(_res.read().decode())
+        _out={}
+        for _r in _lista:
+            _out[_r["usuario"]]=_r["datos"]
+        return _out
+    except Exception as _e:
+        print("SUPABASE CARGAR ERROR", _e)
+        return {}
+def cargar_usuarios_protegido():
+    try:
+        _d=_js2.load(open('usuarios.json',encoding='utf-8'))
+        if _d: return _d
+    except: pass
+    _sb=cargar_desde_supabase()
+    if _sb:
+        _js2.dump(_sb, open('usuarios.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)
+        print("RECUPERADOS DESDE SUPABASE:", len(_sb))
+        return _sb
+    return {}
+
 import http.server, socketserver, os, json, urllib.parse, html
 import os as _o
 try:
@@ -432,7 +475,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             import urllib.parse as _up, json as _js
             _len=int(self.headers.get('Content-Length',0)); _data=self.rfile.read(_len).decode(); _f=_up.parse_qs(_data)
             _u=(_f.get('usuario',[''])[0] or '').strip().lower(); _c=_f.get('clave',[''])[0] or ''; _acc=_f.get('accion',['entrar'])[0]; _gen=_f.get('genero',[''])[0] or ''; _nac=_f.get('fecha_nacimiento',[''])[0] or ''; _ter=_f.get('terminos',[''])[0] or ''
-            try: _users=_js.load(open('usuarios.json',encoding='utf-8'))
+            try: _users=cargar_usuarios_protegido()
             except: _users={}
             if _acc=='crear':
                 if not _u or len(_u)<3: _msg='USUARIO MINIMO 3 LETRAS'
@@ -443,6 +486,7 @@ class H(http.server.SimpleHTTPRequestHandler):
                 else:
                     _users[_u]={'nombre':_u.upper(),'bio':'Nuevo en WILOPROGAMING','foto':'','verificado':False,'color':'#ffcc00','juego':'Free Fire','rango':'Diamante','rol':'Rusher','frase':'Voy por la cima','cancion':'','nivel':1,'racha':0,'clave':_c,'genero':_gen,'fecha_nacimiento':_nac,'terminos':True,'avatar':'','avatar_emo':''}
                     _js.dump(_users, open('usuarios.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)
+                    guardar_en_supabase(_u, _users.get(_u,{}))
                     _msg='CUENTA CREADA - '+_u
             else:
                 if _u in _users and _users[_u].get('clave')==_c: _msg='BIENVENIDO '+_u.upper()

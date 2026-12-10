@@ -312,6 +312,19 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _h += f"<div style='border:2px solid {'#00ff88' if _ok else '#ffcc00'};padding:12px;margin:8px;border-radius:12px'><b>{_tit}</b><br>{'✅ COMPLETADA' if _ok else '🔒 PENDIENTE'}<br>Premio: {_prem}</div>"
             _h += "<p>Si eres WILO ADMIN / VERIFICADO, tienes TODO desbloqueado siempre.</p><a class='btn' href='/perfil'>👤 MI PERFIL</a><a class='btn' href='/'>🏠 INICIO</a></div></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(_h.encode());return
+        if self.path=="/tienda":
+            _es_admin = u.get("correo","")=="wiloprogaming.ec@gmail.com" or u.get("verificado")
+            _h = head("TIENDA",u) + "<div class='card' style='text-align:center'><h2>🛒 TIENDA WILO</h2><p>Tu Racha: "+str(u.get("racha",0))+" | Nivel: "+str(u.get("nivel",0))+"</p>"
+            _items = [
+              ("🎵 Musica 24h", "Necesitas: Foto + Frase", bool(u.get("foto")) and bool(u.get("frase"))),
+              ("🎬 Avatar 3D 24h", "Necesitas: Racha 3", u.get("racha",0)>=3),
+              ("🎨 Tema Animado 24h", "Necesitas: Racha 7", u.get("racha",0)>=7),
+              ("👑 VERIFICADO", "Necesitas: Nivel 12 + Pedir a WILO", u.get("nivel",0)>=12),
+            ]
+            for _tit,_req,_ok in _items:
+                _h += f"<div style='border:2px solid {'#00ff88' if _ok else '#ffcc00'};padding:12px;margin:8px;border-radius:12px'><b>{_tit}</b><br>{_req}<br>{'✅ DESBLOQUEADO - Si eres WILO, ya lo tienes' if _ok or _es_admin else '🔒 BLOQUEADO - Completa MISIONES'}</div>"
+            _h += "<a class='btn' href='/misiones'>🎯 IR A MISIONES</a><a class='btn' href='/perfil'>👤 MI PERFIL</a></div></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(_h.encode());return
         if self.path=="/panel":
             if False: # sin bloqueo
                 h=head("PANEL",u)+"<div class='card'><h2>SOLO WILO</h2><p>Solo el VERIFICADO puede entrar.</p></div></body></html>"

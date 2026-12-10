@@ -215,6 +215,15 @@ class H(http.server.SimpleHTTPRequestHandler):
                 if _tiene_panel:
                     # Le guardamos el avatar y lo mandamos a MI PERFIL, sin pasar por el BLOQUEADO
                     _per_e['avatar']=_need_e
+                    _mapa_emo={'rusher':'🔥','neon':'🎧','rey-fuego-pro':'👑','reina-galaxia-ver':'👸','ninja-pro':'🥷','fuego-pro':'💥','diamond-pro':'💎','legend-pro':'✅','galaxia-pro':'🌌'}
+                    _per_e['avatar_emo']=_mapa_emo.get(_need_e,'🔥')
+                    _per_e['avatar_nombre']=_need_e
+                    # Guardar tambien en usuarios.json para que /perfil lo vea
+                    try:
+                        _uu=users(); _w=_uu.get('wilo',{})
+                        _w['avatar']=_need_e; _w['avatar_emo']=_mapa_emo.get(_need_e,'🔥'); _w['avatar_nombre']=_need_e
+                        _uu['wilo']=_w; save('usuarios.json',_uu)
+                    except Exception as _e2: print('ELEGIR SYNC ERR',_e2)
                     # Guardamos en perfil.json
                     _per_e['foto']=load("perfil.json").get('foto','') if isinstance(load("perfil.json"),dict) else ''
                     # NUNCA_BORRAR_FOTO - tu foto se mantiene aunque cambies avatar

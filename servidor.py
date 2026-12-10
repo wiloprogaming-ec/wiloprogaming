@@ -82,15 +82,7 @@ def head(titulo, u):
 
 
 def pagina_login():
-    return """<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>WILOPROGAMING - Entrar</title></head><body style="background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
-    <h1 style="color:#ffcc00">👑 WILOPROGAMING 👑</h1>
-    <h2>ENTRAR / CREAR CUENTA</h2>
-    <form action="/login" method="POST" style="background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto">
-    <p>USUARIO</p><input name="usuario" required style="width:100%;padding:12px;border-radius:10px;border:none">
-    <p>CLAVE</p><input name="clave" type="password" required style="width:100%;padding:12px;border-radius:10px;border:none">
-    <br><br><button name="accion" value="entrar" style="background:#ffcc00;color:#000;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold">ENTRAR</button>
-    <br><br><button name="accion" value="crear" style="background:#00ff88;color:#000;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold">CREAR MI CUENTA</button>
-    </form><br><a href="/perfil" style="color:#00ccff">Ver perfil de WILO</a></body></html>"""
+    return "<html><head><meta name=viewport content='width=device-width, initial-scale=1'><title>WILOPROGAMING</title></head><body style=background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:20px><h1 style=color:#ffcc00>WILOPROGAMING</h1><h2>ENTRAR / CREAR CUENTA</h2><form action=/login method=POST style='background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto'><p>USUARIO</p><input name=usuario required style='width:100%;padding:12px;border-radius:10px'><p>CLAVE</p><input name=clave type=password required style='width:100%;padding:12px;border-radius:10px'><br><br><button name=accion value=entrar style='background:#ffcc00;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>ENTRAR</button><br><br><button name=accion value=crear style='background:#00ff88;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>CREAR MI CUENTA</button></form><br><a href=/perfil style=color:#00ccff>Ver perfil de WILO</a></body></html>"
 
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -335,6 +327,24 @@ class H(http.server.SimpleHTTPRequestHandler):
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
         return super().do_GET()
     def do_POST(self):
+        if self.path=='/login':
+            import urllib.parse as _up, json as _js
+            _len=int(self.headers.get('Content-Length',0)); _data=self.rfile.read(_len).decode(); _f=_up.parse_qs(_data)
+            _u=(_f.get('usuario',[''])[0] or '').strip().lower(); _c=_f.get('clave',[''])[0] or ''; _acc=_f.get('accion',['entrar'])[0]
+            try: _users=_js.load(open('usuarios.json',encoding='utf-8'))
+            except: _users={}
+            if _acc=='crear':
+                if _u in _users: _msg='ESE USUARIO YA EXISTE'
+                else:
+                    _users[_u]={'nombre':_u.upper(),'bio':'Nuevo en WILOPROGAMING','foto':'','verificado':False,'color':'#ffcc00','juego':'Free Fire','rango':'Diamante','rol':'Rusher','frase':'Voy por la cima','cancion':'','nivel':1,'racha':0,'clave':_c}
+                    _js.dump(_users, open('usuarios.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)
+                    _msg='CUENTA CREADA - '+_u
+            else:
+                if _u in _users and _users[_u].get('clave')==_c: _msg='BIENVENIDO '+_u.upper()
+                elif _u=='wilo' and _c=='wilo123': _msg='BIENVENIDO WILO DUENO'
+                else: _msg='USUARIO O CLAVE MAL - Dale a CREAR MI CUENTA'
+            self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(('<h1 style="color:#ffcc00;text-align:center;font-family:sans-serif">'+_msg+'</h1><br><center><a href="/login">Volver</a> | <a href="/perfil">Ir a perfil</a></center>').encode());return
+
         if self.path=='/eliminar_musica':
             try:
                 import os as _os2

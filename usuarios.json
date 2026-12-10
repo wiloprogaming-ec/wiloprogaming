@@ -11,5 +11,20 @@
     "juego": "Free Fire",
     "rango": "Bronce",
     "rol": "Rusher"
+  },
+  "prueba1": {
+    "nombre": "PRUEBA1",
+    "bio": "Nuevo en WILOPROGAMING",
+    "foto": "",
+    "verificado": false,
+    "color": "#ffcc00",
+    "juego": "Free Fire",
+    "rango": "Diamante",
+    "rol": "Rusher",
+    "frase": "Voy por la cima",
+    "cancion": "",
+    "nivel": 1,
+    "racha": 0,
+    "clave": "1234"
   }
 }

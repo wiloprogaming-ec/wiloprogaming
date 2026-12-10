@@ -171,7 +171,18 @@ class H(http.server.SimpleHTTPRequestHandler):
                 print('SIRVIENDO MUSICA:', _f, len(_data))
                 self.send_response(200); self.send_header('Content-Type','audio/wav'); self.send_header('Content-Length',str(len(_data))); self.end_headers(); self.wfile.write(_data); return
             else:
-                print('MUSICA NO EXISTE:', _f)
+                # FALLBACK: buscar musica en Supabase
+                try:
+                    import base64 as _b64
+                    _nombre=_f.split('/')[-1].replace('_60s.wav','')
+                    _users_m=cargar_usuarios_protegido()
+                    _dato=_users_m.get(_nombre,{}).get('musica_b64','')
+                    if _dato:
+                        _data2=_b64.b64decode(_dato)
+                        self.send_response(200); self.send_header('Content-Type','audio/wav'); self.send_header('Content-Length',str(len(_data2))); self.end_headers(); self.wfile.write(_data2); return
+                except Exception as _e_m:
+                    print('ERROR MUSICA SUPABASE', _e_m)
+                print('MUSICA NO EXISTE, BUSCANDO EN SUPABASE:', _f)
                 self.send_response(404); self.end_headers(); self.wfile.write(b'NO HAY MUSICA'); return
 
         # --- Wp soporte ---

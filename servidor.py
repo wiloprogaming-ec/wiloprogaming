@@ -264,14 +264,14 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _des=load("desbloqueados.json"); _ver=load("verificados.json"); _nom=u.get('nombre','WILO')
                 _tiene=(_nom in _des) or ('WILO' in _des) or (_nom in _ver) or ('WILO' in _ver)
                 if _tiene:
-                    h=h.replace("🔒 PAGO","[VERIFICADO]  DESBLOQUEADO").replace("🔒 VIP","[VERIFICADO]  DESBLOQUEADO").replace("🔒 VERIFICADO","[VERIFICADO]  DESBLOQUEADO")
+                    h=h.replace("🔒 PAGO","✅ DESBLOQUEADO").replace("🔒 VIP","✅ DESBLOQUEADO").replace("🔒 VERIFICADO","✅ DESBLOQUEADO")
             except: pass
             
             try:
                 _des=load("desbloqueados.json"); _ver=load("verificados.json"); _nom=u.get('nombre','WILO')
                 _tiene=(_nom in _des) or ('WILO' in _des) or (_nom in _ver) or ('WILO' in _ver)
                 if _tiene:
-                    h=h.replace("🔒 PAGO","[VERIFICADO]  DESBLOQUEADO").replace("🔒 VIP","[VERIFICADO]  DESBLOQUEADO").replace("🔒 VERIFICADO","[VERIFICADO]  DESBLOQUEADO")
+                    h=h.replace("🔒 PAGO","✅ DESBLOQUEADO").replace("🔒 VIP","✅ DESBLOQUEADO").replace("🔒 VERIFICADO","✅ DESBLOQUEADO")
             except: pass
             
             try:
@@ -280,14 +280,14 @@ class H(http.server.SimpleHTTPRequestHandler):
                 _mi_avatar=_des.get(_nom,'')
                 _soy_ver=_nom in _ver or 'WILO' in _ver
                 _grid=""
-                _avatares=[('RUSHER','[RACHA] ','GRATIS $0','0'),('NEON','🎧','GRATIS $0','1'),('REY DORADO','👑','$0.99','2'),('REINA','👸','$0.99','3'),('NINJA','🥷','$0.99','4'),('FUEGO','💥','$0.99','5'),('DIAMOND','💎','$0.99','6'),('LEGEND','[VERIFICADO] ','$0.99','7'),('GALAXIA','🌌','$0.99','8')]
+                _avatares=[('RUSHER','🔥','GRATIS $0','0'),('NEON','🎧','GRATIS $0','1'),('REY DORADO','👑','$0.99','2'),('REINA','👸','$0.99','3'),('NINJA','🥷','$0.99','4'),('FUEGO','💥','$0.99','5'),('DIAMOND','💎','$0.99','6'),('LEGEND','👑','$0.99','7'),('GALAXIA','🌌','$0.99','8')]
                 _ids=['rusher','neon','rey-fuego-pro','reina-galaxia-ver','ninja-pro','fuego-pro','diamond-pro','legend-pro','galaxia-pro']
                 for _i,(_n,_e,_tip,_idx) in enumerate(_avatares):
                     _id=_ids[_i]
                     # GRATIS $0 siempre desbloqueado. PRO solo si es el que le diste en panel o si es verificado
                     _ok=(_i<2) or (_mi_avatar==_id) or (_soy_ver and _i>=2) or (_mi_avatar!='' and _id in str(_des.values()))
-                    _txt="[VERIFICADO]  DESBLOQUEADO" if _ok else f"🔒 {_tip}"
-                    _grid+=f"<a href='/elegir/{_idx}' style='width:30%;margin:1%;padding:12px;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>{_e}</div><div style='font-size:11px'>{_n}</div><div style='font-size:10px'>{_txt}</div></a>"
+                    _txt="✅ DESBLOQUEADO" if _ok else f"🔒 {_tip}"
+                    _grid+=f"<a href='/elegir/{_idx}' style='box-sizing:border-box;width:calc(33.33% - 8px);margin:0;padding:12px 4px;text-align:center;word-break:break-word;border-radius:12px;background:#222;color:#fff;border:1px solid #444'><div style='font-size:35px'>{_e}</div><div style='font-size:11px'>{_n}</div><div style='font-size:10px'>{_txt}</div></a>"
                 h=h.replace("___GRID_AVATAR___", f"<div id='gridAvatar' style='display:flex;flex-wrap:wrap;justify-content:center;gap:8px'>{_grid}</div>")
             except Exception as _e: print("GRID ERR",_e)
 

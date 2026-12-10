@@ -299,6 +299,19 @@ class H(http.server.SimpleHTTPRequestHandler):
             h=head("CORONA",u)+f"<div class='card' style='text-align:center'><div class='crown'>👑</div><h2>¡ANOTADO, GAMER!</h2><p>Ya eres el # {c['total']} que quiere su Corona Dorada.</p><p>WILO te avisará cuando se active el Verificado.</p></div><a class='btn' href='/'>Volver</a></body></html>"
             self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(h.encode());return
 
+        if self.path=="/misiones":
+            _m = [
+              ("📸 Poner tu foto de galeria", "foto" in u and bool(u.get("foto")), "🎵 Musica 24h"),
+              ("📝 Poner tu frase", bool(u.get("frase")), "🎵 Musica 24h"),
+              ("🔥 Racha 3 dias", u.get("racha",0)>=3, "🎬 Avatar 3D 24h"),
+              ("🔥 Racha 7 dias", u.get("racha",0)>=7, "🎨 Tema Animado 24h"),
+              ("🏆 Nivel 12", u.get("nivel",0)>=12, "👑 Puedes pedir VERIFICADO"),
+            ]
+            _h = head("MISIONES",u) + "<div class='card' style='text-align:center'><h2>🎯 MISIONES DIA A DIA</h2><p>Racha: "+str(u.get("racha",0))+" | Nivel: "+str(u.get("nivel",0))+"</p>"
+            for _tit,_ok,_prem in _m:
+                _h += f"<div style='border:2px solid {'#00ff88' if _ok else '#ffcc00'};padding:12px;margin:8px;border-radius:12px'><b>{_tit}</b><br>{'✅ COMPLETADA' if _ok else '🔒 PENDIENTE'}<br>Premio: {_prem}</div>"
+            _h += "<p>Si eres WILO ADMIN / VERIFICADO, tienes TODO desbloqueado siempre.</p><a class='btn' href='/perfil'>👤 MI PERFIL</a><a class='btn' href='/'>🏠 INICIO</a></div></body></html>"
+            self.send_response(200);self.send_header("Content-type","text/html; charset=utf-8");self.end_headers();self.wfile.write(_h.encode());return
         if self.path=="/panel":
             if False: # sin bloqueo
                 h=head("PANEL",u)+"<div class='card'><h2>SOLO WILO</h2><p>Solo el VERIFICADO puede entrar.</p></div></body></html>"

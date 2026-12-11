@@ -99,6 +99,10 @@ class H(http.server.BaseHTTPRequestHandler):
             return
         if p.path=="/cambiar_clave":
             self.send(base(f"<h1>🔑 CAMBIAR CONTRASENA</h1><form action='/cambiar_clave' method='POST'><input type='hidden' name='u' value='{yo}'><p>CLAVE ACTUAL</p><input name='vieja' type='password' required><p>CLAVE NUEVA</p><input name='nueva' type='password' required><br><br><button>GUARDAR NUEVA CLAVE</button></form>", yo)); return
+        if p.path=="/quien_soy":
+            _s=self.sesion()
+            self.send(f"<h1>QUIEN SOY</h1><p>Sesion cookie: {_s}</p><p>Yo en menu: {yo}</p><p>Si aqui dice None, NO estas logueado. Ve a / y entra de nuevo.</p><a href='/'>Ir a login</a>")
+            return
         if p.path=="/salir":
             self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
         if p.path=="/descargar":

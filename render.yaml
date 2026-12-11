@@ -1,0 +1,6 @@
+services:
+    - type: web
+    name: wiloprogaming
+    env: python
+    buildCommand: ""
+    startCommand: python servidor.py

@@ -1,4 +1,5 @@
-__pycache__/
-musica/
-*.pyc
+_BASURA/
 backup_reciclaje/
+__pycache__/
+*.pyc
+*.log

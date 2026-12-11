@@ -1,20 +1,54 @@
-<h1 style='color:#ff66cc'>🍬 WILO CANDY</h1>
-<p>⭐ PUNTOS EN ESTA PARTIDA: <b id='pts'>0</b></p>
-<p>🎯 CLICS: <b id='clics'>0</b> / 10</p>
-<div id='dulce' style='font-size:80px'>🍓</div>
-<button onclick='jugar()' style='background:#ff66cc;color:#fff;padding:15px 30px;border-radius:12px;font-weight:bold;font-size:18px'>🍬 JUGAR - GANA PUNTOS</button>
-<p id='msg' style='color:#00ff88'></p>
+<h1>🍬 WILO CANDY V3 👑</h1>
+<p>⭐ Puntos: <b id='pts'>0</b> | Mov: <b id='movs'>30</b> | Meta: 1000</p>
+<p id='msg'>Toca 2 dulces juntos</p>
+<div id='tablero' style='display:grid;grid-template-columns:repeat(8,40px);gap:4px;justify-content:center'></div>
+<br><button onclick='nuevo()'>🔄 NUEVO JUEGO</button>
 <script>
-let dulces=["🍓","🍋","🍇","🍊","💎","⭐"];
-let pts=0; let clics=0;
-function jugar(){
- clics++; pts+=Math.floor(Math.random()*50)+10;
+var ICONS=["🍓","🍋","🍇","🍊","💎","⭐"];
+var tab=[],pts=0,movs=30,sel=null;
+function ale(){return ICONS[Math.floor(Math.random()*6)];}
+function nuevo(){
+ tab=[];pts=0;movs=30;sel=null;
+ for(var i=0;i<64;i++) tab.push(ale());
+ dibujar();
+}
+function dibujar(){
  document.getElementById('pts').innerText=pts;
- document.getElementById('clics').innerText=clics;
- document.getElementById('dulce').innerText=dulces[Math.floor(Math.random()*dulces.length)];
- document.getElementById('msg').innerText="BIEN! + puntos";
- if(clics>=10){
-   fetch('/guardar_puntos',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'u=YO&pts='+pts}).then(()=>alert('FIN! Ganaste '+pts+' puntos'));
+ document.getElementById('movs').innerText=movs;
+ var b=document.getElementById('tablero'); b.innerHTML='';
+ for(var i=0;i<64;i++){
+  var d=document.createElement('button');
+  d.innerText=tab[i];
+  d.style.cssText='font-size:24px;padding:5px;border-radius:8px;background:'+(sel===i?'#ffcc00':'#222')+';border:none;cursor:pointer';
+  (function(idx){d.onclick=function(){clic(idx);};})(i);
+  b.appendChild(d);
  }
 }
+function vecino(a,c){
+ var ra=Math.floor(a/8),ca=a%8,rb=Math.floor(c/8),cb=c%8;
+ return (Math.abs(ra-rb)===1&&ca===cb)||(Math.abs(ca-cb)===1&&ra===rb);
+}
+function clic(i){
+ if(movs<=0) return;
+ if(sel===null){sel=i;dibujar();return;}
+ if(sel===i){sel=null;dibujar();return;}
+ if(!vecino(sel,i)){sel=i;dibujar();return;}
+ var t=tab[sel];tab[sel]=tab[i];tab[i]=t;movs--;sel=null;
+ var m=buscar();
+ if(m.length>0){pts+=m.length*20;document.getElementById('msg').innerText='¡BUEN MATCH WILO! +'+(m.length*20);}
+ else{document.getElementById('msg').innerText='Sin match, intenta otra vez';}
+ for(var k=0;k<m.length;k++) tab[m[k]]=ale();
+ dibujar();
+ if(movs<=0||pts>=1000){
+  document.getElementById('msg').innerText='FIN! Puntos: '+pts+' 👑';
+  fetch('/guardar_puntos',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'u=YO&pts='+pts});
+ }
+}
+function buscar(){
+ var s=[];
+ for(var r=0;r<8;r++) for(var c=0;c<6;c++){var id=r*8+c; if(tab[id]===tab[id+1]&&tab[id]===tab[id+2]){s.push(id);s.push(id+1);s.push(id+2);}}
+ for(var c2=0;c2<8;c2++) for(var r2=0;r2<6;r2++){var id2=r2*8+c2; if(tab[id2]===tab[id2+8]&&tab[id2]===tab[id2+16]){s.push(id2);s.push(id2+8);s.push(id2+16);}}
+ return s;
+}
+nuevo();
 </script>

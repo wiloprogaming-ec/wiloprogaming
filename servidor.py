@@ -97,6 +97,8 @@ class H(http.server.BaseHTTPRequestHandler):
             _html="<h1>MIS CHATS - "+_yo+"</h1><form action='/buscar'><input name='q' placeholder='Buscar usuario...'><input type='hidden' name='yo' value='"+_yo+"'><button>Buscar</button></form><hr>"+_lista+"<p><a href='/buscar?yo="+_yo+"'>Buscar mas usuarios</a></p>"
             self.send(_html)
             return
+        if p.path=="/cambiar_clave":
+            self.send(base(f"<h1>🔑 CAMBIAR CONTRASENA</h1><form action='/cambiar_clave' method='POST'><input type='hidden' name='u' value='{yo}'><p>CLAVE ACTUAL</p><input name='vieja' type='password' required><p>CLAVE NUEVA</p><input name='nueva' type='password' required><br><br><button>GUARDAR NUEVA CLAVE</button></form>", yo)); return
         if p.path=="/salir":
             self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
         if p.path=="/descargar":
@@ -184,6 +186,11 @@ class H(http.server.BaseHTTPRequestHandler):
             elif u[nom].get("clave")!=h(clave): self.send(base("<h1 style='color:#ff4444;font-size:50px'>CLAVE MAL</h1><p>Esa clave no es, WILO</p><a href='/' style='background:#ffcc00;color:#000;padding:14px 30px;border-radius:12px;text-decoration:none;font-weight:bold'>VOLVER A INTENTAR</a>")); return
             token=h(nom+"|"+h(clave))
             self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?u={nom}"); self.end_headers(); return
+        if self.path=="/cambiar_clave":
+            d=urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length",0))).decode()); nom=d.get("u",[""])[0].lower(); vieja=d.get("vieja",[""])[0]; nueva=d.get("nueva",[""])[0]; u=load(AU)
+            if nom not in u: self.send(base("<h1>USUARIO NO EXISTE</h1><a href='/registro'>Crear cuenta</a>", nom)); return
+            if u[nom].get("clave")!=h(vieja): self.send(base("<h1>CLAVE ACTUAL MAL</h1><p>Esa no es tu clave actual, WILO</p><a href='/cambiar_clave'>Volver a intentar</a>", nom)); return
+            u[nom]["clave"]=h(nueva); save(AU,u); token=h(nom+"|"+h(nueva)); self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?u={nom}"); self.end_headers(); return
         if self.path=="/guardar_perfil":
             nom=d.get("u",[""])[0].lower(); u=load(AU)
             if self.sesion()!=nom:

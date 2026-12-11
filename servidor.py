@@ -92,6 +92,12 @@ class H(http.server.BaseHTTPRequestHandler):
             html_r="".join([f"<p>#{i+1} {nombre_html(u,k)} - {v.get('puntos',0)} pts - Nivel {v.get('nivel',1)}</p>" for i,(k,v) in enumerate(rank)]) or "<p>Sin puntos aún. Juega WILO CANDY.</p>"
             self.send(base(f"<h1 style='color:#ffcc00'>🏆 RANKING WILO</h1><div style='background:#111;padding:15px;border-radius:15px;max-width:420px;margin:auto'>{html_r}</div>", yo)); return
         if p.path=="/chat":
+            # CHAT PRIVADO WILO - solo yo puede ver su chat
+            _yo=q.get('yo',[''])[0]
+            _con=q.get('con',[''])[0]
+            _ses=self.headers.get('Cookie','')
+            if _yo!='wiloprogaming' and 'wilo_sesion=wiloprogaming' not in _ses and _yo not in _ses:
+                self.send('🔒 CHAT PRIVADO 🔒 Solo tu puedes ver este chat. Inicia sesion como wiloprogaming'); return
             yo=self.sesion() or yo
             if not self.sesion():
                 self.send(base("<h1>🔒 INICIA SESION PARA CHATEAR</h1><p>Solo el dueño puede ver sus mensajes.</p><a href='/'>Ir a login</a>", yo)); return

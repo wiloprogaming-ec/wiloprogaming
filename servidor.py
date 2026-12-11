@@ -33,6 +33,16 @@ def ia_consejo(u, nom):
 class H(http.server.BaseHTTPRequestHandler):
     def send(self,t):
         self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(t.encode())
+    def sesion(self):
+        import http.cookies
+        ck=http.cookies.SimpleCookie(self.headers.get("Cookie",""))
+        ses=ck.get("wilo_sesion")
+        if not ses: return ""
+        u=load(AU)
+        for nom,d in u.items():
+            if h(nom+"|"+d.get("clave",""))==ses.value:
+                return nom
+        return ""
     def redir(self, loc):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
@@ -60,9 +70,13 @@ class H(http.server.BaseHTTPRequestHandler):
             extra=""
             if yo=="wiloprogaming" and nom!="wiloprogaming":
                 extra=f"<br><a href='/verificar?admin=wilo&u={nom}' style='background:#ffcc00;color:#000;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold'>✅ VERIFICAR A {nom}</a>"
-            self.send(base(f"<h1 style='color:#ffcc00;font-size:45px'>{html.escape(d.get('avatar','😎'))}</h1><h2>{nombre_html(u,nom)}</h2><p>{ver}</p><p>🎮 {html.escape(d.get('juego',''))} | ⭐ Nivel {d.get('nivel',1)} | 🍬 Puntos: {d.get('puntos',0)}</p><p>💬 {html.escape(d.get('frase',''))}</p><div style='background:#1a1a2e;padding:12px;border-radius:12px;max-width:400px;margin:10px auto'><b>🤖 WILO IA:</b><br>{ia}</div>{extra}<br><a href='/editar?u={nom}' style='color:#ffcc00;font-weight:bold'>✏️ EDITAR MI PERFIL</a><br><br><a href='/chat?yo={nom}&con=wilo' style='background:#00ff88;color:#000;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold'>💬 CHATEAR PRIVADO</a><br><br><a href='/candy?yo={nom}' style='background:#ff66cc;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold'>🍬 JUGAR WILO CANDY</a>", yo if yo else nom)); return
+            ses=self.sesion()
+            btn_editar=f"{btn_editar}" if ses==nom else f"<p style='color:#888'>🔒 Solo {nom} puede editar este perfil</p>"
+            self.send(base(f"<h1 style='color:#ffcc00;font-size:45px'>{html.escape(d.get('avatar','😎'))}</h1><h2>{nombre_html(u,nom)}</h2><p>{ver}</p><p>🎮 {html.escape(d.get('juego',''))} | ⭐ Nivel {d.get('nivel',1)} | 🍬 Puntos: {d.get('puntos',0)}</p><p>💬 {html.escape(d.get('frase',''))}</p><div style='background:#1a1a2e;padding:12px;border-radius:12px;max-width:400px;margin:10px auto'><b>🤖 WILO IA:</b><br>{ia}</div>{extra}{btn_editar}<br><br><a href='/chat?yo={nom}&con=wilo' style='background:#00ff88;color:#000;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold'>💬 CHATEAR PRIVADO</a><br><br><a href='/candy?yo={nom}' style='background:#ff66cc;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold'>🍬 JUGAR WILO CANDY</a>", yo if yo else nom)); return
         if p.path=="/editar":
             nom=q.get("u",[""])[0].lower(); d=u.get(nom,{})
+            if self.sesion()!=nom:
+                self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE EDITAR</h1><p>Inicia sesion con tu cuenta para editar tu perfil.</p><a href='/'>Ir a login</a>", yo)); return
             opts="".join([f"<label style='display:inline-block;margin:5px;background:#222;padding:10px;border-radius:10px'><input type='radio' name='avatar' value='{a}'> <span style='font-size:28px'>{a}</span></label>" for a in AVATARES])
             self.send(base(f"<h1 style='color:#ffcc00'>✏️ EDITAR PERFIL</h1><form action='/guardar_perfil' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:380px;margin:auto'><input type='hidden' name='u' value='{nom}'><p>ELIGE TU AVATAR</p>{opts}<p>FRASE</p><input name='frase' value='{html.escape(d.get('frase',''))}' style='width:100%;padding:12px;border-radius:10px'><p>JUEGO</p><input name='juego' value='{html.escape(d.get('juego',''))}' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>GUARDAR</button></form>", nom)); return
         if p.path=="/buscar":
@@ -75,6 +89,8 @@ class H(http.server.BaseHTTPRequestHandler):
             html_r="".join([f"<p>#{i+1} {nombre_html(u,k)} - {v.get('puntos',0)} pts - Nivel {v.get('nivel',1)}</p>" for i,(k,v) in enumerate(rank)]) or "<p>Sin puntos aún. Juega WILO CANDY.</p>"
             self.send(base(f"<h1 style='color:#ffcc00'>🏆 RANKING WILO</h1><div style='background:#111;padding:15px;border-radius:15px;max-width:420px;margin:auto'>{html_r}</div>", yo)); return
         if p.path=="/chat":
+            if self.sesion()!=yo:
+                self.send(base("<h1>🔒 INICIA SESION PARA CHATEAR</h1><p>Solo el dueño puede ver sus mensajes.</p><a href='/'>Ir a login</a>", yo)); return
             con=q.get("con",[""])[0].lower(); key="-".join(sorted([yo,con])); msgs=c.get(key,[])
             def fmt(m):
                 col="#ffcc00" if es_verificado(u,m['de']) else "#fff"
@@ -108,21 +124,30 @@ class H(http.server.BaseHTTPRequestHandler):
             nom=d.get("usuario",[""])[0].lower().strip(); clave=d.get("clave",[""])[0]; u=load(AU)
             if nom not in u: u[nom]={"clave":h(clave),"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎","verificado": nom=="wiloprogaming"}; save(AU,u)
             elif u[nom].get("clave")!=h(clave): self.send(base("<h1 style='color:#ff4444;font-size:50px'>CLAVE MAL</h1><p>Esa clave no es, WILO</p><a href='/' style='background:#ffcc00;color:#000;padding:14px 30px;border-radius:12px;text-decoration:none;font-weight:bold'>VOLVER A INTENTAR</a>")); return
-            self.redir(f"/perfil?u={nom}"); return
+            token=h(nom+"|"+h(clave))
+            self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?u={nom}"); self.end_headers(); return
         if self.path=="/guardar_perfil":
             nom=d.get("u",[""])[0].lower(); u=load(AU)
+            if self.sesion()!=nom:
+                self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE GUARDAR</h1>")); return
             if nom not in u: u[nom]={}
             u[nom]["frase"]=d.get("frase",[""])[0]; u[nom]["juego"]=d.get("juego",[""])[0]; u[nom]["avatar"]=d.get("avatar",["😎"])[0]; save(AU,u)
             self.redir(f"/perfil?u={nom}"); return
         if self.path=="/enviar":
-            yo=d.get("yo",[""])[0].lower(); con=d.get("con",[""])[0].lower(); txt=d.get("txt",[""])[0][:500]
+            yo=d.get("yo",[""])[0].lower();
+            if self.sesion()!=yo:
+                self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE ENVIAR</h1>")); return
+            con=d.get("con",[""])[0].lower(); txt=d.get("txt",[""])[0][:500]
             malas=["puta","mierda","pendejo","verga","cabron"]
             for m in malas:
                 if m in txt.lower(): txt="[Mensaje borrado por WILO IA 🤖]"
             c=load(CH); key="-".join(sorted([yo,con])); c.setdefault(key,[]).append({"de":yo,"txt":txt}); save(CH,c)
             self.redir(f"/chat?yo={yo}&con={con}"); return
         if self.path=="/guardar_puntos":
-            nom=d.get("u",[""])[0].lower(); pts=int(d.get("pts",["0"])[0]); u=load(AU)
+            nom=d.get("u",[""])[0].lower();
+            if self.sesion()!=nom:
+                self.send("NO ERES EL DUEÑO"); return
+            pts=int(d.get("pts",["0"])[0]); u=load(AU)
             if nom in u:
                 u[nom]["puntos"]=u[nom].get("puntos",0)+pts
                 u[nom]["nivel"]=1+u[nom]["puntos"]//500

@@ -10,7 +10,7 @@ def load(f):
 def save(f,d): json.dump(d, open(f,"w"))
 def h(p): return hashlib.sha256(p.encode()).hexdigest()
 def base(t, yo=""):
-    menu=f"<p><a href='/perfil?u={yo}' style='color:#fff'>Mi Perfil</a> | <a href='/buscar?yo={yo}' style='color:#00ccff'>Buscar</a> | <a href='/candy?yo={yo}' style='color:#ff66cc'>🍬 WILO CANDY</a> | <a href='/descargar?yo={yo}' style='color:#ffcc00'>⬇️ Descargar</a> | <a href='/ranking?yo={yo}' style='color:#00ff88'>🏆 Ranking</a></p>" if yo else ""
+    menu=f"<p><a href='/perfil?u={yo}' style='color:#fff'>Mi Perfil</a> | <a href='/buscar?yo={yo}' style='color:#00ccff'>Buscar</a> | <a href='/candy?yo={yo}' style='color:#ff66cc'>🍬 WILO CANDY</a> | <a href='/descargar?yo={yo}' style='color:#ffcc00'>⬇️ Descargar</a> | <a href='/salir' style='color:#ff4444'>🚪 Salir</a> | <a href='/ranking?yo={yo}' style='color:#00ff88'>🏆 Ranking</a></p>" if yo else ""
     return f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILOPROGAMING</title></head><body style='background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;padding:15px'>{menu}{t}<p style='color:#888;font-size:12px'>{VERSION}</p></body></html>"
 def es_verificado(u, nom):
     d=u.get(nom,{})
@@ -61,6 +61,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_response(200); self.send_header("Content-Type","application/octet-stream"); self.send_header("Content-Disposition",f'attachment; filename="{nombre}"'); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data); return
             except Exception as e:
                 self.send(base(f"<h2>No se pudo descargar</h2><p style='color:#ff6666'>{html.escape(str(e)[:200])}</p><a href='/descargar?yo={yo}' style='color:#fff'>Volver</a>", yo)); return
+        if p.path=="/salir":
+            self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
         if p.path=="/descargar":
             self.send(base(f"<h1 style='color:#ffcc00'>⬇️ DESCARGAR POR URL</h1><p>Pega la URL de TU archivo y descárgalo sin publicidad</p><form action='/bajar' method='GET' style='background:#111;padding:20px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><p>URL DEL ARCHIVO</p><input name='url' required placeholder='https://ejemplo.com/mi-video.mp4' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>⬇️ DESCARGAR AHORA</button></form><br><div style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto;text-align:left'><p>✅ Funciona con: MP4, MP3, JPG, PNG, PDF, ZIP</p><p>✅ Sin anuncios</p><p>⚠️ Solo tu contenido o contenido sin copyright</p></div>", yo)); return
         if p.path=="/perfil":
@@ -96,9 +98,21 @@ class H(http.server.BaseHTTPRequestHandler):
             con=q.get("con",[""])[0].lower(); key="-".join(sorted([yo,con])); msgs=c.get(key,[])
             def fmt(m):
                 col="#ffcc00" if es_verificado(u,m['de']) else "#fff"
+                tipo=m.get('tipo','txt')
+                if tipo=='img':
+                    return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])}:</b><br><img src='{m['txt']}' style='max-width:100%;border-radius:12px'></p>"
+                if tipo=='video':
+                    return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])}:</b><br><video src='{m['txt']}' controls style='max-width:100%;border-radius:12px'></video></p>"
+                if tipo=='voz':
+                    return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])}:</b><br><audio src='{m['txt']}' controls></audio></p>"
                 return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])} {'✅' if es_verificado(u,m['de']) else ''}:</b> {html.escape(m['txt'])}</p>"
-            html_msgs="".join([fmt(m) for m in msgs]) or "<p>Sin mensajes. ¡Sé el primero!</p>"
-            self.send(base(f"<h1 style='color:#00ff88'>💬 CHAT PRIVADO</h1><p>{yo} ↔ {con}</p><div style='background:#111;max-width:400px;margin:auto;padding:15px;border-radius:15px;min-height:180px'>{html_msgs}</div><br><form action='/enviar' method='POST'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input name='txt' required placeholder='Escribe...' style='padding:12px;width:65%;border-radius:10px'><button style='background:#00ff88;padding:12px;border-radius:10px;font-weight:bold'>ENVIAR</button></form>", yo)); return
+            html_msgs="".join([fmt(m) for m in msgs])
+            try:
+                extra_chat=open("chat_pro.html").read().replace("__YO__",yo).replace("__CON__",con)
+            except:
+                extra_chat="<p>Chat basico</p>"
+            html_msgs=html_msgs or "<p>Sin mensajes. ¡Sé el primero!</p>"
+            self.send(base(f"<h1 style='color:#00ff88'>💬 CHAT PRIVADO</h1><p>{yo} ↔ {con}</p><div style='background:#111;max-width:400px;margin:auto;padding:15px;border-radius:15px;min-height:180px'>{html_msgs}</div><br><form action='/enviar' method='POST'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input name='txt' required placeholder='Escribe...' style='padding:12px;width:65%;border-radius:10px'><button style='background:#00ff88;padding:12px;border-radius:10px;font-weight:bold'>ENVIAR</button></form>{extra_chat}", yo)); return
         if p.path=="/verificar":
             admin=q.get("admin",[""])[0].lower(); nom=q.get("u",[""])[0].lower()
             if admin=="wiloprogaming" and nom in u:
@@ -135,6 +149,14 @@ class H(http.server.BaseHTTPRequestHandler):
             if nom not in u: u[nom]={}
             u[nom]["frase"]=d.get("frase",[""])[0]; u[nom]["juego"]=d.get("juego",[""])[0]; u[nom]["avatar"]=d.get("avatar",["😎"])[0]; save(AU,u)
             self.redir(f"/perfil?u={nom}"); return
+        if self.path=="/enviar_media":
+            import json as _js
+            l2=int(self.headers.get("Content-Length",0)); body=_js.loads(self.rfile.read(l2).decode())
+            yo2=body.get("yo","").lower(); con2=body.get("con","").lower()
+            if self.sesion()!=yo2:
+                self.send("NO ERES EL DUEÑO"); return
+            c=load(CH); key="-".join(sorted([yo2,con2])); c.setdefault(key,[]).append({"de":yo2,"txt":body.get("data","")[:6000000],"tipo":body.get("tipo","img")}); save(CH,c)
+            self.send("OK"); return
         if self.path=="/enviar":
             yo=d.get("yo",[""])[0].lower();
             if self.sesion()!=yo:
@@ -153,6 +175,9 @@ class H(http.server.BaseHTTPRequestHandler):
             if nom in u:
                 u[nom]["puntos"]=u[nom].get("puntos",0)+pts
                 u[nom]["nivel"]=1+u[nom]["puntos"]//500
+                if u[nom]["puntos"]>=1000:
+                    u[nom]["corona"]=True
+                    u[nom]["insignia"]="👑 REY WILO"
                 save(AU,u)
             self.send("OK"); return
 

@@ -83,19 +83,21 @@ class H(http.server.BaseHTTPRequestHandler):
             return
         if p.path=="/chats":
             import json as _j
-            _yo=q.get("yo",[""])[0]
-            try:
-                _u=_j.load(open("usuarios.json"))
-            except:
-                _u={}
-            _sig=_u.get(_yo,{}).get("siguiendo",[])
-            _lista=""
-            for x in _sig:
-                _lista=_lista+"<p>USER "+x+" | <a href='/chat?yo="+_yo+"&con="+x+"'>Chatear</a></p>"
-            if _lista=="":
-                _lista="<p>Aun no sigues a nadie. Busca y dale Seguir.</p>"
-            _html="<h1>MIS CHATS - "+_yo+"</h1><form action='/buscar'><input name='q' placeholder='Buscar usuario...'><input type='hidden' name='yo' value='"+_yo+"'><button>Buscar</button></form><hr>"+_lista+"<p><a href='/buscar?yo="+_yo+"'>Buscar mas usuarios</a></p>"
-            self.send(_html)
+            _yo=q.get("yo",[""])[0] or self.sesion() or ""
+            _q=q.get("q",[""])[0].lower()
+            try: _u=_j.load(open("usuarios.json"))
+            except: _u={}
+            _d=_u.get(_yo,{})
+            _sig=_d.get("siguiendo",[])
+            _seg=_d.get("seguidores",[])
+            _todos=[k for k in _u.keys() if k!=_yo]
+            _f=lambda L: [x for x in L if _q in x.lower()] if _q else L
+            _b=lambda x: "<a href='/chat?yo="+_yo+"&con="+x+"' style='background:#00ff88;color:#000;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:bold'>Chatear</a>"
+            _s1="".join(["<p>👤 "+x+" | "+_b(x)+"</p>" for x in _f(_sig)]) or "<p>Aun no sigues a nadie.</p>"
+            _s2="".join(["<p>👥 "+x+" | "+_b(x)+"</p>" for x in _f(_seg)]) or "<p>Nadie te sigue aun.</p>"
+            _s3="".join(["<p>🌍 "+x+" | <a href='/seguir?yo="+_yo+"&con="+x+"' style='background:#ffcc00;color:#000;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:bold'>Seguir</a> "+_b(x)+"</p>" for x in _f(_todos)]) or "<p>No hay mas gente.</p>"
+            _h="<h1>MIS CHATS - "+_yo+"</h1><form action='/chats'><input name='q' value='"+_q+"' placeholder='Buscar por nombre...'><input type='hidden' name='yo' value='"+_yo+"'><button>Buscar</button></form><h2>Los que sigo ("+str(len(_sig))+")</h2>"+_s1+"<h2>Mis seguidores ("+str(len(_seg))+")</h2>"+_s2+"<h2>Gente de la web</h2>"+_s3
+            self.send(_h)
             return
         if p.path=="/cambiar_clave":
             self.send(base(f"<h1>🔑 CAMBIAR CONTRASENA</h1><form action='/cambiar_clave' method='POST'><input type='hidden' name='u' value='{yo}'><p>CLAVE ACTUAL</p><input name='vieja' type='password' required><p>CLAVE NUEVA</p><input name='nueva' type='password' required><br><br><button>GUARDAR NUEVA CLAVE</button></form>", yo)); return
@@ -124,10 +126,12 @@ class H(http.server.BaseHTTPRequestHandler):
             opts="".join([f"<label style='display:inline-block;margin:5px;background:#222;padding:10px;border-radius:10px'><input type='radio' name='avatar' value='{a}'> <span style='font-size:28px'>{a}</span></label>" for a in AVATARES])
             self.send(base(f"<h1 style='color:#ffcc00'>✏️ EDITAR PERFIL</h1><form action='/guardar_perfil' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:380px;margin:auto'><input type='hidden' name='u' value='{nom}'><p>ELIGE TU AVATAR</p>{opts}<p>FRASE</p><input name='frase' value='{html.escape(d.get('frase',''))}' style='width:100%;padding:12px;border-radius:10px'><p>JUEGO</p><input name='juego' value='{html.escape(d.get('juego',''))}' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>GUARDAR</button></form>", nom)); return
         if p.path=="/buscar":
+            # FILTRAR_BUSCAR_OK
+            _qb=q.get("q",[""])[0].lower()
             yo=self.sesion() or yo
             def orden(x):
                 v=x[1]; return (-(1 if es_verificado(u,x[0]) else 0), -v.get("puntos",0))
-            lista="".join([f"<p>{nombre_html(u,k)} - {html.escape(v.get('juego',''))} | {v.get('puntos',0)} pts | <a href='/perfil?u={k}' style='color:#00ccff'>Ver</a> | <a href='/seguir?yo={yo}&con={k}' style='color:#ffcc00'>Seguir</a> | <a href='/chat?yo={yo}&con={k}' style='color:#00ff88'>Chatear</a></p>" for k,v in sorted(u.items(), key=orden)]) or "<p>Aún no hay usuarios.</p>"
+            lista="".join([f"<p>{nombre_html(u,k)} - {html.escape(v.get('juego',''))} | {v.get('puntos',0)} pts | <a href='/perfil?u={k}' style='color:#00ccff'>Ver</a> | <a href='/seguir?yo={yo}&con={k}' style='color:#ffcc00'>Seguir</a> | <a href='/chat?yo={yo}&con={k}' style='color:#00ff88'>Chatear</a></p>" for k,v in sorted([x for x in u.items() if _qb in x[0].lower()], key=orden)]) or "<p>Aún no hay usuarios.</p>"
             self.send(base(f"<h1 style='color:#00ccff'>🔍 BUSCAR AMIGOS</h1><p>Los verificados ✅ salen primero</p><div style='background:#111;padding:15px;border-radius:15px;max-width:420px;margin:15px auto'>{lista}</div>", yo)); return
         if p.path=="/ranking":
             rank=sorted(u.items(), key=lambda x: -x[1].get("puntos",0))[:10]

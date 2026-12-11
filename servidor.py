@@ -144,11 +144,13 @@ class H(http.server.BaseHTTPRequestHandler):
             _yo=q.get('yo',[''])[0]
             _con=q.get('con',[''])[0]
             _ses=self.headers.get('Cookie','')
-            if _yo!='wiloprogaming' and 'wilo_sesion=wiloprogaming' not in _ses and _yo not in _ses:
-                self.send('🔒 CHAT PRIVADO 🔒 Solo tu puedes ver este chat. Inicia sesion como wiloprogaming'); return
-            yo=self.sesion() or yo
-            if not self.sesion():
+            yo=self.sesion() or _yo
+            if not yo:
                 self.send(base("<h1>🔒 INICIA SESION PARA CHATEAR</h1><p>Solo el dueño puede ver sus mensajes.</p><a href='/'>Ir a login</a>", yo)); return
+            if yo!=_yo and yo!=_con:
+                self.send(base("<h1>🔒 CHAT PRIVADO</h1><p>Solo tu puedes ver este chat.</p><a href='/'>Ir a login</a>", yo)); return
+            if _yo==_con:
+                self.send(base("<h1>😅 NO PUEDES CHATEAR CONTIGO MISMO</h1><p>Este es tu propio perfil. Busca a otra persona en Buscar o Mis Chats.</p><a href='/chats?yo="+yo+"'>Ir a Mis Chats</a>", yo)); return
             con=q.get("con",[""])[0].lower(); key="-".join(sorted([yo,con])); msgs=c.get(key,[])
             def fmt(m):
                 col="#ffcc00" if es_verificado(u,m['de']) else "#fff"

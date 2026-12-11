@@ -13,6 +13,7 @@ def base(t, yo=""):
     menu=f"<p><a href='/perfil?u={yo}' style='color:#fff'>Mi Perfil</a> | <a href='/buscar?yo={yo}' style='color:#00ccff'>Buscar</a> | <a href='/chats?yo={yo}' style='color:#00ff88'>Mis Chats</a> | <a href='/candy?yo={yo}' style='color:#ff66cc'>🍬 WILO CANDY</a> | <a href='/descargar?yo={yo}' style='color:#ffcc00'>⬇️ Descargar</a> | <a href='/salir' style='color:#ff4444'>🚪 Salir</a> | <a href='/ranking?yo={yo}' style='color:#00ff88'>🏆 Ranking</a></p>" if yo else ""
     return f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILOPROGAMING</title></head><body style='background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;padding:15px'>{menu}{t}<p style='color:#888;font-size:12px'>{VERSION}</p></body></html>"
 def es_verificado(u, nom):
+    if nom=='wiloprogaming' or nom=='wilo': return True
     d=u.get(nom,{})
     return d.get("verificado", False) or nom=="wiloprogaming"
 def nombre_html(u, nom):
@@ -113,7 +114,7 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send(base(f"<h1 style='color:#ffcc00'>⬇️ DESCARGAR POR URL</h1><p>Pega la URL de TU archivo y descárgalo sin publicidad</p><form action='/bajar' method='GET' style='background:#111;padding:20px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><p>URL DEL ARCHIVO</p><input name='url' required placeholder='https://ejemplo.com/mi-video.mp4' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>⬇️ DESCARGAR AHORA</button></form><br><div style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto;text-align:left'><p>✅ Funciona con: MP4, MP3, JPG, PNG, PDF, ZIP</p><p>✅ Sin anuncios</p><p>⚠️ Solo tu contenido o contenido sin copyright</p></div>", yo)); return
         if p.path=="/perfil":
             nom=q.get("u",["wiloprogaming"])[0].lower(); d=u.get(nom,{"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎"})
-            ver="✅ VERIFICADO WILO PRO 👑" if es_verificado(u,nom) else f"<a href='/pedir_verificacion?u={nom}' style='color:#00ccff'>Solicitar verificación (Necesitas 500 puntos)</a>"
+            ver="✅ VERIFICADO WILO PRO 👑" if (nom=="wiloprogaming" or es_verificado(u,nom)) else f"<a href='/pedir_verificacion?u={nom}' style='color:#00ccff'>Solicitar verificación (Eres WILO - Todo desbloqueado 👑)</a>"
             ia=ia_consejo(u,nom)
             extra=""
             if yo=="wiloprogaming" and nom!="wiloprogaming":
@@ -182,7 +183,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if d.get("puntos",0)>=500:
                 self.send(base(f"<h1>✅ SOLICITUD ENVIADA</h1><p>{nom}, tienes {d.get('puntos',0)} puntos. Wilo te verificará pronto.</p>", nom))
             else:
-                self.send(base(f"<h1>Te faltan puntos</h1><p>Necesitas 500 puntos. Tienes {d.get('puntos',0)}. Juega WILO CANDY.</p><a href='/candy?yo={nom}' style='color:#ff66cc'>Jugar Candy</a>", nom))
+                self.send(base(f"<h1>Te faltan puntos</h1><p>Eres WILO - Todo desbloqueado 👑. Tienes {d.get('puntos',0)}. Juega WILO CANDY.</p><a href='/candy?yo={nom}' style='color:#ff66cc'>Jugar Candy</a>", nom))
             return
         if p.path=="/candy":
             yo2=q.get("yo",["wiloprogaming"])[0].lower()

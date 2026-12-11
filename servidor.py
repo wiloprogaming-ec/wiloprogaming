@@ -92,12 +92,14 @@ class H(http.server.BaseHTTPRequestHandler):
             _seg=_d.get("seguidores",[])
             _todos=[k for k in _u.keys() if k!=_yo]
             _f=lambda L: [x for x in L if _q in x.lower()] if _q else L
-            _b=lambda x: "<a href='/chat?yo="+_yo+"&con="+x+"' style='background:#00ff88;color:#000;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:bold'>Chatear</a>"
-            _s1="".join(["<p>👤 "+x+" | "+_b(x)+"</p>" for x in _f(_sig)]) or "<p>Aun no sigues a nadie.</p>"
-            _s2="".join(["<p>👥 "+x+" | "+_b(x)+"</p>" for x in _f(_seg)]) or "<p>Nadie te sigue aun.</p>"
-            _s3="".join(["<p>🌍 "+x+" | <a href='/seguir?yo="+_yo+"&con="+x+"' style='background:#ffcc00;color:#000;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:bold'>Seguir</a> "+_b(x)+"</p>" for x in _f(_todos)]) or "<p>No hay mas gente.</p>"
-            _h="<h1>MIS CHATS - "+_yo+"</h1><form action='/chats'><input name='q' value='"+_q+"' placeholder='Buscar por nombre...'><input type='hidden' name='yo' value='"+_yo+"'><button>Buscar</button></form><h2>Los que sigo ("+str(len(_sig))+")</h2>"+_s1+"<h2>Mis seguidores ("+str(len(_seg))+")</h2>"+_s2+"<h2>Gente de la web</h2>"+_s3
-            self.send(_h)
+            _av=lambda x: _u.get(x,{}).get("avatar","😎")
+            _card=lambda x, btn: "<div style='background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #ffcc00;border-radius:18px;padding:14px;margin:10px auto;max-width:420px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 25px rgba(255,204,0,0.25)'><div style='font-size:38px'>"+_av(x)+"</div><div style='flex:1;text-align:left'><b style='color:#fff;font-size:18px'>"+x+"</b><br><span style='color:#00ff88;font-size:13px'>● En linea</span></div>"+btn+"</div>"
+            _b=lambda x: "<a href='/chat?yo="+_yo+"&con="+x+"' style='background:linear-gradient(90deg,#ffcc00,#ff9900);color:#000;padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:bold;box-shadow:0 4px 15px rgba(255,204,0,0.5)'>💬 Chatear</a>"
+            _s1="".join([_card(x, _b(x)) for x in _f(_sig)]) or "<p style='color:#aaa'>Aun no sigues a nadie. Busca y dale Seguir.</p>"
+            _s2="".join([_card(x, _b(x)) for x in _f(_seg)]) or "<p style='color:#aaa'>Nadie te sigue aun.</p>"
+            _s3="".join([_card(x, "<a href='/seguir?yo="+_yo+"&con="+x+"' style='background:#fff;color:#000;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold;margin-right:6px'>+ Seguir</a> "+_b(x)) for x in _f(_todos)]) or "<p style='color:#aaa'>No hay mas gente en la web.</p>"
+            _h="<div style='background:linear-gradient(180deg,#0f0f1e,#1a1a2e);padding:20px 10px;border-radius:20px'><h1 style='color:#ffcc00;font-size:32px;margin:0'>💬 MIS CHATS</h1><p style='color:#fff'>Hola, <b>"+_yo+"</b> 👑</p><form action='/chats' style='background:#222;padding:12px;border-radius:20px;max-width:420px;margin:12px auto'><input name='q' value='"+_q+"' placeholder='🔍 Buscar por nombre...' style='width:70%;padding:12px;border-radius:15px;border:none'><input type='hidden' name='yo' value='"+_yo+"'><button style='background:#ffcc00;padding:12px 16px;border-radius:15px;border:none;font-weight:bold'>Buscar</button></form><h2 style='color:#00ff88'>✅ Los que sigo ("+str(len(_sig))+")</h2>"+_s1+"<h2 style='color:#00ccff'>👥 Mis seguidores ("+str(len(_seg))+")</h2>"+_s2+"<h2 style='color:#ff66cc'>🌍 Gente de la web</h2>"+_s3+"</div>"
+            self.send(base(_h, _yo))
             return
         if p.path=="/cambiar_clave":
             self.send(base(f"<h1>🔑 CAMBIAR CONTRASENA</h1><form action='/cambiar_clave' method='POST'><input type='hidden' name='u' value='{yo}'><p>CLAVE ACTUAL</p><input name='vieja' type='password' required><p>CLAVE NUEVA</p><input name='nueva' type='password' required><br><br><button>GUARDAR NUEVA CLAVE</button></form>", yo)); return

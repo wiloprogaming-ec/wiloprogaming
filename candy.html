@@ -1,0 +1,20 @@
+<h1 style='color:#ff66cc'>🍬 WILO CANDY</h1>
+<p>⭐ PUNTOS EN ESTA PARTIDA: <b id='pts'>0</b></p>
+<p>🎯 CLICS: <b id='clics'>0</b> / 10</p>
+<div id='dulce' style='font-size:80px'>🍓</div>
+<button onclick='jugar()' style='background:#ff66cc;color:#fff;padding:15px 30px;border-radius:12px;font-weight:bold;font-size:18px'>🍬 JUGAR - GANA PUNTOS</button>
+<p id='msg' style='color:#00ff88'></p>
+<script>
+let dulces=["🍓","🍋","🍇","🍊","💎","⭐"];
+let pts=0; let clics=0;
+function jugar(){
+ clics++; pts+=Math.floor(Math.random()*50)+10;
+ document.getElementById('pts').innerText=pts;
+ document.getElementById('clics').innerText=clics;
+ document.getElementById('dulce').innerText=dulces[Math.floor(Math.random()*dulces.length)];
+ document.getElementById('msg').innerText="BIEN! + puntos";
+ if(clics>=10){
+   fetch('/guardar_puntos',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'u=YO&pts='+pts}).then(()=>alert('FIN! Ganaste '+pts+' puntos'));
+ }
+}
+</script>

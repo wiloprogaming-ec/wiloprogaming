@@ -9,9 +9,9 @@ def load(f):
     except: return {}
 def save(f,d): json.dump(d, open(f,"w"))
 def h(p): return hashlib.sha256(p.encode()).hexdigest()
-def base(t, yo=""):
-    menu=f"<p><a href='/perfil?u={yo}' style='color:#fff'>Mi Perfil</a> | <a href='/buscar?yo={yo}' style='color:#00ccff'>Buscar</a> | <a href='/chats?yo={yo}' style='color:#00ff88'>Mis Chats</a> | <a href='/candy?yo={yo}' style='color:#ff66cc'>🍬 WILO CANDY</a> | <a href='/descargar?yo={yo}' style='color:#ffcc00'>⬇️ Descargar</a> | <a href='/salir' style='color:#ff4444'>🚪 Salir</a> | <a href='/ranking?yo={yo}' style='color:#00ff88'>🏆 Ranking</a></p>" if yo else ""
-    return f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILOPROGAMING</title></head><body style='background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;padding:15px'>{menu}{t}<p style='color:#888;font-size:12px'>{VERSION}</p></body></html>"
+def base(contenido, yo=None):
+    yo=yo or ''
+    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{margin:0;background:#0f0f1e;color:#fff;font-family:Arial;text-align:center;padding-bottom:80px}header{background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff);padding:12px}header b{font-size:24px}nav a{background:rgba(255,255,255,0.3);color:#fff;padding:7px 12px;border-radius:20px;text-decoration:none;font-size:13px;margin:2px;display:inline-block}.barra{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #ffcc00;display:flex;justify-content:space-around;padding:12px 0}.barra a{color:#fff;text-decoration:none;font-size:13px}</style></head><body><header><b>👑 WILO</b><br><nav><a href='/'>🏠 Inicio</a><a href='/buscar'>🔍 Buscar</a><a href='/chats?yo="+yo+"'>💬 Chats</a><a href='/ranking'>🏆 Ranking</a><a href='/perfil?u="+yo+"'>👤 Perfil</a></nav></header><div style='max-width:460px;margin:auto;padding:12px'>"+contenido+"</div><div class='barra'><a href='/'>🏠<br>Inicio</a><a href='/buscar'>🔍<br>Buscar</a><a href='/chats?yo="+yo+"'>💬<br>Chats</a><a href='/perfil?u="+yo+"'>👤<br>Perfil</a></div></body></html>"
 def es_verificado(u, nom):
     if nom=='wiloprogaming' or nom=='wilo': return True
     d=u.get(nom,{})

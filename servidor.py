@@ -72,7 +72,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 extra=f"<br><a href='/verificar?admin=wilo&u={nom}' style='background:#ffcc00;color:#000;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold'>✅ VERIFICAR A {nom}</a>"
             ses=self.sesion()
             btn_editar=f"{btn_editar}" if ses==nom else f"<p style='color:#888'>🔒 Solo {nom} puede editar este perfil</p>"
-            self.send(base(f"<h1 style='color:#ffcc00;font-size:45px'>{html.escape(d.get('avatar','😎'))}</h1><h2>{nombre_html(u,nom)}</h2><p>{ver}</p><p>🎮 {html.escape(d.get('juego',''))} | ⭐ Nivel {d.get('nivel',1)} | 🍬 Puntos: {d.get('puntos',0)}</p><p>💬 {html.escape(d.get('frase',''))}</p><div style='background:#1a1a2e;padding:12px;border-radius:12px;max-width:400px;margin:10px auto'><b>🤖 WILO IA:</b><br>{ia}</div>{extra}{btn_editar}<br><br><a href='/chat?yo={nom}&con=wilo' style='background:#00ff88;color:#000;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold'>💬 CHATEAR PRIVADO</a><br><br><a href='/candy?yo={nom}' style='background:#ff66cc;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold'>🍬 JUGAR WILO CANDY</a>", yo if yo else nom)); return
+            self.send(base(f"<h1 style='color:#ffcc00;font-size:45px'>{html.escape(d.get('avatar','😎'))}</h1><h2>{nombre_html(u,nom)}</h2><p>{ver}</p><p>🎮 {html.escape(d.get('juego',''))} | ⭐ Nivel {d.get('nivel',1)} | 🍬 Puntos: {d.get('puntos',0)}</p><p>💬 {html.escape(d.get('frase',''))}</p><div style='background:#1a1a2e;padding:12px;border-radius:12px;max-width:400px;margin:10px auto'><b>🤖 WILO IA:</b><br>{ia}</div>{extra}{btn_editar}<br><br><a href='/chat?yo={ses}&con={nom}' style='background:#00ff88;color:#000;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold'>💬 CHATEAR PRIVADO</a><br><br><a href='/candy?yo={nom}' style='background:#ff66cc;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold'>🍬 JUGAR WILO CANDY</a>", yo if yo else nom)); return
         if p.path=="/editar":
             nom=q.get("u",[""])[0].lower(); d=u.get(nom,{})
             if self.sesion()!=nom:
@@ -80,6 +80,7 @@ class H(http.server.BaseHTTPRequestHandler):
             opts="".join([f"<label style='display:inline-block;margin:5px;background:#222;padding:10px;border-radius:10px'><input type='radio' name='avatar' value='{a}'> <span style='font-size:28px'>{a}</span></label>" for a in AVATARES])
             self.send(base(f"<h1 style='color:#ffcc00'>✏️ EDITAR PERFIL</h1><form action='/guardar_perfil' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:380px;margin:auto'><input type='hidden' name='u' value='{nom}'><p>ELIGE TU AVATAR</p>{opts}<p>FRASE</p><input name='frase' value='{html.escape(d.get('frase',''))}' style='width:100%;padding:12px;border-radius:10px'><p>JUEGO</p><input name='juego' value='{html.escape(d.get('juego',''))}' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>GUARDAR</button></form>", nom)); return
         if p.path=="/buscar":
+            yo=self.sesion() or yo
             def orden(x):
                 v=x[1]; return (-(1 if es_verificado(u,x[0]) else 0), -v.get("puntos",0))
             lista="".join([f"<p>{nombre_html(u,k)} - {html.escape(v.get('juego',''))} | {v.get('puntos',0)} pts | <a href='/perfil?u={k}' style='color:#00ccff'>Ver</a> | <a href='/chat?yo={yo}&con={k}' style='color:#00ff88'>Chatear</a></p>" for k,v in sorted(u.items(), key=orden)]) or "<p>Aún no hay usuarios.</p>"
@@ -89,7 +90,8 @@ class H(http.server.BaseHTTPRequestHandler):
             html_r="".join([f"<p>#{i+1} {nombre_html(u,k)} - {v.get('puntos',0)} pts - Nivel {v.get('nivel',1)}</p>" for i,(k,v) in enumerate(rank)]) or "<p>Sin puntos aún. Juega WILO CANDY.</p>"
             self.send(base(f"<h1 style='color:#ffcc00'>🏆 RANKING WILO</h1><div style='background:#111;padding:15px;border-radius:15px;max-width:420px;margin:auto'>{html_r}</div>", yo)); return
         if p.path=="/chat":
-            if self.sesion()!=yo:
+            yo=self.sesion() or yo
+            if not self.sesion():
                 self.send(base("<h1>🔒 INICIA SESION PARA CHATEAR</h1><p>Solo el dueño puede ver sus mensajes.</p><a href='/'>Ir a login</a>", yo)); return
             con=q.get("con",[""])[0].lower(); key="-".join(sorted([yo,con])); msgs=c.get(key,[])
             def fmt(m):

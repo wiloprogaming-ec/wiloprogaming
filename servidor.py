@@ -10,7 +10,7 @@ def load(f):
 def save(f,d): json.dump(d, open(f,"w"))
 def h(p): return hashlib.sha256(p.encode()).hexdigest()
 def base(t, yo=""):
-    menu=f"<p><a href='/perfil?u={yo}' style='color:#fff'>Mi Perfil</a> | <a href='/buscar?yo={yo}' style='color:#00ccff'>Buscar</a> | <a href='/candy?yo={yo}' style='color:#ff66cc'>🍬 WILO CANDY</a> | <a href='/descargar?yo={yo}' style='color:#ffcc00'>⬇️ Descargar</a> | <a href='/salir' style='color:#ff4444'>🚪 Salir</a> | <a href='/ranking?yo={yo}' style='color:#00ff88'>🏆 Ranking</a></p>" if yo else ""
+    menu=f"<p><a href='/perfil?u={yo}' style='color:#fff'>Mi Perfil</a> | <a href='/buscar?yo={yo}' style='color:#00ccff'>Buscar</a> | <a href='/chats?yo={yo}' style='color:#00ff88'>Mis Chats</a> | <a href='/candy?yo={yo}' style='color:#ff66cc'>🍬 WILO CANDY</a> | <a href='/descargar?yo={yo}' style='color:#ffcc00'>⬇️ Descargar</a> | <a href='/salir' style='color:#ff4444'>🚪 Salir</a> | <a href='/ranking?yo={yo}' style='color:#00ff88'>🏆 Ranking</a></p>" if yo else ""
     return f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILOPROGAMING</title></head><body style='background:#0a0a0a;color:#fff;font-family:sans-serif;text-align:center;padding:15px'>{menu}{t}<p style='color:#888;font-size:12px'>{VERSION}</p></body></html>"
 def es_verificado(u, nom):
     d=u.get(nom,{})
@@ -61,6 +61,42 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_response(200); self.send_header("Content-Type","application/octet-stream"); self.send_header("Content-Disposition",f'attachment; filename="{nombre}"'); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data); return
             except Exception as e:
                 self.send(base(f"<h2>No se pudo descargar</h2><p style='color:#ff6666'>{html.escape(str(e)[:200])}</p><a href='/descargar?yo={yo}' style='color:#fff'>Volver</a>", yo)); return
+        if p.path=="/seguir":
+            import json as _j
+            _yo=q.get("yo",[""])[0]
+            _con=q.get("con",[""])[0]
+            try:
+                _u=_j.load(open("usuarios.json"))
+            except:
+                _u={}
+            if _yo in _u and _con in _u:
+                _u[_yo].setdefault("siguiendo",[])
+                if _con not in _u[_yo]["siguiendo"]:
+                    _u[_yo]["siguiendo"].append(_con)
+                _u[_con].setdefault("seguidores",[])
+                if _yo not in _u[_con]["seguidores"]:
+                    _u[_con]["seguidores"].append(_yo)
+                _j.dump(_u, open("usuarios.json","w"), indent=2, ensure_ascii=False)
+            self.send_response(303)
+            self.send_header("Location", "/buscar?yo="+_yo)
+            self.end_headers()
+            return
+        if p.path=="/chats":
+            import json as _j
+            _yo=q.get("yo",[""])[0]
+            try:
+                _u=_j.load(open("usuarios.json"))
+            except:
+                _u={}
+            _sig=_u.get(_yo,{}).get("siguiendo",[])
+            _lista=""
+            for x in _sig:
+                _lista=_lista+"<p>USER "+x+" | <a href='/chat?yo="+_yo+"&con="+x+"'>Chatear</a></p>"
+            if _lista=="":
+                _lista="<p>Aun no sigues a nadie. Busca y dale Seguir.</p>"
+            _html="<h1>MIS CHATS - "+_yo+"</h1><form action='/buscar'><input name='q' placeholder='Buscar usuario...'><input type='hidden' name='yo' value='"+_yo+"'><button>Buscar</button></form><hr>"+_lista+"<p><a href='/buscar?yo="+_yo+"'>Buscar mas usuarios</a></p>"
+            self.send(_html)
+            return
         if p.path=="/salir":
             self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
         if p.path=="/descargar":
@@ -74,7 +110,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 extra=f"<br><a href='/verificar?admin=wilo&u={nom}' style='background:#ffcc00;color:#000;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold'>✅ VERIFICAR A {nom}</a>"
             ses=self.sesion()
             btn_editar=f"{btn_editar}" if ses==nom else f"<p style='color:#888'>🔒 Solo {nom} puede editar este perfil</p>"
-            self.send(base(f"<h1 style='color:#ffcc00;font-size:45px'>{html.escape(d.get('avatar','😎'))}</h1><h2>{nombre_html(u,nom)}</h2><p>{ver}</p><p>🎮 {html.escape(d.get('juego',''))} | ⭐ Nivel {d.get('nivel',1)} | 🍬 Puntos: {d.get('puntos',0)}</p><p>💬 {html.escape(d.get('frase',''))}</p><div style='background:#1a1a2e;padding:12px;border-radius:12px;max-width:400px;margin:10px auto'><b>🤖 WILO IA:</b><br>{ia}</div>{extra}{btn_editar}<br><br><a href='/chat?yo={ses}&con={nom}' style='background:#00ff88;color:#000;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold'>💬 CHATEAR PRIVADO</a><br><br><a href='/candy?yo={nom}' style='background:#ff66cc;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold'>🍬 JUGAR WILO CANDY</a>", yo if yo else nom)); return
+            self.send(base(f"<h1 style='color:#ffcc00;font-size:45px'>{html.escape(d.get('avatar','😎'))}</h1><h2>{nombre_html(u,nom)}</h2><p>{ver}</p><p>🎮 {html.escape(d.get('juego',''))} | ⭐ Nivel {d.get('nivel',1)} | 🍬 Puntos: {d.get('puntos',0)}</p><p>💬 {html.escape(d.get('frase',''))}</p><div style='background:#1a1a2e;padding:12px;border-radius:12px;max-width:400px;margin:10px auto'><b>🤖 WILO IA:</b><br>{ia}</div>{extra}{btn_editar}<br><br><a href='/seguir?yo={ses}&con={nom}' style='background:#ffcc00;color:#000;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold'>SEGUIR</a><br><br><a href='/chat?yo={ses}&con={nom}' style='background:#00ff88;color:#000;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold'>💬 CHATEAR PRIVADO</a><br><br><a href='/candy?yo={nom}' style='background:#ff66cc;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold'>🍬 JUGAR WILO CANDY</a>", yo if yo else nom)); return
         if p.path=="/editar":
             nom=q.get("u",[""])[0].lower(); d=u.get(nom,{})
             if self.sesion()!=nom:
@@ -85,7 +121,7 @@ class H(http.server.BaseHTTPRequestHandler):
             yo=self.sesion() or yo
             def orden(x):
                 v=x[1]; return (-(1 if es_verificado(u,x[0]) else 0), -v.get("puntos",0))
-            lista="".join([f"<p>{nombre_html(u,k)} - {html.escape(v.get('juego',''))} | {v.get('puntos',0)} pts | <a href='/perfil?u={k}' style='color:#00ccff'>Ver</a> | <a href='/chat?yo={yo}&con={k}' style='color:#00ff88'>Chatear</a></p>" for k,v in sorted(u.items(), key=orden)]) or "<p>Aún no hay usuarios.</p>"
+            lista="".join([f"<p>{nombre_html(u,k)} - {html.escape(v.get('juego',''))} | {v.get('puntos',0)} pts | <a href='/perfil?u={k}' style='color:#00ccff'>Ver</a> | <a href='/seguir?yo={yo}&con={k}' style='color:#ffcc00'>Seguir</a> | <a href='/chat?yo={yo}&con={k}' style='color:#00ff88'>Chatear</a></p>" for k,v in sorted(u.items(), key=orden)]) or "<p>Aún no hay usuarios.</p>"
             self.send(base(f"<h1 style='color:#00ccff'>🔍 BUSCAR AMIGOS</h1><p>Los verificados ✅ salen primero</p><div style='background:#111;padding:15px;border-radius:15px;max-width:420px;margin:15px auto'>{lista}</div>", yo)); return
         if p.path=="/ranking":
             rank=sorted(u.items(), key=lambda x: -x[1].get("puntos",0))[:10]

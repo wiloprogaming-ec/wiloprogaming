@@ -80,7 +80,18 @@ class H(http.server.BaseHTTPRequestHandler):
                             data = _js.loads(_ur2.urlopen(req, timeout=12).read().decode())
                             if data.get('items'): break
                         except Exception: continue
-                    if not data: raise Exception('Todos los servidores de busqueda estan caidos. Intenta en 1 min.')
+                    if not data:
+                        r2 = _sp.run(['python3','-m','yt_dlp','--flat-playlist','-j','--extractor-args','youtube:player_client=android',f'ytsearch12:{url}'], capture_output=True, timeout=25)
+                        cards2 = ''
+                        for line in r2.stdout.decode().splitlines():
+                            try:
+                                it2 = _js.loads(line)
+                                vid2 = it2.get('id',''); tit2 = it2.get('title',''); th2 = (it2.get('thumbnails') or [{}])[-1].get('url',''); ch2 = it2.get('channel','')
+                                cards2 += f"<a href='/wilotube?url=https://youtu.be/{vid2}' style='display:flex;gap:10px;background:#111;padding:10px;border-radius:12px;margin-bottom:10px;text-decoration:none;color:#fff;text-align:left'><img src='{th2}' style='width:140px;height:80px;object-fit:cover;border-radius:8px'><div><b>{tit2}</b><br><span style='color:#aaa;font-size:12px'>{ch2}</span></div></a>"
+                            except Exception: continue
+                        if not cards2: raise Exception('YouTube esta bloqueando la busqueda. Intenta con link directo.')
+                        html2 = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:15px;font-family:Arial'><h2 style='color:#ff0000'>WILO TUBE</h2><p>Resultados para: <b>"+url+"</b></p><div style='max-width:600px;margin:auto'>"+cards2+"</div><br><a href='/wilotube' style='color:#00ff88'>Volver</a></body></html>"
+                        self.send(base(html2, '')); return
                     items = data.get('items', [])[:12]
                     cards = ''
                     for it in items:

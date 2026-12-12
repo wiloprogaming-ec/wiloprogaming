@@ -183,6 +183,16 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 out+="python - << 'PYEOF'\n"+ia_py+"\nPYEOF\n"
                 out+="echo LISTO WILO - REVISA wilo-log.txt - DEP. INALAMBRICA SIGUE CONECTADA\npause\n"
                 self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
+        if p.path=="/wilo-restaurar-densidad":
+            ip=q.get("ip",["192.168.1.50"])[0]; puerto=q.get("puerto",["39561"])[0]
+            out="@echo off\ntitle WILO - RESTAURAR DENSIDAD 340\n"
+            out+=f"adb connect {ip}:{puerto}\n"
+            out+="adb wait-for-device\n"
+            out+="echo Restaurando densidad a 340...\n"
+            out+="adb shell wm density 340\n"
+            out+="adb shell wm density\n"
+            out+="echo LISTO WILO - DENSIDAD EN 340 ✅\npause\n"
+            self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-restaurar-densidad-340.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
         if p.path=="/adb":
             yo2=q.get("yo",["wiloprogaming"])[0]
             ip_pair=q.get("ip_pair",[""])[0]; puerto_pair=q.get("puerto_pair",[""])[0]; codigo=q.get("codigo",[""])[0]

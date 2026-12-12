@@ -61,7 +61,44 @@ class H(http.server.BaseHTTPRequestHandler):
         return ""
     def redir(self, loc):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
-    def do_GET(self):
+    # WILO-DESCARGA-UNIVERSAL - descarga cualquier formato sin bloqueo
+import urllib.request as _u2, re as _re2
+def wilo_descargar(url, formato):
+    # 1. Si es archivo directo JPG/PNG/PDF/ZIP/MP4 - descarga directo, sin yt-dlp
+    if any(url.lower().split('?')[0].endswith(x) for x in ['.jpg','.jpeg','.png','.webp','.pdf','.zip','.mp4','.mp3','.wav']):
+        req = _u2.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+        return _u2.urlopen(req, timeout=30).read(), 'directo'
+    # 2. Si es YouTube - intenta 3 formas
+    import subprocess, sys, json, os, tempfile
+    tmp = tempfile.mkdtemp()
+    out = os.path.join(tmp, 'wilo.%(ext)s')
+    fmt = {'mp3':'bestaudio/best','mp4':'best[ext=mp4]/best','wav':'bestaudio/best','best':'best'}.get(formato.lower(), 'best')
+    for extra in [[], ['--impersonate','chrome'], ['--no-check-certificate','--extractor-args','youtube:player_client=android']]:
+        try:
+            cmd = [sys.executable,'-m','yt_dlp','-f',fmt,'-o',out,'--no-playlist','--quiet'] + extra + [url]
+            if formato.lower()=='mp3':
+                cmd += ['-x','--audio-format','mp3']
+            r = subprocess.run(cmd, timeout=120, capture_output=True)
+            files = os.listdir(tmp)
+            if files:
+                return open(os.path.join(tmp, files[0]),'rb').read(), files[0]
+        except: pass
+    # 3. Fallback Piped - si Render está bloqueado, usa otro servidor
+    try:
+        vid = _re2.search(r'(?:v=|be/|shorts/)([A-Za-z0-9_-]{11})', url)
+        if vid:
+            import urllib.request as _ur
+            for host in ['https://pipedapi.kavin.rocks','https://pipedapi-libre.kavin.rocks']:
+                try:
+                    d = json.loads(_ur.urlopen(host+'/streams/'+vid.group(1), timeout=10).read())
+                    streams = d.get('audioStreams',[]) if formato.lower() in ['mp3','wav'] else d.get('videoStreams',[])
+                    if streams:
+                        return _u2.urlopen(_u2.Request(streams[0]['url'], headers={'User-Agent':'Mozilla/5.0'}), timeout=30).read(), 'piped'
+                except: pass
+    except: pass
+    return None, None
+
+def do_GET(self):
         # --- WILO TUBE SIN ANUNCIOS ---
         if self.path == '/wilotube' or self.path.startswith('/wilotube?'):
             import urllib.parse as _up, json as _js, subprocess as _sp

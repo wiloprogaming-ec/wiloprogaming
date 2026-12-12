@@ -74,7 +74,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 q = _up2.quote(url)
                 try:
                     data = None
-                    for host in ['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi-libre.kavin.rocks','https://pipedapi.drgns.space']:
+                    for host in ['https://inv.nadeko.net/api/v1/search?q='+q+'&type=video','https://inv.us.projectsegfau.lt/api/v1/search?q='+q+'&type=video','https://yewtu.be/api/v1/search?q='+q+'&type=video','https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi-libre.kavin.rocks','https://pipedapi.drgns.space']:
                         try:
                             req = _ur2.Request(host+'/search?q='+q+'&filter=videos', headers={'User-Agent':'Mozilla/5.0'})
                             data = _js.loads(_ur2.urlopen(req, timeout=12).read().decode())
@@ -133,7 +133,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 if not direct and vid:
                     try:
                         data = None
-                        for host in ['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi-libre.kavin.rocks','https://pipedapi.drgns.space']:
+                        for host in ['https://inv.nadeko.net/api/v1/search?q='+q+'&type=video','https://inv.us.projectsegfau.lt/api/v1/search?q='+q+'&type=video','https://yewtu.be/api/v1/search?q='+q+'&type=video','https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi-libre.kavin.rocks','https://pipedapi.drgns.space']:
                             try:
                                 req = _ur.Request(host+'/streams/'+vid, headers={'User-Agent':'Mozilla/5.0'})
                                 data = _js.loads(_ur.urlopen(req, timeout=12).read().decode())
@@ -149,8 +149,12 @@ class H(http.server.BaseHTTPRequestHandler):
                             direct = data['videoStreams'][0].get('url','')
                     except Exception as e3:
                         pass
+                if not direct and vid:
+                    # PLAN C: Embed desde tu celular, Render no toca el video
+                    html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:15px;font-family:Arial'><h2 style='color:#ff0000'>WILO TUBE</h2><div style='position:relative;padding-bottom:56%;height:0;max-width:700px;margin:auto'><iframe src='https://www.youtube-nocookie.com/embed/"+vid+"?autoplay=1&rel=0' style='position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:15px' allowfullscreen allow='autoplay;encrypted-media'></iframe></div><br><a href='/wilotube' style='background:#ff0000;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none'>Otro video</a> <a href='/anon' style='color:#00ff88'>Volver</a><p style='color:#00ff88'>Reproduciendo desde tu celular - Sin pasar por Render</p></body></html>"
+                    self.send(base(html, '')); return
                 if not direct:
-                    raise Exception('YouTube bloqueo este video en Render. Prueba con otro link o espera 1 min y reintenta.')
+                    raise Exception('YouTube bloqueo este video en Render. Prueba con otro link.')
                 html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:15px;font-family:Arial'><h2 style='color:#ff0000'>WILO TUBE</h2><h3>"+titulo+"</h3><video controls autoplay playsinline poster='"+thumb+"' style='width:100%;max-width:700px;border-radius:15px;background:#000' src='"+direct+"'></video><br><br><a href='/wilotube' style='background:#ff0000;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none'>Otro video</a> <a href='/anon' style='color:#00ff88'>Volver</a><p style='color:#00ff88'>Sin anuncios - Sin rastreadores</p></body></html>"
                 self.send(base(html, '')); return
             except Exception as e:

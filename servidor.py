@@ -62,6 +62,31 @@ class H(http.server.BaseHTTPRequestHandler):
     def redir(self, loc):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
+    # --- WILO TUBE SIN ANUNCIOS ---
+    if self.path == '/wilotube' or self.path.startswith('/wilotube?'):
+        import urllib.parse as _up, json as _js, subprocess as _sp
+        qs = _up.urlparse(self.path).query
+        params = _up.parse_qs(qs)
+        url = params.get('url', [''])[0]
+        if not url:
+            html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:20px;font-family:Arial'><h1 style='color:#ff0000'>▶️ WILO TUBE</h1><p>Sin anuncios - Sin rastreadores - Super Pro</p><form action='/wilotube' method='get' style='background:#111;padding:20px;border-radius:15px;max-width:450px;margin:auto'><input name='url' required placeholder='Pega link de YouTube...' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ff0000;color:#fff;padding:12px;width:100%;border-radius:10px;font-weight:bold'>▶️ VER SIN ANUNCIOS</button></form><br><a href='/anon' style='color:#00ff88'>⬅ Volver a WILO PRIVADO</a></body></html>"
+            self.send(base(html, '')); return
+        try:
+            r = _sp.run(['python3','-m','yt_dlp','-j','--no-playlist',url], capture_output=True, timeout=30)
+            info = _js.loads(r.stdout.decode())
+            # busca mejor formato mp4 directo
+            direct = info.get('url','')
+            for f in info.get('formats',[]):
+                if f.get('ext')=='mp4' and f.get('height',0)==720 and f.get('url'):
+                    direct = f['url']; break
+            titulo = info.get('title','Video WILO')
+            thumb = info.get('thumbnail','')
+            html = f"<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{{titulo}}</title></head><body style='background:#000;color:#fff;text-align:center;padding:15px;font-family:Arial'><h2 style='color:#ff0000'>▶️ WILO TUBE</h2><h3>{{titulo}}</h3><video controls autoplay playsinline poster='{{thumb}}' style='width:100%;max-width:700px;border-radius:15px;background:#000' src='{{direct}}'></video><br><br><a href='/wilotube' style='background:#ff0000;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none'>🔍 Otro video</a> <a href='/anon' style='color:#00ff88'>⬅ Volver</a><p style='color:#00ff88'>✅ Sin anuncios ✅ Sin rastreadores ✅ Sin cookies de Google</p></body></html>"
+            html = html.replace('{{titulo}}', titulo).replace('{{direct}}', direct).replace('{{thumb}}', thumb)
+            self.send(base(html, '')); return
+        except Exception as e:
+            self.send(base(f"<h1>Error WILO TUBE</h1><p>{e}</p><a href='/wilotube'>Volver</a>", '')); return
+
         u=load(AU); c=load(CH); p=urllib.parse.urlparse(self.path); q=urllib.parse.parse_qs(p.query); yo=q.get("yo",[""])[0].lower()
 
 

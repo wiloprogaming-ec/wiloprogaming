@@ -200,7 +200,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
         if p.path=="/anon-go":
             try:
                 import portal as _portal
-                d=_portal.abrir_anonimo(q.get("url",[""])[0])
+                d=_portal.abrir_anonimo(q.get("q", q.get("url",[""]))[0])
             except Exception as e:
                 d="<h1>WILO PRIVADO</h1><p>Error: "+str(e)+"</p>"
             self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(d.encode()))); self.end_headers(); self.wfile.write(d.encode()); return
@@ -258,7 +258,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             self.send(base(html_adb, yo2)); return
 
         if p.path=="/bajar":
-            url=q.get("url",[""])[0].strip()
+            url=q.get("q", q.get("url",[""]))[0].strip()
             formato=q.get("formato",["original"])[0]
             # Si es YouTube/TikTok/Instagram y pidio mp3/mp4, intentar yt-dlp
             es_video_web = any(x in url.lower() for x in ["youtube.com","youtu.be","tiktok.com","instagram.com","facebook.com","x.com"])

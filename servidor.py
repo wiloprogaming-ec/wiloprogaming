@@ -53,56 +53,64 @@ class H(http.server.BaseHTTPRequestHandler):
 
         if p.path=="/adb":
             yo2=q.get("yo",["wiloprogaming"])[0]
+            ip_pair=q.get("ip_pair",[""])[0]; puerto_pair=q.get("puerto_pair",[""])[0]; codigo=q.get("codigo",[""])[0]
+            ip_con=q.get("ip_con",[""])[0]; puerto_con=q.get("puerto_con",[""])[0]
             html_adb = f"""
             <h2>📱 CENTRO ADB - WILO</h2>
-            <p>Conecta tu celular a tu PC por WiFi, sin cable.</p>
+            <p>Celular y PC en el MISMO WiFi. Sin cable.</p>
             <div style='background:#111;padding:15px;border-radius:12px;text-align:left'>
-            <h3>1️⃣ EN TU CELULAR</h3>
-            <p>Ajustes > Acerca del teléfono > Toca 7 veces en <b>Número de compilación</b></p>
-            <p>Ajustes > Opciones de desarrollador > Activa <b>Depuración USB</b> y <b>Depuración inalámbrica</b></p>
-            <p>En Depuración inalámbrica > <b>Vincular dispositivo con código</b> - Te dará IP, PUERTO y CÓDIGO</p>
-            <h3>2️⃣ EN TU PC - GENERADOR DE COMANDOS</h3>
+            <h3>📱 EN TU CELULAR - PRIMERO</h3>
+            <p>1. Ajustes > Acerca del teléfono > Toca 7 veces <b>Número de compilación</b></p>
+            <p>2. Ajustes > Opciones de desarrollador > Activa <b>Depuración inalámbrica</b></p>
+            <p>3. Toca <b>Depuración inalámbrica</b> para ver los 2 puertos</p>
             </div><br>
-            <form method="get" action="/adb" style="background:#1a1a1a;padding:15px;border-radius:12px">
-            <input type="hidden" name="yo" value="{yo2}">
-            <label>IP de tu celular:</label><br>
-            <input name="ip" placeholder="Ej: 192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <label>Puerto Vincular (pair):</label><br>
-            <input name="puerto_pair" placeholder="Ej: 37123" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <label>Puerto Conectar:</label><br>
-            <input name="puerto_con" placeholder="Ej: 39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <label>Código de vinculación:</label><br>
-            <input name="codigo" placeholder="Ej: 123456" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <button style="width:100%;padding:14px;background:#FFD700;color:#000;border:none;border-radius:10px;font-weight:bold">⚡ GENERAR MIS COMANDOS</button>
-            </form><br>
+            <div style='background:#1a1a1a;padding:15px;border-radius:12px;text-align:left;border:2px solid #FFD700'>
+            <h3>🔑 PASO 1 - VINCULAR (solo 1 vez)</h3>
+            <p>En tu celular: <b>Vincular dispositivo con código</b> - Te dará IP + PUERTO PAIR + CÓDIGO</p>
+            <form method="get" action="/adb"><input type="hidden" name="yo" value="{yo2}">
+            <label>IP Pair:</label><br><input name="ip_pair" value="{ip_pair}" placeholder="Ej: 192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Puerto PAIR:</label><br><input name="puerto_pair" value="{puerto_pair}" placeholder="Ej: 37123" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Código:</label><br><input name="codigo" value="{codigo}" placeholder="Ej: 123456" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <button style="width:100%;padding:14px;background:#FFD700;color:#000;border:none;border-radius:10px;font-weight:bold">⚡ GENERAR PAIR</button></form>
             """
-            ip=q.get("ip",[""])[0]
-            pp=q.get("puerto_pair",[""])[0]
-            pc=q.get("puerto_con",[""])[0]
-            cod=q.get("codigo",[""])[0]
-            if ip and pp and pc:
-                html_adb += f"""
-                <div style='background:#002200;padding:15px;border-radius:12px;text-align:left;border:1px solid #00FF00'>
-                <h3>✅ TUS COMANDOS - CÓPIALOS EN TU PC</h3>
-                <p><b>PASO 1 - VINCULAR:</b></p>
-                <code style='background:#000;padding:8px;display:block;color:#00FF00'>adb pair {ip}:{pp} {cod}</code><br>
-                <p><b>PASO 2 - CONECTAR:</b></p>
-                <code style='background:#000;padding:8px;display:block;color:#00FF00'>adb connect {ip}:{pc}</code><br>
-                <p><b>PASO 3 - VER SI CONECTÓ:</b></p>
-                <code style='background:#000;padding:8px;display:block;color:#00FF00'>adb devices</code><br>
-                <p><b>COMANDOS ÚTILES:</b></p>
-                <code style='background:#000;padding:8px;display:block;color:#fff'>adb install mi-app.apk<br>adb shell screencap -p /sdcard/foto.png<br>adb pull /sdcard/foto.png<br>adb reboot</code>
-                </div><br>
-                """
+            if ip_pair and puerto_pair:
+                html_adb += f"""<br><div style='background:#000;padding:12px;border-radius:10px'><p><b>COPIA EN TU PC:</b></p><code style='color:#00FF00;font-size:16px'>adb pair {ip_pair}:{puerto_pair} {codigo}</code><br><br><p>Te dirá <b>Successfully paired</b> ✅ Ya quedó guardada tu PC.</p></div>"""
             html_adb += """
+            </div><br>
+            <div style='background:#1a1a1a;padding:15px;border-radius:12px;text-align:left;border:2px solid #00FF00'>
+            <h3>🔌 PASO 2 - CONECTAR (cada vez)</h3>
+            <p>En Depuración inalámbrica, sin entrar a vincular, arriba sale IP + PUERTO CONNECT. Es OTRO puerto, diferente al de PAIR.</p>
+            <form method="get" action="/adb"><input type="hidden" name="yo" value="{yo2}">
+            <label>IP Connect:</label><br><input name="ip_con" value="{ip_con}" placeholder="Ej: 192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Puerto CONNECT:</label><br><input name="puerto_con" value="{puerto_con}" placeholder="Ej: 39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <button style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⚡ GENERAR CONNECT</button></form>
+            """
+            if ip_con and puerto_con:
+                html_adb += f"""<br><div style='background:#000;padding:12px;border-radius:10px'><p><b>COPIA EN TU PC:</b></p><code style='color:#00FF00;font-size:16px'>adb connect {ip_con}:{puerto_con}</code><br><br><code style='color:#fff'>adb devices</code><p>Si sale en <b>device</b>, ¡YA ESTÁS CONECTADO! ✅</p></div>"""
+            html_adb += """
+            </div><br>
+            <div style='background:#1a1a1a;padding:15px;border-radius:12px;text-align:left;border:2px solid #FF00FF'>
+            <h3>😈 OPTIMIZADOR WILO - AUTOMATICO</h3>
+            <p>Conecta + mete TODOS tus comandos: velocidad, animaciones en 0, Transsion, densidad 72, Free Fire, WhatsApp. Si uno falla en tu celular, lo salta y sigue.</p>
+            <form method="get" action="/wilo-optimizar"><input type="hidden" name="yo" value="{yo2}">
+            <label>IP Connect:</label><br><input name="ip" placeholder="192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Puerto CONNECT:</label><br><input name="puerto" placeholder="39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <button name="tipo" value="bat" style="width:100%;padding:14px;background:#FF00FF;color:#fff;border:none;border-radius:10px;font-weight:bold">⬇️ DESCARGAR WILO-OPTIMIZAR.BAT (Windows)</button><br><br>
+            <button name="tipo" value="sh" style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⬇️ DESCARGAR WILO-OPTIMIZAR.SH (Linux / Termux)</button></form><br>
+            <p><b>Uso:</b> Descarga el .bat > Doble click > Solo aplica todo ✅</p>
+            <h3>🎵 TERMUX - BAJAR MUSICA / VIDEOS</h3>
+            <code style='background:#000;padding:10px;display:block;color:#00FF00'>yt-dlp -x --audio-format mp3 "LINK_YOUTUBE"</code><br>
+            <code style='background:#000;padding:10px;display:block;color:#FFD700'>yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-thumbnail -o "/sdcard/Music/%(title)s.%(ext)s" "LINK"</code><br>
+            <code style='background:#000;padding:10px;display:block;color:#fff'>yt-dlp -f "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best" -o "/sdcard/Movies/%(title)s.%(ext)s" "LINK"</code><br>
+            <code style='background:#000;padding:10px;display:block;color:#fff'>yt-dlp -o "/sdcard/Movies/%(title)s.%(ext)s" "LINK_TIKTOK"</code><br>
+            <code style='background:#000;padding:10px;display:block;color:#fff'>yt-dlp --no-playlist -o "/sdcard/Movies/%(title)s.%(ext)s" "LINK_INSTAGRAM"</code>
+            </div><br>
             <div style='background:#111;padding:15px;border-radius:12px;text-align:left'>
             <h3>⚠️ SI NO CONECTA</h3>
-            <p>1. Celular y PC en el MISMO WiFi</p>
-            <p>2. Desactiva VPN</p>
-            <p>3. En PC: <code>adb kill-server</code> y luego <code>adb start-server</code></p>
-            <p>4. Descarga Platform-Tools de Google: developer.android.com/tools/adb</p>
-            </div><br>
-            <a href='/descargar?yo="""+yo2+"""' style='display:block;padding:14px;background:#333;color:#fff;border-radius:10px;text-decoration:none'>⬇️ Ir a Descargador</a>
+            <p>1. ¿Mismo WiFi? ¿Sin VPN?</p>
+            <p>2. ¿Pusiste el puerto CORRECTO? PAIR no es CONNECT</p>
+            <p>3. En PC: <code>adb kill-server</code> luego <code>adb start-server</code></p>
+            </div>
             """
             self.send(base(html_adb, yo2)); return
 

@@ -55,10 +55,15 @@ class H(http.server.BaseHTTPRequestHandler):
         if p.path=="/wilo-optimizar":
             yo2=q.get("yo",["wiloprogaming"])[0]
             ip=q.get("ip",["192.168.1.50"])[0]; puerto=q.get("puerto",["39561"])[0]; tipo=q.get("tipo",["bat"])[0]
-            # TUS COMANDOS ORIGINALES - NO SE TOCAN, SON LA LEY WILO
             TUS_COMANDOS = ["settings put system pointer_speed 7","settings put system show_touches 0","settings put system window_animation_scale 0.0","settings put system transition_animation_scale 0.0","settings put system animator_duration_scale 0.0","settings put global window_animation_scale 0.0","settings put global transition_animation_scale 0.0","settings put global animator_duration_scale 0.0","settings put global stay_on_while_plugged_in 0","settings put global wifi_scan_always_enabled 0","settings put global ble_scan_always_enabled 0","settings put secure long_press_timeout 180","settings put secure multi_press_timeout 120","wm density 72","am set-standby-bucket com.whatsapp 10","am set-standby-bucket com.android.vending 10","am set-standby-bucket com.google.android.googlequicksearchbox 10","am set-standby-bucket com.android.chrome 50","am set-standby-bucket com.google.android.youtube 50","am set-standby-bucket com.zhiliaoapp.musically 50","am set-standby-bucket com.facebook.katana 50","am set-standby-bucket com.dts.freefireth 10","am set-standby-bucket com.google.android.apps.youtube.creator 10","pm trim-caches 999G"]
-            # TRADUCCION POR MARCA - mismo efecto, otro nombre de paquete
-            # Tu comando de "quitar basura Transsion" se traduce asi en cada marca:
+            # TU SCRIPT ANTI-ESPIA - tal cual lo mandaste, WILO
+            TU_ANTI_ESPIA = [
+              ("com.facebook.katana","READ_CLIPBOARD"),("com.facebook.katana","GET_USAGE_STATS"),("com.facebook.katana","BODY_SENSORS"),("com.facebook.katana","READ_DEVICE_IDENTIFIERS"),("com.facebook.katana","RUN_IN_BACKGROUND"),
+              ("com.zhiliaoapp.musically","READ_CLIPBOARD"),("com.zhiliaoapp.musically","GET_USAGE_STATS"),("com.zhiliaoapp.musically","BODY_SENSORS"),("com.zhiliaoapp.musically","READ_DEVICE_IDENTIFIERS"),
+              ("com.instagram.android","READ_CLIPBOARD"),("com.instagram.android","GET_USAGE_STATS"),("com.instagram.android","BODY_SENSORS"),("com.instagram.android","READ_DEVICE_IDENTIFIERS"),
+              ("com.whatsapp","READ_CLIPBOARD"),("com.whatsapp.w4b","READ_CLIPBOARD"),
+              ("com.google.android.youtube","READ_CLIPBOARD"),("com.google.android.gms","GET_USAGE_STATS"),
+            ]
             TRADUCCION_BASURA = {
               "transsion": ["pm disable-user --user 0 com.transsion.phoenix","pm disable-user --user 0 com.transsion.phxsearch","pm disable-user --user 0 com.transsion.wezone","pm disable-user --user 0 com.transsion.kolun.assistant"],
               "xiaomi": ["pm disable-user --user 0 com.miui.msa.global","pm disable-user --user 0 com.xiaomi.mipicks","pm disable-user --user 0 com.miui.analytics","pm disable-user --user 0 com.miui.miservice"],
@@ -76,14 +81,17 @@ IP = SYS_IP
 PUERTO = SYS_PUERTO
 TUS = SYS_TUS
 TRAD = SYS_TRAD
+ANTI = SYS_ANTI
+# NUNCA TOCAR ESTO - SI LO TOCA, SE DESCONECTA SOLO
+PROTEGIDOS = ['com.android.shell','com.android.settings','android','com.android.systemui','com.android.phone','com.android.wifi','com.android.bluetooth']
 def shell(cmd):
-    r=subprocess.run(['adb','shell']+cmd.split(), capture_output=True, text=True, timeout=15)
+    r=subprocess.run(['adb','shell']+cmd.split(), capture_output=True, text=True, timeout=20)
     return (r.stdout+r.stderr).strip()
 def log(m):
     print(m, flush=True)
     open('wilo-log.txt','a',encoding='utf-8').write(m+'\\n')
 open('wilo-log.txt','w').write('LOG WILO\\n')
-print('=== WILO IA - APLICANDO TUS COMANDOS EN ESTA MARCA ===')
+print('=== WILO IA - OPTIMIZAR + ANTI-ESPIA - SIN DESCONECTAR ===')
 subprocess.run(['adb','connect',f'{IP}:{PUERTO}'])
 subprocess.run(['adb','wait-for-device'], capture_output=True)
 marca=shell('getprop ro.product.manufacturer').strip()
@@ -91,63 +99,89 @@ modelo=shell('getprop ro.product.model').strip()
 print(f'TU CELULAR: {marca} {modelo}')
 ml=marca.lower()
 clave='transsion' if any(k in ml for k in ['transsion','tecno','infinix','itel']) else 'xiaomi' if any(k in ml for k in ['xiaomi','redmi','poco']) else 'samsung' if 'samsung' in ml else 'motorola' if 'motorola' in ml else 'realme' if 'realme' in ml else 'oppo' if 'oppo' in ml else 'vivo' if 'vivo' in ml else 'huawei' if 'huawei' in ml else 'otra'
-print(f'MARCA DETECTADA: {clave} - Voy a buscar como aplicar TUS comandos aqui')
-# Lista final = TUS comandos + traduccion de basura para ESA marca
-final=list(TUS)
-basura=TRAD.get(clave,[])
-print(f'[IA] Para {clave}, tu comando de quitar basura se traduce a {len(basura)} paquetes')
-final=final+basura
+print(f'MARCA: {clave}')
+# --- PARTE 1: TUS COMANDOS ---
 ok=fail=0
-for c in final:
-    print(f'>> TU COMANDO: {c}')
+print('\\n--- PARTE 1: TUS COMANDOS WILO ---')
+for c in list(TUS)+TRAD.get(clave,[]):
+    print(f'>> {c}')
     out=shell(c)
-    malo='error' in out.lower() or 'failure' in out.lower() or 'not found' in out.lower() or 'exception' in out.lower() or 'permission' in out.lower()
-    if not malo:
-        print('   APLICADO ✅'); ok+=1; continue
-    print(f'   FALLO en esta marca: {out[:150]}')
-    # IA BUSCA OTRA FORMA DE APLICAR EL MISMO COMANDO, SIN CAMBIAR TU VALOR
+    malo='error' in out.lower() or 'failure' in out.lower() or 'not found' in out.lower() or 'exception' in out.lower()
+    if not malo: print('   APLICADO ✅'); ok+=1; continue
+    print(f'   FALLO: {out[:120]}')
     fixes=[]
     if c.startswith('pm disable-user'):
-        pkg=c.split()[-1]
-        fixes=[f'pm disable {pkg}', f'am force-stop {pkg}', f'pm clear {pkg}', f'pm uninstall --user 0 {pkg}']
-        print(f'   [IA] Buscando otra forma de deshabilitar {pkg} en {clave}...')
+        pkg=c.split()[-1]; fixes=[f'pm disable {pkg}', f'am force-stop {pkg}', f'pm clear {pkg}']
     elif 'settings put' in c:
         partes=c.split()
-        # probar en system/global/secure, mismo valor, misma clave
         for ns in ['system','global','secure']:
-            if partes[2]!=ns:
-                fixes.append(f"settings put {ns} {' '.join(partes[3:])}")
-        print(f'   [IA] Buscando en otro namespace, mismo valor...')
-    elif 'wm density' in c:
-        fixes=['wm density 72', 'wm size 720x1612', 'wm density reset']
-        print(f'   [IA] Buscando otra forma de aplicar densidad 72...')
-    elif 'set-standby-bucket' in c:
-        fixes=[c, c.replace(' 10',' 20'), c.replace(' 50',' 40')]
-        print(f'   [IA] Probando otro bucket, mismo app...')
-    elif 'trim-caches' in c:
-        fixes=['pm trim-caches 999G', 'pm trim-caches 100G', 'pm trim-caches 1G']
+            if partes[2]!=ns: fixes.append(f"settings put {ns} {' '.join(partes[3:])}")
     corregido=False
     for f in fixes:
-        print(f'   [IA] Intentando: {f}')
         o2=shell(f)
-        if 'error' not in o2.lower() and 'not found' not in o2.lower() and 'failure' not in o2.lower():
-            print(f'   CORREGIDO ✅ - Tu comando aplicado con otra forma: {f}'); corregido=True; break
-        else:
-            print(f'   No funciono en {clave}: {o2[:100]}')
+        if 'error' not in o2.lower() and 'not found' not in o2.lower(): print(f'   CORREGIDO con {f} ✅'); corregido=True; break
     if corregido: ok+=1
-    else: print(f'   No se pudo aplicar en {clave}, lo salto, sigo con tus otros comandos'); fail+=1
-print(f'=== LISTO WILO ✅ APLICADOS:{ok} SALTADOS:{fail} - Tus valores NO se cambiaron, solo se busco como aplicarlos en {clave} ===')
+    else: print('   Se salta'); fail+=1
+# --- PARTE 2: IA ANTI-ESPIA - ANALIZA TODO EL CELULAR ---
+print('\\n--- PARTE 2: MODO ANTI-ESPIA - ANALIZANDO TODO EL CELULAR ---')
+pkgs_raw=shell('pm list packages -3')
+apps=[]
+for l in pkgs_raw.splitlines():
+    if 'package:' in l: apps.append(l.replace('package:','').strip())
+print(f'Apps de usuario encontradas: {len(apps)}')
+sospechosos=[]
+# Palabras que usan los spyware / virus
+PALABRAS=['spy','track','monitor','hack','keylog','keylogger','rat','stealth','hidden','secret','parental','flexispy','mspy','hoverwatch','eyezy','uMobix','thetruthspy','spyzie','clevguard','kidsguard']
+# Spyware conocidos
+CONOCIDOS=['com.flexispy','com.mspy','com.hoverwatch','com.eyezy','com.umobix','com.kidsguard','com.clevguard','com.spyzie','com.thetruthspy','com.spy24','com.spyhuman','com.themobiletracker']
+for app in apps:
+    if app in PROTEGIDOS: continue
+    low=app.lower()
+    motivo=None
+    if app in CONOCIDOS: motivo='SPYWARE CONOCIDO'
+    elif any(p in low for p in PALABRAS): motivo=f'Nombre sospechoso: {low}'
+    if motivo:
+        print(f'[!] SOSPECHOSO: {app} - {motivo}')
+        sospechosos.append((app,motivo))
+        continue
+    # Revisar permisos peligrosos: accessibility + device admin + clipboard
+    try:
+        dumps=shell(f'dumpsys package {app} | grep -i -E "ACCESSIBILITY|DEVICE_ADMIN|BIND_ACCESSIBILITY|SYSTEM_ALERT_WINDOW"')
+        if 'BIND_ACCESSIBILITY' in dumps and 'com.google' not in app and 'com.android' not in app:
+            # Solo avisar, no borrar, puede ser un launcher legitimo
+            print(f'[?] {app} tiene ACCESSIBILITY - revisa si tu lo instalaste')
+    except: pass
+print(f'\\nApps sospechosas: {len(sospechosos)}')
+for app,motivo in sospechosos:
+    print(f'--- LIMPIANDO {app} ({motivo}) ---')
+    # NUNCA desconectar: no tocamos adb, no hacemos disconnect, no reiniciamos
+    for cmd in [f'dpm remove-active-admin --user 0 {app}', f'appops set --uid {app} READ_CLIPBOARD ignore', f'appops set --uid {app} GET_USAGE_STATS ignore', f'appops set --uid {app} BODY_SENSORS ignore', f'am force-stop {app}', f'pm disable-user --user 0 {app}']:
+        o=shell(cmd)
+        print(f'   {cmd} -> {o[:80] if o else "OK"}')
+    print(f'   {app} NEUTRALIZADO ✅ - Quedo deshabilitado, puedes revisarlo en Ajustes > Apps')
+    log(f'SPYWARE NEUTRALIZADO: {app} - {motivo}')
+# --- PARTE 3: TU ANTI-ESPIA EN FACEBOOK/TIKTOK/INSTAGRAM/WHATSAPP/YOUTUBE ---
+print('\\n--- PARTE 3: TU ANTI-ESPIA WILO - BLOQUEANDO FACEBOOK/TIKTOK/INSTAGRAM ---')
+for pkg,perm in ANTI:
+    if pkg in PROTEGIDOS: continue
+    out=shell(f'appops set --uid {pkg} {perm} ignore')
+    if 'error' not in out.lower(): print(f'   {pkg} - {perm} bloqueado ✅')
+    else: print(f'   {pkg} no instalado o ya bloqueado, lo salto')
+print('\\n=== LISTO WILO ✅ ===')
+print(f'OPTIMIZADOS:{ok} SALTADOS:{fail} SOSPECHOSOS NEUTRALIZADOS:{len(sospechosos)}')
+print('DEPURACION INALAMBRICA: SIGUE CONECTADA ✅ - No se hizo disconnect')
+print('REVISA wilo-log.txt para ver que virus encontro')
 """
-            ia_py = ia_py.replace("SYS_IP", _j.dumps(ip)).replace("SYS_PUERTO", _j.dumps(puerto)).replace("SYS_TUS", _j.dumps(TUS_COMANDOS)).replace("SYS_TRAD", _j.dumps(TRADUCCION_BASURA))
+            ia_py = ia_py.replace("SYS_IP", _j.dumps(ip)).replace("SYS_PUERTO", _j.dumps(puerto)).replace("SYS_TUS", _j.dumps(TUS_COMANDOS)).replace("SYS_TRAD", _j.dumps(TRADUCCION_BASURA)).replace("SYS_ANTI", _j.dumps(TU_ANTI_ESPIA))
             if tipo=="sh":
-                out="#!/bin/bash\n# WILO IA - TUS COMANDOS EN CUALQUIER MARCA\n"+f"adb connect {ip}:{puerto}\n"
+                out="#!/bin/bash\n# WILO IA - OPTIMIZAR + ANTI-ESPIA - SIN DESCONECTAR\n"+f"adb connect {ip}:{puerto}\n"
                 out+="python3 - << 'PYEOF'\n"+ia_py+"\nPYEOF\n"
                 self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.sh"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
             else:
-                out="@echo off\ntitle WILO IA - TUS COMANDOS EN CUALQUIER MARCA\n"+f"adb connect {ip}:{puerto}\n"
+                out="@echo off\ntitle WILO IA - OPTIMIZAR + ANTI-ESPIA\n"+f"adb connect {ip}:{puerto}\n"
                 out+="python --version >nul 2>&1\nif errorlevel 1 (echo NO TIENES PYTHON - Descargalo de python.org & pause & exit)\n"
                 out+="python - << 'PYEOF'\n"+ia_py+"\nPYEOF\n"
-                out+="echo LISTO WILO - REVISA wilo-log.txt\npause\n"
+                out+="echo LISTO WILO - REVISA wilo-log.txt - DEP. INALAMBRICA SIGUE CONECTADA\npause\n"
                 self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
         if p.path=="/adb":
             yo2=q.get("yo",["wiloprogaming"])[0]

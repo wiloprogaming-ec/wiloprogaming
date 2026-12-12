@@ -381,6 +381,8 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             # Si es YouTube/TikTok/Instagram y pidio mp3/mp4, intentar yt-dlp
             es_video_web = any(x in url.lower() for x in ["youtube.com","youtu.be","tiktok.com","instagram.com","facebook.com","x.com"])
             if es_video_web and formato!="original":
+                self.send(base(f"<h2>⛔ YouTube bloquea descargas desde este servidor</h2><p>YouTube detecto que esta pagina esta en Render y bloqueo la IP (Error 429).</p><p>Para descargar este video, usa el boton <b>Descargar</b> en la app de YouTube / YouTube Music.</p><p>Si tienes un link directo que termine en .mp3 o .mp4, pegalo aqui con formato Original y si descarga.</p><br><a href='/descargar?yo={yo}' style='color:#ffcc00'>Volver a Descargar</a>", yo)); return
+            if False:
                 try:
                     import subprocess, os
                     os.makedirs("tmp_dl", exist_ok=True)

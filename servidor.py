@@ -386,13 +386,13 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                     os.makedirs("tmp_dl", exist_ok=True)
                     out="tmp_dl/wilo_%(id)s.%(ext)s"
                     if formato=="mp3":
-                        cmd=["python3", "-m", "yt_dlp","-x","--audio-format","mp3","-o",out,url]
+                        cmd=["python3", "-m", "yt_dlp","-x","--audio-format","mp3","--extractor-args","youtube:player_client=android","--no-check-certificate","-o",out,url]
                         ext="mp3"; ctype="audio/mpeg"
                     elif formato=="mp4_1080":
-                        cmd=["python3", "-m", "yt_dlp","-f","bestvideo[height<=1080]+bestaudio/best[height<=1080]","--merge-output-format","mp4","-o",out,url]
+                        cmd=["python3", "-m", "yt_dlp","-f","bestvideo[height<=1080]+bestaudio/best[height<=1080]","--merge-output-format","mp4","--extractor-args","youtube:player_client=android","--no-check-certificate","-o",out,url]
                         ext="mp4"; ctype="video/mp4"
                     else:
-                        cmd=["python3", "-m", "yt_dlp","-f","bestvideo[height<=720]+bestaudio/best[height<=720]","--merge-output-format","mp4","-o",out,url]
+                        cmd=["python3", "-m", "yt_dlp","-f","bestvideo[height<=720]+bestaudio/best[height<=720]","--merge-output-format","mp4","--extractor-args","youtube:player_client=android","--no-check-certificate","-o",out,url]
                         ext="mp4"; ctype="video/mp4"
                     r=subprocess.run(cmd, capture_output=True, timeout=90)
                     # buscar archivo creado

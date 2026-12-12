@@ -138,9 +138,6 @@ class H(http.server.BaseHTTPRequestHandler):
             <button name="tipo" value="bat" style="width:100%;padding:14px;background:#FF00FF;color:#fff;border:none;border-radius:10px;font-weight:bold">⬇️ DESCARGAR WILO-OPTIMIZAR.BAT (Windows)</button><br><br>
             <button name="tipo" value="sh" style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⬇️ DESCARGAR WILO-OPTIMIZAR.SH (Linux / Termux)</button></form><br>
             <p><b>Uso:</b> Descarga el .bat > Doble click > Solo aplica todo ✅</p>
-            <h3>🎵 TERMUX - BAJAR MUSICA / VIDEOS</h3>
-            </div><br>
-            <div style='background:#111;padding:15px;border-radius:12px;text-align:left'>
             <h3>⚠️ SI NO CONECTA</h3>
             <p>1. ¿Mismo WiFi? ¿Sin VPN?</p>
             <p>2. ¿Pusiste el puerto CORRECTO? PAIR no es CONNECT</p>

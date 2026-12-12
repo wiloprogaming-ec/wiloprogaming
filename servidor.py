@@ -68,8 +68,30 @@ class H(http.server.BaseHTTPRequestHandler):
             qs = _up.urlparse(self.path).query
             params = _up.parse_qs(qs)
             url = params.get('url', [''])[0]
+            # --- BUSCADOR WILO TUBE ---
+            if url and 'http' not in url and 'youtube' not in url and 'youtu.be' not in url:
+                import urllib.request as _ur2, urllib.parse as _up2
+                q = _up2.quote(url)
+                try:
+                    req = _ur2.Request('https://pipedapi.kavin.rocks/search?q='+q+'&filter=videos', headers={'User-Agent':'Mozilla/5.0'})
+                    data = _js.loads(_ur2.urlopen(req, timeout=20).read().decode())
+                    items = data.get('items', [])[:12]
+                    cards = ''
+                    for it in items:
+                        vid = it.get('url','').split('v=')[-1]
+                        tit = (it.get('title','') or 'Video').replace("'", "")
+                        th = it.get('thumbnail','')
+                        ch = it.get('uploaderName','')
+                        dur = it.get('duration','')
+                        cards += f"<a href='/wilotube?url=https://youtu.be/{vid}' style='display:flex;gap:10px;background:#111;padding:10px;border-radius:12px;margin-bottom:10px;text-decoration:none;color:#fff;text-align:left'><img src='{th}' style='width:140px;height:80px;object-fit:cover;border-radius:8px'><div><b>{tit}</b><br><span style='color:#aaa;font-size:12px'>{ch} - {dur}</span></div></a>"
+                    if not cards:
+                        cards = "<p>No se encontro nada, WILO. Prueba con otro nombre.</p>"
+                    html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE - Busqueda</title></head><body style='background:#000;color:#fff;text-align:center;padding:15px;font-family:Arial'><h2 style='color:#ff0000'>WILO TUBE</h2><p>Resultados para: <b>"+url+"</b></p><form action='/wilotube' method='get' style='max-width:500px;margin:auto;display:flex;gap:5px'><input name='url' value='"+url+"' style='flex:1;padding:12px;border-radius:10px'><button style='background:#ff0000;color:#fff;padding:12px;border-radius:10px'>BUSCAR</button></form><br><div style='max-width:600px;margin:auto'>"+cards+"</div><br><a href='/wilotube' style='color:#00ff88'>Volver</a></body></html>"
+                    self.send(base(html, '')); return
+                except Exception as e:
+                    self.send(base(f"<h1>Error buscando</h1><p>{e}</p><a href='/wilotube'>Volver</a>", '')); return
             if not url:
-                html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:20px;font-family:Arial'><h1 style='color:#ff0000'>WILO TUBE</h1><p>Sin anuncios - Sin rastreadores</p><form action='/wilotube' method='get' style='background:#111;padding:20px;border-radius:15px;max-width:450px;margin:auto'><input name='url' required placeholder='Pega link de YouTube...' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ff0000;color:#fff;padding:12px;width:100%;border-radius:10px;font-weight:bold'>VER SIN ANUNCIOS</button></form><br><a href='/anon' style='color:#00ff88'>Volver a WILO PRIVADO</a></body></html>"
+                html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:20px;font-family:Arial'><h1 style='color:#ff0000'>WILO TUBE</h1><p>Sin anuncios - Sin rastreadores - Busca lo que sea</p><form action='/wilotube' method='get' style='background:#111;padding:20px;border-radius:15px;max-width:450px;margin:auto'><input name='url' required placeholder='Busca o pega link de YouTube... Ej: Chencho plan b' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ff0000;color:#fff;padding:12px;width:100%;border-radius:10px;font-weight:bold'>VER SIN ANUNCIOS</button></form><br><a href='/anon' style='color:#00ff88'>Volver a WILO PRIVADO</a></body></html>"
                 self.send(base(html, '')); return
             try:
                 import urllib.request as _ur, re as _re

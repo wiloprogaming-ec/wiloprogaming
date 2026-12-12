@@ -190,6 +190,10 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             out+="adb shell wm density\n"
             out+="echo LISTO WILO - DENSIDAD EN 340 ✅\npause\n"
             self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-restaurar-densidad-340.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
+        if p.path=="/manifest.json":
+            h=open("manifest.json").read(); self.send_response(200); self.send_header("Content-Type","application/manifest+json"); self.send_header("Content-Length",str(len(h.encode()))); self.end_headers(); self.wfile.write(h.encode()); return
+        if p.path=="/sw.js":
+            h=open("sw.js").read(); self.send_response(200); self.send_header("Content-Type","application/javascript"); self.send_header("Content-Length",str(len(h.encode()))); self.end_headers(); self.wfile.write(h.encode()); return
         if p.path=="/anon":
             try:
                 import portal as _portal

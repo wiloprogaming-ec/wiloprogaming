@@ -52,6 +52,36 @@ class H(http.server.BaseHTTPRequestHandler):
         u=load(AU); c=load(CH); p=urllib.parse.urlparse(self.path); q=urllib.parse.parse_qs(p.query); yo=q.get("yo",[""])[0].lower()
         if p.path=="/bajar":
             url=q.get("url",[""])[0].strip()
+            formato=q.get("formato",["original"])[0]
+            # Si es YouTube/TikTok/Instagram y pidio mp3/mp4, intentar yt-dlp
+            es_video_web = any(x in url.lower() for x in ["youtube.com","youtu.be","tiktok.com","instagram.com","facebook.com","x.com"])
+            if es_video_web and formato!="original":
+                try:
+                    import subprocess, os
+                    os.makedirs("tmp_dl", exist_ok=True)
+                    out="tmp_dl/wilo_%(id)s.%(ext)s"
+                    if formato=="mp3":
+                        cmd=["yt-dlp","-x","--audio-format","mp3","-o",out,url]
+                        ext="mp3"; ctype="audio/mpeg"
+                    elif formato=="mp4_1080":
+                        cmd=["yt-dlp","-f","bestvideo[height<=1080]+bestaudio/best[height<=1080]","--merge-output-format","mp4","-o",out,url]
+                        ext="mp4"; ctype="video/mp4"
+                    else:
+                        cmd=["yt-dlp","-f","bestvideo[height<=720]+bestaudio/best[height<=720]","--merge-output-format","mp4","-o",out,url]
+                        ext="mp4"; ctype="video/mp4"
+                    r=subprocess.run(cmd, capture_output=True, timeout=90)
+                    # buscar archivo creado
+                    import glob
+                    files=glob.glob("tmp_dl/wilo_*")
+                    if files:
+                        fp=sorted(files, key=os.path.getmtime)[-1]
+                        data=open(fp,"rb").read()
+                        os.remove(fp)
+                        self.send_response(200); self.send_header("Content-Type",ctype); self.send_header("Content-Disposition",f'attachment; filename="wilo.{ext}"'); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data); return
+                    else:
+                        self.send(base(f"<h2>⚠️ No se pudo con yt-dlp</h2><p>{(r.stderr.decode()[:200] if r.stderr else 'Sin yt-dlp en servidor')}</p><p>Prueba con link directo MP4/MP3</p><a href='/descargar?yo={yo}'>Volver</a>", yo)); return
+                except Exception as e:
+                    self.send(base(f"<h2>⚠️ Descargador video no disponible</h2><p>{html.escape(str(e)[:200])}</p><a href='/descargar?yo={yo}'>Volver</a>", yo)); return
             if not url.startswith("http"):
                 self.send(base("<h2>Pon una URL que empiece con http</h2>", yo)); return
             try:
@@ -113,7 +143,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p.path=="/salir":
             self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
         if p.path=="/descargar":
-            self.send(base(f"<h1 style='color:#ffcc00'>⬇️ DESCARGAR POR URL</h1><p>Pega la URL de TU archivo y descárgalo sin publicidad</p><form action='/bajar' method='GET' style='background:#111;padding:20px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><p>URL DEL ARCHIVO</p><input name='url' required placeholder='https://ejemplo.com/mi-video.mp4' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>⬇️ DESCARGAR AHORA</button></form><br><div style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto;text-align:left'><p>✅ Funciona con: MP4, MP3, JPG, PNG, PDF, ZIP</p><p>✅ Sin anuncios</p><p>⚠️ Solo tu contenido o contenido sin copyright</p></div>", yo)); return
+            self.send(base(f"<h1 style='color:#ffcc00'>⬇️ DESCARGAR POR URL</h1><p>Pega la URL de TU archivo y descárgalo sin publicidad</p><form action='/bajar' method='GET' style='background:#111;padding:20px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><p>URL DEL ARCHIVO</p><input name='url' required placeholder='https://ejemplo.com/mi-video.mp4 o link de YouTube / TikTok' style='width:100%;padding:12px;border-radius:10px'><br><br><p>ELIGE FORMATO</p><select name='formato' style='width:100%;padding:12px;border-radius:10px;background:#222;color:#fff'><option value='mp4_720'>🎥 MP4 720p (Video)</option><option value='mp4_1080'>🎥 MP4 1080p (Video HD)</option><option value='mp3'>🎵 MP3 (Solo audio)</option><option value='original'>📁 Original / Directo</option></select><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>⬇️ DESCARGAR AHORA</button></form><br><div style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto;text-align:left'><p>✅ Funciona con: MP4, MP3, JPG, PNG, PDF, ZIP</p><p>✅ Sin anuncios</p><p>⚠️ Solo tu contenido o contenido sin copyright</p></div>", yo)); return
         if p.path=="/perfil":
             nom=q.get("u",["wiloprogaming"])[0].lower(); d=u.get(nom,{"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎"})
             ver="✅ VERIFICADO WILO PRO 👑" if (nom=="wiloprogaming" or es_verificado(u,nom)) else f"<a href='/pedir_verificacion?u={nom}' style='color:#00ccff'>Solicitar verificación (Eres WILO - Todo desbloqueado 👑)</a>"

@@ -21,7 +21,7 @@ body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#0f
 </style>'''
 
 def pagina_portal():
-    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO PRIVADO</title>"+_css()+"</head><body><div class='logo'>🕶️ WILO PRIVADO</div><div class='sub'>By WiloProGaming - Busca lo que sea, sin que te rastreen</div><div class='caja'><form action='/anon-go' method='get'><input name='q' placeholder='🔍 Busca o pega un link... Ej: pornhub.com' required><button type='submit'>🚀 BUSCAR PRIVADO</button></form><div class='rapidos'><a href='/anon-go?q="+urllib.parse.quote("youtube")+"'>▶️ YouTube</a><a href='https://pornhub.com' target='_blank'>😈🔥 Pornhub</a></div></div><div class='aviso'>✅ Sin Cookies &nbsp; ✅ Sin Anuncios &nbsp; ✅ Sin Rastreadores<br><span style='color:#ffcc00'>⚠️ Si te sale captcha: solo toca las fotos que te pide y dale a Enviar, ya esta en espanol</span><br>El sitio ve la IP del servidor WILO, no la tuya.<br>No usar para banco o contraseñas.<br><br>© WiloProGaming</div><br><a href='/' style='color:#00ff88'>⬅ Volver a WILO</a></body></html>"
+    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO PRIVADO</title>"+_css()+"</head><body><div class='logo'>🕶️ WILO PRIVADO</div><div class='sub'>By WiloProGaming - Busca lo que sea, sin que te rastreen</div><div class='caja'><form action='/anon-go' method='get'><input name='q' placeholder='🔍 Busca o pega un link... Ej: pornhub.com' required><button type='submit'>🚀 BUSCAR PRIVADO</button></form><div class='rapidos'><a href='https://www.youtube.com' target='_blank'>▶️ YouTube</a><a href='https://pornhub.com' target='_blank'>😈🔥 Pornhub</a></div></div><div class='aviso'>✅ Sin Cookies &nbsp; ✅ Sin Anuncios &nbsp; ✅ Sin Rastreadores<br><span style='color:#ffcc00'>✅ Sin captcha - Busca tranquilo, WILO</span><br>El sitio ve la IP del servidor WILO, no la tuya.<br>No usar para banco o contraseñas.<br><br>© WiloProGaming</div><br><a href='/' style='color:#00ff88'>⬅ Volver a WILO</a></body></html>"
 
 def es_url(texto):
     t=texto.strip()
@@ -42,7 +42,7 @@ def abrir_anonimo(texto):
     if not url:
         es_busqueda=True
         q=urllib.parse.quote(texto)
-        url="https://lite.duckduckgo.com/lite/?kp=-2&q="+q
+        url="https://www.mojeek.com/search/?kp=-2&q="+q
     try:
         req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0","Accept":"text/html","Accept-Language":"es-ES"})
         data=urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")

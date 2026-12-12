@@ -469,6 +469,20 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             return
         if p.path=="/salir":
             self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
+        
+        if p.path=="/musica":
+            html_musica = """<h1>🎵 Musica Libre MP3 Directo</h1><p>Sin publicidad pesada, sin rastreadores. Todo legal y libre.</p>
+            <div style="text-align:left;display:grid;gap:12px">
+            <a href="https://pixabay.com/music/" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>1. Pixabay Music</b><br>Descarga directa, sin cuenta. Rapida.</a>
+            <a href="https://www.jamendo.com" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>2. Jamendo</b><br>Artistas independientes, musica libre.</a>
+            <a href="https://freemusicarchive.org" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>3. Free Music Archive</b><br>La clasica de musica libre.</a>
+            <a href="https://incompetech.com" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>4. Incompetech</b><br>Musica de Kevin MacLeod, sin anuncios.</a>
+            <a href="https://musopen.org" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>5. Musopen</b><br>Musica clasica libre.</a>
+            <a href="https://archive.org/details/audio" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>6. Internet Archive Audio</b><br>Miles de audios libres y viejos.</a>
+            </div><br><p style="font-size:13px;color:#aaa">Tip: Descarga el MP3 en esa pagina, luego subelo a catbox.moe y pega el link directo en /descargar con formato Original.</p>
+            """
+            self.send(base(html_musica, yo)); return
+
         if p.path=="/descargar":
             self.send(base(f"<h1 style='color:#ffcc00'>⬇️ DESCARGAR POR URL</h1><p>Pega la URL de TU archivo y descárgalo sin publicidad</p><form action='/bajar' method='GET' style='background:#111;padding:20px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><p>URL DEL ARCHIVO</p><input name='url' required placeholder='https://ejemplo.com/mi-video.mp4 o link de YouTube / TikTok' style='width:100%;padding:12px;border-radius:10px'><br><br><p>ELIGE FORMATO</p><select name='formato' style='width:100%;padding:12px;border-radius:10px;background:#222;color:#fff'><option value='mp4_720'>🎥 MP4 720p (Video)</option><option value='mp4_1080'>🎥 MP4 1080p (Video HD)</option><option value='mp3'>🎵 MP3 (Solo audio)</option><option value='original'>📁 Original / Directo</option></select><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>⬇️ DESCARGAR AHORA</button></form><br><div style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto;text-align:left'><p>✅ Funciona con: MP4, MP3, JPG, PNG, PDF, ZIP</p><p>✅ Sin anuncios</p><p>⚠️ Solo tu contenido o contenido sin copyright</p></div>", yo)); return
         if p.path=="/perfil":

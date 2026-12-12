@@ -1,3 +1,16 @@
+
+def inyectar_pwa(html):
+    if isinstance(html, bytes):
+        html=html.decode(errors="ignore")
+    if "manifest.json" not in html:
+        html=html.replace("</head>", "<link rel='manifest' href='/manifest.json'><meta name='theme-color' content='#00ff88'><meta name='mobile-web-app-capable' content='yes'></head>", 1) if "</head>" in html else html
+    if "boton_instalar_wilo" not in html:
+        boton="<div id='boton_instalar_wilo' style='display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;background:#00ff88;color:#000;padding:14px 22px;border-radius:30px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer'>📲 Instalar App WILO</div><script>let _deferred=null;const _b=document.getElementById('boton_instalar_wilo');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_deferred=e;if(_b)_b.style.display='block';});if(_b)_b.onclick=async()=>{if(_deferred){_deferred.prompt();await _deferred.userChoice;_deferred=null;_b.style.display='none';}else{alert('En Chrome: 3 puntitos > Instalar app / Agregar a pantalla principal');}};if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}</script>"
+        if "</body>" in html:
+            html=html.replace("</body>", boton+"</body>", 1)
+        else:
+            html+=boton
+    return html
 APP_VERSION='2026-12-11-v4'
 APP_VERSION_MSG='WILO SE ACTUALIZO! Por tu seguridad inicia sesion de nuevo. Tus datos estan seguros.'
 import http.server, json, os, html, urllib.parse, hashlib, urllib.request
@@ -35,7 +48,7 @@ def ia_consejo(u, nom):
     return f"Hola {nom} 🤖 WILO IA: Tienes {pts} puntos. Juega WILO CANDY y junta 3 dulces iguales."
 class H(http.server.BaseHTTPRequestHandler):
     def send(self,t):
-        self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(t.encode())
+        self.send_response(200); self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(inyectar_pwa(t).encode())
     def sesion(self):
         import http.cookies
         ck=http.cookies.SimpleCookie(self.headers.get("Cookie",""))
@@ -190,6 +203,8 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             out+="adb shell wm density\n"
             out+="echo LISTO WILO - DENSIDAD EN 340 ✅\npause\n"
             self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-restaurar-densidad-340.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
+        if p.path=="/icono.png":
+            h=open("icono.png","rb").read(); self.send_response(200); self.send_header("Content-Type","image/png"); self.send_header("Content-Length",str(len(h))); self.end_headers(); self.wfile.write(h); return
         if p.path=="/manifest.json":
             h=open("manifest.json").read(); self.send_response(200); self.send_header("Content-Type","application/manifest+json"); self.send_header("Content-Length",str(len(h.encode()))); self.end_headers(); self.wfile.write(h.encode()); return
         if p.path=="/sw.js":
@@ -200,14 +215,14 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 h=_portal.pagina_portal()
             except Exception as e:
                 h="<h1>WILO PRIVADO</h1><p>Portal en mantenimiento, vuelve luego.</p><p>"+str(e)+"</p>"
-            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(h.encode()))); self.end_headers(); self.wfile.write(h.encode()); return
+            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(inyectar_pwa(h).encode()))); self.end_headers(); self.wfile.write(inyectar_pwa(h).encode()); return
         if p.path=="/anon-go":
             try:
                 import portal as _portal
                 d=_portal.abrir_anonimo(q.get("q", q.get("url",[""]))[0])
             except Exception as e:
                 d="<h1>WILO PRIVADO</h1><p>Error: "+str(e)+"</p>"
-            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(d.encode()))); self.end_headers(); self.wfile.write(d.encode()); return
+            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(inyectar_pwa(d).encode()))); self.end_headers(); self.wfile.write(inyectar_pwa(d).encode()); return
         if p.path=="/adb":
             yo2=q.get("yo",["wiloprogaming"])[0]
             ip_pair=q.get("ip_pair",[""])[0]; puerto_pair=q.get("puerto_pair",[""])[0]; codigo=q.get("codigo",[""])[0]

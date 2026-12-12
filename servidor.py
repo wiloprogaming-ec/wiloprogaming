@@ -184,11 +184,8 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 out+="echo LISTO WILO - REVISA wilo-log.txt - DEP. INALAMBRICA SIGUE CONECTADA\npause\n"
                 self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
         if p.path=="/wilo-restaurar-densidad":
-            ip=q.get("ip",["192.168.1.50"])[0]; puerto=q.get("puerto",["39561"])[0]
-            out="@echo off\ntitle WILO - RESTAURAR DENSIDAD 340\n"
-            out+=f"adb connect {ip}:{puerto}\n"
-            out+="adb wait-for-device\n"
-            out+="echo Restaurando densidad a 340...\n"
+            out="@echo off\ntitle WILO - RESTAURAR DENSIDAD 340 - 1 CLICK\n"
+            out+="echo Ya estas conectado, no necesitas IP - solo 1 click...\n"
             out+="adb shell wm density 340\n"
             out+="adb shell wm density\n"
             out+="echo LISTO WILO - DENSIDAD EN 340 ✅\npause\n"
@@ -235,9 +232,8 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             <h3>🔄 RESTAURAR DENSIDAD</h3>
 <p>Si la pantalla te quedo muy chiquita con densidad 72, dale aqui y vuelve a 340.</p>
 <form action="/wilo-restaurar-densidad" method="get">
-<input name="ip" placeholder="IP CONNECT Ej: 192.168.1.50" required style="width:100%;padding:10px;margin:5px 0">
-<input name="puerto" placeholder="Puerto CONNECT Ej: 39561" required style="width:100%;padding:10px;margin:5px 0">
-<button type="submit" style="width:100%;padding:12px;background:#ff9800;color:#fff;border:none;border-radius:10px;font-weight:bold">🔄 RESTAURAR DENSIDAD A 340</button>
+<p style="color:#ccc;font-size:14px">Ya estas conectado en depuracion inalambrica, no necesitas poner IP. Solo 1 click.</p>
+<button type="submit" style="width:100%;padding:14px;background:#ff9800;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:16px">🔄 RESTAURAR DENSIDAD A 340 - 1 CLICK</button>
 </form>
 <h3>⚠️ SI NO CONECTA</h3>
             <p>1. ¿Mismo WiFi? ¿Sin VPN?</p>

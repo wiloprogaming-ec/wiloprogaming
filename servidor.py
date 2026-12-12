@@ -469,19 +469,36 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             return
         if p.path=="/salir":
             self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
-        
         if p.path=="/musica":
-            html_musica = """<h1>🎵 Musica Libre MP3 Directo</h1><p>Sin publicidad pesada, sin rastreadores. Todo legal y libre.</p>
-            <div style="text-align:left;display:grid;gap:12px">
-            <a href="https://pixabay.com/music/" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>1. Pixabay Music</b><br>Descarga directa, sin cuenta. Rapida.</a>
-            <a href="https://www.jamendo.com" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>2. Jamendo</b><br>Artistas independientes, musica libre.</a>
-            <a href="https://freemusicarchive.org" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>3. Free Music Archive</b><br>La clasica de musica libre.</a>
-            <a href="https://incompetech.com" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>4. Incompetech</b><br>Musica de Kevin MacLeod, sin anuncios.</a>
-            <a href="https://musopen.org" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>5. Musopen</b><br>Musica clasica libre.</a>
-            <a href="https://archive.org/details/audio" target="_blank" style="display:block;background:#1a1a2e;padding:15px;border-radius:15px;color:#fff;text-decoration:none"><b>6. Internet Archive Audio</b><br>Miles de audios libres y viejos.</a>
-            </div><br><p style="font-size:13px;color:#aaa">Tip: Descarga el MP3 en esa pagina, luego subelo a catbox.moe y pega el link directo en /musica con formato Original.</p>
+            # Buscar en Internet Archive - sin key, sin ads, sin tracker
+            import urllib.request, urllib.parse, json as _json
+            q = qs.get("q", [""])[0].strip()
+            resultados = ""
+            if q:
+                try:
+                    url_bus = "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(f"(title:({q}) OR creator:({q})) AND mediatype:audio") + "&fl[]=identifier&fl[]=title&fl[]=creator&rows=15&page=1&output=json"
+                    req = urllib.request.Request(url_bus, headers={"User-Agent":"WILO/1.0"})
+                    data = _json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
+                    docs = data.get("response", {}).get("docs", [])
+                    if not docs:
+                        resultados = "<p>No encontre nada, prueba otra palabra.</p>"
+                    for d in docs:
+                        _id = d.get("identifier","")
+                        _tit = html.escape(d.get("title","Sin titulo")[:60])
+                        _cre = html.escape(str(d.get("creator",""))[:40])
+                        _dl = f"/bajar?yo={yo}&url=" + urllib.parse.quote(f"https://archive.org/download/{_id}/{_id}.mp3") + "&formato=original"
+                        _play = f"https://archive.org/download/{_id}/{_id}.mp3"
+                        resultados += f"<div style='background:#1a1a2e;padding:14px;border-radius:15px;margin-bottom:10px;text-align:left'><b>🎵 {_tit}</b><br><span style='color:#aaa;font-size:13px'>{_cre}</span><br><br><a href='{_play}' target='_blank' style='background:#00ff88;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>▶️ Escuchar</a> <a href='{_dl}' style='background:#ffcc00;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>⬇️ Descargar en WILO</a></div>"
+                except Exception as e:
+                    resultados = f"<p>Error buscando: {html.escape(str(e)[:100])}</p>"
+            html_musica = f"""<h1>🎵 Musica Libre MP3 Directo</h1><p>Busca y descarga directo desde WILO. Sin publicidad, sin rastreadores.</p>
+            <form action='/musica' method='GET' style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><input name='q' value='{html.escape(q)}' placeholder='Busca: jazz, lofi, clasica, rock...' required><br><br><button>🔍 BUSCAR EN WILO</button></form><br>
+            <div>{resultados if q else "<p style='color:#aaa'>Prueba buscar: <b>jazz</b>, <b>lofi</b>, <b>beethoven</b>, <b>rock</b></p>"}</div>
+            <br><p style='font-size:12px;color:#888'>Fuente: Internet Archive - Audio libre y legal. WILO descarga el MP3 por ti.</p>
+            <div style='text-align:left;display:grid;gap:10px;margin-top:15px'><a href='https://pixabay.com/music/' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>1. Pixabay Music - Sin cuenta</a><a href='https://www.jamendo.com' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>2. Jamendo</a><a href='https://freemusicarchive.org' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>3. Free Music Archive</a></div>
             """
             self.send(base(html_musica, yo)); return
+
         if p.path=="/musica-viejo":
             self.send_response(302); self.send_header("Location", "/musica"); self.end_headers(); return
         if p.path=="/perfil":

@@ -51,6 +51,22 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         u=load(AU); c=load(CH); p=urllib.parse.urlparse(self.path); q=urllib.parse.parse_qs(p.query); yo=q.get("yo",[""])[0].lower()
 
+
+        if p.path=="/wilo-optimizar":
+            yo2=q.get("yo",["wiloprogaming"])[0]
+            ip=q.get("ip",["192.168.1.50"])[0]; puerto=q.get("puerto",["39561"])[0]; tipo=q.get("tipo",["bat"])[0]
+            lista = ["settings put system pointer_speed 7","settings put system show_touches 0","settings put system window_animation_scale 0.0","settings put system transition_animation_scale 0.0","settings put system animator_duration_scale 0.0","settings put global window_animation_scale 0.0","settings put global transition_animation_scale 0.0","settings put global animator_duration_scale 0.0","settings put global stay_on_while_plugged_in 0","settings put global wifi_scan_always_enabled 0","settings put global ble_scan_always_enabled 0","settings put secure long_press_timeout 180","settings put secure multi_press_timeout 120","pm disable-user --user 0 com.transsion.phoenix","pm disable-user --user 0 com.transsion.phxsearch","pm disable-user --user 0 com.transsion.wezone","pm disable-user --user 0 com.transsion.kolun.assistant","wm density 72","am set-standby-bucket com.whatsapp 10","am set-standby-bucket com.android.vending 10","am set-standby-bucket com.google.android.googlequicksearchbox 10","am set-standby-bucket com.android.chrome 50","am set-standby-bucket com.google.android.youtube 50","am set-standby-bucket com.zhiliaoapp.musically 50","am set-standby-bucket com.facebook.katana 50","am set-standby-bucket com.dts.freefireth 10","am set-standby-bucket com.google.android.apps.youtube.creator 10","pm trim-caches 999G"]
+            if tipo=="sh":
+                out="#!/bin/bash\n# WILO OPTIMIZADOR\n"+f"adb connect {ip}:{puerto}\n"+"adb wait-for-device\n"
+                for c in lista: out+=f"echo Aplicando: {c}\n"+f"adb shell {c} || echo No se pudo, sigo...\n"
+                out+="echo LISTO WILO ✅\n"
+                self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.sh"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
+            else:
+                out="@echo off\ntitle WILO OPTIMIZADOR\n"+f"adb connect {ip}:{puerto}\n"+"adb wait-for-device\n"
+                for c in lista: out+=f"echo Aplicando: {c}\n"+f"adb shell {c} || echo No se pudo, sigo...\n"
+                out+="echo LISTO WILO ✅\npause\n"
+                self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
+
         if p.path=="/adb":
             yo2=q.get("yo",["wiloprogaming"])[0]
             ip_pair=q.get("ip_pair",[""])[0]; puerto_pair=q.get("puerto_pair",[""])[0]; codigo=q.get("codigo",[""])[0]

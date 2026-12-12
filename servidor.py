@@ -97,8 +97,8 @@ class H(http.server.BaseHTTPRequestHandler):
             <h3>🔌 PASO 2 - CONECTAR (cada vez)</h3>
             <p>En Depuración inalámbrica, sin entrar a vincular, arriba sale IP + PUERTO CONNECT. Es OTRO puerto, diferente al de PAIR.</p>
             <form method="get" action="/adb"><input type="hidden" name="yo" value="{yo2}">
-            <label>IP Connect:</label><br><input name="ip_con" value="{ip_con}" placeholder="Ej: 192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <label>Puerto CONNECT:</label><br><input name="puerto_con" value="{puerto_con}" placeholder="Ej: 39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>IP Connect:</label><br><input name="ip_con" value="" placeholder="Ej: 192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Puerto CONNECT:</label><br><input name="puerto_con" value="" placeholder="Ej: 39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
             <button style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⚡ GENERAR CONNECT</button></form>
             """
             if ip_con and puerto_con:

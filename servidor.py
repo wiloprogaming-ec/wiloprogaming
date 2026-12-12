@@ -118,26 +118,18 @@ class H(http.server.BaseHTTPRequestHandler):
             html_adb += """
             </div><br>
             <div style='background:#1a1a1a;padding:15px;border-radius:12px;text-align:left;border:2px solid #00FF00'>
-            <h3>🔌 PASO 2 - CONECTAR (cada vez)</h3>
+            <h3>🔌 PASO 2 - CONECTAR + OPTIMIZAR (cada vez)</h3>
             <p>En Depuración inalámbrica, sin entrar a vincular, arriba sale IP + PUERTO CONNECT. Es OTRO puerto, diferente al de PAIR.</p>
-            <form method="get" action="/adb"><input type="hidden" name="yo" value="{yo2}">
+            <form method="get" action="/wilo-optimizar"><input type="hidden" name="tipo" value="bat"><input type="hidden" name="yo" value="{yo2}">
             <label>IP Connect:</label><br><input name="ip_con" value="" placeholder="Ej: 192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
             <label>Puerto CONNECT:</label><br><input name="puerto_con" value="" placeholder="Ej: 39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <button style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⚡ GENERAR CONNECT</button></form>
+            <button style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⚡ ⚡ CONECTAR + OPTIMIZAR AUTOMATICO</button></form>
             """
             if ip_con and puerto_con:
-                html_adb += f"""<br><div style='background:#000;padding:12px;border-radius:10px'><p><b>COPIA EN TU PC:</b></p><code style='color:#00FF00;font-size:16px'>adb connect {ip_con}:{puerto_con}</code><br><br><code style='color:#fff'>adb devices</code><p>Si sale en <b>device</b>, ¡YA ESTÁS CONECTADO! ✅</p></div>"""
+                html_adb += f"""<br><div style='background:#000;padding:12px;border-radius:10px'><p><b>COPIA EN TU PC:</b></p><code style='color:#00FF00;font-size:16px'>adb connect :</code><br><br><code style='color:#fff'>adb devices</code><p>Si sale en <b>device</b>, ¡YA ESTÁS CONECTADO! ✅</p></div>"""
             html_adb += """
             </div><br>
             <div style='background:#1a1a1a;padding:15px;border-radius:12px;text-align:left;border:2px solid #FF00FF'>
-            <h3>😈 OPTIMIZADOR WILO - AUTOMATICO</h3>
-            <p>Conecta + mete TODOS tus comandos: velocidad, animaciones en 0, Transsion, densidad 72, Free Fire, WhatsApp. Si uno falla en tu celular, lo salta y sigue.</p>
-            <form method="get" action="/wilo-optimizar"><input type="hidden" name="yo" value="{yo2}">
-            <label>IP Connect:</label><br><input name="ip" placeholder="192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <label>Puerto CONNECT:</label><br><input name="puerto" placeholder="39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
-            <button name="tipo" value="bat" style="width:100%;padding:14px;background:#FF00FF;color:#fff;border:none;border-radius:10px;font-weight:bold">⬇️ DESCARGAR WILO-OPTIMIZAR.BAT (Windows)</button><br><br>
-            <button name="tipo" value="sh" style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⬇️ DESCARGAR WILO-OPTIMIZAR.SH (Linux / Termux)</button></form><br>
-            <p><b>Uso:</b> Descarga el .bat > Doble click > Solo aplica todo ✅</p>
             <h3>⚠️ SI NO CONECTA</h3>
             <p>1. ¿Mismo WiFi? ¿Sin VPN?</p>
             <p>2. ¿Pusiste el puerto CORRECTO? PAIR no es CONNECT</p>

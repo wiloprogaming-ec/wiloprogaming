@@ -17,33 +17,35 @@ def es_url(texto):
     return None
 
 def abrir_anonimo(texto):
-    import urllib.request, urllib.parse
+    import urllib.request, urllib.parse, re
     texto=(texto or "").strip()
     if not texto:
         return pagina_portal()
     url=es_url(texto)
-    if url:
-        try:
-            req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
-            data=urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
-            aviso="<div class='top'>WILO PRIVADO - By WiloProGaming <a href='/anon' style='color:#000'>Nueva busqueda</a> <a href='/' style='color:#000'>WILO</a></div><div style='height:35px'></div>"
-            return aviso+data
-        except Exception:
-            pass
-    else:
+    es_busqueda=False
+    if not url:
+        es_busqueda=True
         q=urllib.parse.quote(texto)
-        motores=["https://lite.duckduckgo.com/lite/?kp=-2&q="+q,"https://www.bing.com/search?q="+q+"&adlt=off"]
-        for motor in motores:
-            try:
-                req=urllib.request.Request(motor, headers={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120"})
-                data=urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
-                if len(data)>1000:
-                    aviso="<div class='top'>WILO PRIVADO <a href='/anon' style='color:#000'>Nueva busqueda</a></div><div style='height:35px'></div><div style='background:rgba(0,255,136,.15);padding:12px;border-radius:15px;margin:10px'>Resultados para: <b>"+texto+"</b></div>"
-                    return aviso+data
-            except Exception:
-                continue
-    q_url=urllib.parse.quote("https://www.youtube.com/results?search_query="+texto)
-    w_url=urllib.parse.quote("https://es.wikipedia.org/wiki/"+texto.replace(" ","_"))
-    g_url=urllib.parse.quote("https://www.google.com/search?q="+texto)
-    t_url=urllib.parse.quote("https://www.tiktok.com/search?q="+texto)
-    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO PRIVADO</title>"+_css()+"</head><body><div class='top'>WILO PRIVADO - By WiloProGaming <a href='/anon' style='color:#000'>Nueva busqueda</a> <a href='/' style='color:#000'>WILO</a></div><div style='height:45px'></div><div class='logo' style='font-size:32px'>"+texto+"</div><p style='color:#aaa'>Elige donde verlo, todo privado por WILO:</p><div class='caja' style='text-align:left'><a href='/anon-go?q="+q_url+"' style='display:block;background:#ff0000;color:#fff;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold;margin-bottom:10px'>Ver en YouTube - "+texto+"</a><a href='/anon-go?q="+w_url+"' style='display:block;background:#fff;color:#000;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold;margin-bottom:10px'>Wikipedia - "+texto+"</a><a href='/anon-go?q="+g_url+"' style='display:block;background:#4285F4;color:#fff;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold;margin-bottom:10px'>Google - "+texto+"</a><a href='/anon-go?q="+t_url+"' style='display:block;background:#000;color:#fff;border:1px solid #fff;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold'>TikTok - "+texto+"</a></div><br><a href='/anon' style='color:#00ff88'>Nueva busqueda</a></body></html>"
+        url="https://lite.duckduckgo.com/lite/?kp=-2&q="+q
+    try:
+        req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0","Accept":"text/html","Accept-Language":"es-ES"})
+        data=urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
+    except Exception:
+        q_url=urllib.parse.quote("https://www.youtube.com/results?search_query="+texto)
+        w_url=urllib.parse.quote("https://es.wikipedia.org/wiki/"+texto.replace(" ","_"))
+        return "<html><head><meta charset='utf-8'></head><body style='background:#000;color:#fff;text-align:center;padding:30px;font-family:Arial'><h1>SUPER PRIVADO</h1><p>No se pudo cargar, pero puedes ir directo:</p><br><a href='/anon-go?q="+q_url+"' style='display:block;background:#ff0000;color:#fff;padding:14px;border-radius:15px;text-decoration:none;margin:8px'>YouTube - "+texto+"</a><a href='/anon-go?q="+w_url+"' style='display:block;background:#fff;color:#000;padding:14px;border-radius:15px;text-decoration:none;margin:8px'>Wikipedia - "+texto+"</a><br><a href='/anon' style='color:#00ff88'>Nueva busqueda</a></body></html>"
+    # --- SUPER PRIVADO: limpiar todo ---
+    data=re.sub(r"<script.*?</script>", "", data, flags=re.DOTALL|re.IGNORECASE)
+    data=re.sub(r"<noscript.*?</noscript>", "", data, flags=re.DOTALL|re.IGNORECASE)
+    data=re.sub(r"<iframe.*?</iframe>", "", data, flags=re.DOTALL|re.IGNORECASE)
+    data=re.sub(r"<iframe[^>]*>", "", data, flags=re.IGNORECASE)
+    data=re.sub(r"on\w+\s*=\s*\"[^\"]*\"", "", data, flags=re.IGNORECASE)
+    data=re.sub(r"on\w+\s*=\s*'[^']*'", "", data, flags=re.IGNORECASE)
+    data=re.sub(r"<img[^>]*width=[\"']1[\"'][^>]*>", "", data, flags=re.IGNORECASE)
+    data=re.sub(r"google-analytics|googletagmanager|facebook\.net|connect\.facebook|tiktok\.com.*pixel|analytics", "", data, flags=re.IGNORECASE)
+    aviso="<div style='background:linear-gradient(90deg,#00ff88,#00ccff);color:#000;padding:10px;font-weight:900;font-size:13px;position:fixed;top:0;left:0;right:0;z-index:99;text-align:center'>SUPER PRIVADO - Sin Cookies - Sin Anuncios - Sin Rastreo - By WiloProGaming <a href='/anon' style='color:#000'>Nueva busqueda</a> <a href='/' style='color:#000'>WILO</a></div><div style='height:40px'></div>"
+    if es_busqueda:
+        aviso+="<div style='background:rgba(0,255,136,.15);padding:12px;border-radius:15px;margin:10px;text-align:center;color:#fff'>SUPER PRIVADO - Resultados para: <b>"+texto+"</b></div>"
+    if "<html" not in data.lower():
+        data="<html><head><meta charset='utf-8'></head><body style='background:#111;color:#fff;padding:15px;font-family:Arial'>"+data+"</body></html>"
+    return aviso+data

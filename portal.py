@@ -32,7 +32,7 @@ def abrir_anonimo(texto):
             pass
     else:
         q=urllib.parse.quote(texto)
-        motores=["https://lite.duckduckgo.com/lite/?q="+q,"https://www.bing.com/search?q="+q]
+        motores=["https://lite.duckduckgo.com/lite/?kp=-2&q="+q,"https://www.bing.com/search?q="+q+"&adlt=off"]
         for motor in motores:
             try:
                 req=urllib.request.Request(motor, headers={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120"})

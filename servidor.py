@@ -1,4 +1,4 @@
-APP_VERSION='2026-12-11-v5'
+APP_VERSION='2026-12-11-v4'
 APP_VERSION_MSG='WILO SE ACTUALIZO! Por tu seguridad inicia sesion de nuevo. Tus datos estan seguros.'
 import http.server, json, os, html, urllib.parse, hashlib, urllib.request
 VERSION="WILOPROGAMING FINAL - WILO CANDY + IA + VERIFICADOS"
@@ -13,7 +13,7 @@ def save(f,d): json.dump(d, open(f,"w"))
 def h(p): return hashlib.sha256(p.encode()).hexdigest()
 def base(contenido, yo=None):
     yo=yo or ''
-    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO</title><style>body{margin:0;background:#0f0f1e;color:#fff;font-family:Arial;text-align:center;padding-bottom:80px}header{background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff);padding:12px}header b{font-size:24px}nav a{background:rgba(255,255,255,0.3);color:#fff;padding:7px 12px;border-radius:20px;text-decoration:none;font-size:13px;margin:2px;display:inline-block}.aviso{background:#ffcc00;color:#000;padding:10px;font-weight:bold;font-size:14px}.barra{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #ffcc00;display:flex;justify-content:space-around;padding:12px 0}.barra a{color:#fff;text-decoration:none;font-size:13px}</style></head><body><header><b>👑 WILO</b><br><nav><a href='/'>🏠 Inicio</a><a href='/buscar'>🔍 Buscar</a><a href='/chats?yo="+yo+"'>💬 Chats</a><a href='/ranking'>🏆 Ranking</a><a href='/perfil?u="+yo+"'>👤 Perfil</a></nav></header><div class='aviso'>👑 WILO SE ACTUALIZO - Si te pide login de nuevo es por tu seguridad</div><div style='max-width:460px;margin:auto;padding:12px'>"+contenido+"</div><div class='barra'><a href='/'>🏠<br>Inicio</a><a href='/buscar'>🔍<br>Buscar</a><a href='/chats?yo="+yo+"'>💬<br>Chats</a><a href='/perfil?u="+yo+"'>👤<br>Perfil</a></div><script>try{var v=localStorage.getItem('wilo_version');var actual='2026-12-11-v5';if(v && v!==actual){alert('👑 WILO SE ACTUALIZO!\n\nPor tu seguridad inicia sesion de nuevo para usar la nueva version. Tus datos estan seguros.');localStorage.setItem('wilo_version',actual);location.href='/login?motivo=actualizacion';}else{localStorage.setItem('wilo_version',actual);}}catch(e){}</script></body></html>"
+    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO</title><style>body{margin:0;background:#0f0f1e;color:#fff;font-family:Arial;text-align:center;padding-bottom:80px}header{background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff);padding:12px}header b{font-size:24px}nav a{background:rgba(255,255,255,0.3);color:#fff;padding:7px 12px;border-radius:20px;text-decoration:none;font-size:13px;margin:2px;display:inline-block}.aviso{background:#ffcc00;color:#000;padding:10px;font-weight:bold;font-size:14px}.barra{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #ffcc00;display:flex;justify-content:space-around;padding:12px 0}.barra a{color:#fff;text-decoration:none;font-size:13px}</style></head><body><header><b>👑 WILO</b><br><nav><a href='/'>🏠 Inicio</a><a href='/buscar'>🔍 Buscar</a><a href='/chats?yo="+yo+"'>💬 Chats</a><a href='/ranking'>🏆 Ranking</a><a href='/perfil?u="+yo+"'>👤 Perfil</a></nav></header><div class='aviso'>👑 WILO SE ACTUALIZO - Si te pide login de nuevo es por tu seguridad</div><div style='max-width:460px;margin:auto;padding:12px'>"+contenido+"</div><div class='barra'><a href='/'>🏠<br>Inicio</a><a href='/buscar'>🔍<br>Buscar</a><a href='/chats?yo="+yo+"'>💬<br>Chats</a><a href='/perfil?u="+yo+"'>👤<br>Perfil</a></div><script>try{var v=localStorage.getItem('wilo_version');var actual='2026-12-11-v4';if(v && v!==actual){alert('👑 WILO SE ACTUALIZO!\n\nPor tu seguridad inicia sesion de nuevo para usar la nueva version. Tus datos estan seguros.');localStorage.setItem('wilo_version',actual);location.href='/login?motivo=actualizacion';}else{localStorage.setItem('wilo_version',actual);}}catch(e){}</script></body></html>"
 def es_verificado(u, nom):
     if nom=='wiloprogaming' or nom=='wilo': return True
     d=u.get(nom,{})
@@ -84,66 +84,6 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header("Location", "/buscar?yo="+_yo)
             self.end_headers()
             return
-        if p.path.startswith("/uploads/"):
-            import os
-            fp=p.path[1:]
-            if os.path.exists(fp):
-                data=open(fp,"rb").read()
-                ext=fp.split(".")[-1].lower()
-                ct="image/jpeg" if ext in ["jpg","jpeg"] else "image/png" if ext=="png" else "video/mp4" if ext=="mp4" else "audio/mpeg" if ext=="mp3" else "application/octet-stream"
-                self.send_bytes(data, ct); return
-            self.send("No existe"); return
-        if p.path=="/llamada":
-            yo=q.get("yo",[""])[0]; con=q.get("con",[""])[0]; tipo=q.get("tipo",["voz"])[0]
-            sala="-".join(sorted([yo,con]))
-            html=f"""
-            <h1>{'📞 Llamada Voz' if tipo=='voz' else '🎥 Videollamada'}</h1><p>{yo} ↔ {con}</p>
-            <video id='yo_v' autoplay muted playsinline style='width:45%;background:#000;border-radius:15px'></video>
-            <video id='otro_v' autoplay playsinline style='width:45%;background:#000;border-radius:15px'></video><br><br>
-            <button id='btn' style='background:#00ff88;padding:15px 25px;border-radius:20px;font-weight:bold;font-size:18px'>📞 UNIRME A LA LLAMADA</button>
-            <p id='estado'>Esperando que entres...</p>
-            <a href='/chat?yo={yo}&con={con}' style='color:#ffcc00'>⬅️ Volver al chat</a>
-            <script>
-            var sala="{sala}"; var tipo="{tipo}"; var pc=null; var local=null;
-            async function unirse(){{
-              document.getElementById('estado').innerText='Buscando cámara/micrófono...';
-              try{{ local=await navigator.mediaDevices.getUserMedia({{audio:true, video: tipo=='video'}}); }}catch(e){{ alert('Debes permitir micrófono/cámara y usar HTTPS'); return; }}
-              document.getElementById('yo_v').srcObject=local;
-              pc=new RTCPeerConnection({{iceServers:[{{urls:'stun:stun.l.google.com:19302'}}]}});
-              local.getTracks().forEach(tr=>pc.addTrack(tr,local));
-              pc.ontrack=e=>{{ document.getElementById('otro_v').srcObject=e.streams[0]; document.getElementById('estado').innerText='✅ CONECTADO - Hablando ahora'; }};
-              pc.onicecandidate=e=>{{ if(e.candidate) fetch('/senal?room='+sala,{{method:'POST',body:JSON.stringify({{tipo:'ice',data:e.candidate,from:'{yo}'}})}}); }};
-              setInterval(async ()=>{{
-                let r=await fetch('/senal?room='+sala+'&yo={yo}'); let msgs=await r.json();
-                for(let m of msgs){{
-                  if(m.from=='{yo}') continue;
-                  if(m.tipo=='offer'){{ await pc.setRemoteDescription(new RTCSessionDescription(m.data)); let ans=await pc.createAnswer(); await pc.setLocalDescription(ans); fetch('/senal?room='+sala,{{method:'POST',body:JSON.stringify({{tipo:'answer',data:ans,from:'{yo}'}})}}); }}
-                  if(m.tipo=='answer'){{ await pc.setRemoteDescription(new RTCSessionDescription(m.data)); }}
-                  if(m.tipo=='ice'){{ try{{await pc.addIceCandidate(new RTCIceCandidate(m.data));}}catch(e){{}} }}
-                }}
-              }},1500);
-              let offer=await pc.createOffer(); await pc.setLocalDescription(offer);
-              fetch('/senal?room='+sala,{{method:'POST',body:JSON.stringify({{tipo:'offer',data:offer,from:'{yo}'}})}});
-              document.getElementById('estado').innerText='⏳ Esperando a '+ "{con}" +'... Dile que entre al mismo botón';
-            }}
-            document.getElementById('btn').onclick=unirse;
-            </script>
-            """
-            self.send(base(html, yo)); return
-        if p.path=="/senal":
-            import json as _j
-            room=q.get("room",[""])[0]; yo2=q.get("yo",[""])[0]
-            if not hasattr(self.server,"senal"): self.server.senal={{}}
-            if self.command=="POST":
-                ln=int(self.headers.get("Content-Length",0)); body=self.rfile.read(ln).decode() if ln else "{{}}"
-                try: msg=_j.loads(body)
-                except: msg={{}}
-                self.server.senal.setdefault(room,[]).append(msg)
-                self.send_bytes(b'OK',"text/plain"); return
-            else:
-                msgs=self.server.senal.get(room,[])
-                # limpiar para no repetir infinitamente, pero dejar offer
-                self.send_bytes(_j.dumps(msgs).encode(),"application/json"); return
         if p.path=="/chats":
             import json as _j
             _yo=q.get("yo",[""])[0] or self.sesion() or ""
@@ -220,14 +160,6 @@ class H(http.server.BaseHTTPRequestHandler):
             def fmt(m):
                 col="#ffcc00" if es_verificado(u,m['de']) else "#fff"
                 tipo=m.get('tipo','txt')
-                txt=m.get('txt','')
-                # NUEVO: si el txt trae [FOTO:/uploads/...] mostrar imagen
-                import re as _re
-                mm=_re.search(r'\[FOTO:(.*?)\]', txt)
-                if mm:
-                    url=mm.group(1)
-                    limpio=txt.replace(mm.group(0),'')
-                    return f"<p><b style='color:{col}'>{m['de']}:</b> {limpio}<br><img src='{url}' style='max-width:90%;border-radius:12px;margin-top:6px'><br><a href='{url}' style='color:#00ccff'>⬇️ Ver / Descargar</a></p>"
                 if tipo=='img':
                     return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])}:</b><br><img src='{m['txt']}' style='max-width:100%;border-radius:12px'></p>"
                 if tipo=='video':
@@ -241,7 +173,7 @@ class H(http.server.BaseHTTPRequestHandler):
             except:
                 extra_chat="<p>Chat basico</p>"
             html_msgs=html_msgs or "<p>Sin mensajes. ¡Sé el primero!</p>"
-            self.send(base(f"<h1 style='color:#00ff88'>💬 CHAT PRIVADO</h1><p>{yo} ↔ {con}</p><div id='auto_chat_refresh' style='background:#111;max-width:400px;margin:auto;padding:15px;border-radius:15px;min-height:180px'>{html_msgs}</div><br><div style='margin:10px'><a href='/llamada?yo={yo}&con={con}&tipo=voz' style='background:#00ccff;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>📞 Llamada Voz</a> <a href='/llamada?yo={yo}&con={con}&tipo=video' style='background:#ff00aa;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>🎥 Videollamada</a></div><form action='/enviar' method='POST' enctype='multipart/form-data'><input type='file' name='foto' accept='image/*,.pdf,.zip,.mp3,.mp4' style='background:#222;color:#fff;padding:8px;border-radius:10px;width:90%'><br><br><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input name='txt' placeholder='Escribe o solo manda foto...' style='padding:12px;width:65%;border-radius:10px'><button style='background:#00ff88;padding:12px;border-radius:10px;font-weight:bold'>ENVIAR</button></form>{extra_chat}<script>setTimeout(function(){location.reload()},4000)</script>", yo)); return
+            self.send(base(f"<h1 style='color:#00ff88'>💬 CHAT PRIVADO</h1><p>{yo} ↔ {con}</p><div id='auto_chat_refresh' style='background:#111;max-width:400px;margin:auto;padding:15px;border-radius:15px;min-height:180px'>{html_msgs}</div><br><div style='margin:10px'><a href='/llamada?yo={yo}&con={con}&tipo=voz' style='background:#00ccff;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>📞 Llamada Voz</a> <a href='/llamada?yo={yo}&con={con}&tipo=video' style='background:#ff00aa;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>🎥 Videollamada</a></div><form action='/enviar' method='POST' enctype='multipart/form-data'><input type='file' name='foto' accept='image/*,.pdf,.zip,.mp3,.mp4' style='background:#222;color:#fff;padding:8px;border-radius:10px;width:90%'><br><br><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input name='txt' required placeholder='Escribe...' style='padding:12px;width:65%;border-radius:10px'><button style='background:#00ff88;padding:12px;border-radius:10px;font-weight:bold'>ENVIAR</button></form>{extra_chat}<script>setTimeout(function(){location.reload()},4000)</script>", yo)); return
         if p.path=="/verificar":
             admin=q.get("admin",[""])[0].lower(); nom=q.get("u",[""])[0].lower()
             if admin=="wiloprogaming" and nom in u:
@@ -292,29 +224,10 @@ class H(http.server.BaseHTTPRequestHandler):
             c=load(CH); key="-".join(sorted([yo2,con2])); c.setdefault(key,[]).append({"de":yo2,"txt":body.get("data","")[:6000000],"tipo":body.get("tipo","img")}); save(CH,c)
             self.send("OK"); return
         if self.path=="/enviar":
-            import cgi, os, time
-            # Si viene con foto (multipart), leer con cgi
-            ctype=self.headers.get("Content-Type","")
-            foto_url=""
-            if "multipart" in ctype:
-                form=cgi.FieldStorage(fp=self.rfile, headers=self.headers, environ={'REQUEST_METHOD':'POST','CONTENT_TYPE':ctype})
-                yo=(form.getvalue("yo") or "").lower()
-                con=(form.getvalue("con") or "").lower()
-                txt=(form.getvalue("txt") or "")[:500]
-                if "foto" in form and hasattr(form["foto"],"filename") and form["foto"].filename:
-                    os.makedirs("uploads", exist_ok=True)
-                    fn=str(int(time.time()))+"_"+os.path.basename(form["foto"].filename).replace(" ","_")
-                    data=form["foto"].file.read()
-                    open("uploads/"+fn,"wb").write(data)
-                    foto_url="/uploads/"+fn
-                    if not txt: txt="[FOTO]"
-                    else: txt=txt+f" [FOTO:{foto_url}]"
-                d={"yo":[yo],"con":[con],"txt":[txt]}
-            else:
-                yo=d.get("yo",[""])[0].lower()
-                con=d.get("con",[""])[0].lower(); txt=d.get("txt",[""])[0][:500] if "txt" in d else ""
+            yo=d.get("yo",[""])[0].lower();
             if self.sesion()!=yo:
                 self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE ENVIAR</h1>")); return
+            con=d.get("con",[""])[0].lower(); txt=d.get("txt",[""])[0][:500]
             malas=["puta","mierda","pendejo","verga","cabron"]
             for m in malas:
                 if m in txt.lower(): txt="[Mensaje borrado por WILO IA 🤖]"

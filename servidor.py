@@ -232,7 +232,14 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             html_adb += """
             </div><br>
             <div style='background:#1a1a1a;padding:15px;border-radius:12px;text-align:left;border:2px solid #FF00FF'>
-            <h3>⚠️ SI NO CONECTA</h3>
+            <h3>🔄 RESTAURAR DENSIDAD</h3>
+<p>Si la pantalla te quedo muy chiquita con densidad 72, dale aqui y vuelve a 340.</p>
+<form action="/wilo-restaurar-densidad" method="get">
+<input name="ip" placeholder="IP CONNECT Ej: 192.168.1.50" required style="width:100%;padding:10px;margin:5px 0">
+<input name="puerto" placeholder="Puerto CONNECT Ej: 39561" required style="width:100%;padding:10px;margin:5px 0">
+<button type="submit" style="width:100%;padding:12px;background:#ff9800;color:#fff;border:none;border-radius:10px;font-weight:bold">🔄 RESTAURAR DENSIDAD A 340</button>
+</form>
+<h3>⚠️ SI NO CONECTA</h3>
             <p>1. ¿Mismo WiFi? ¿Sin VPN?</p>
             <p>2. ¿Pusiste el puerto CORRECTO? PAIR no es CONNECT</p>
             <p>3. En PC: <code>adb kill-server</code> luego <code>adb start-server</code></p>

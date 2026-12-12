@@ -81,7 +81,7 @@ class H(http.server.BaseHTTPRequestHandler):
                             if data.get('items'): break
                         except Exception: continue
                     if not data:
-                        r2 = _sp.run(['python3','-m','yt_dlp','--flat-playlist','-j','--extractor-args','youtube:player_client=android',f'ytsearch12:{url}'], capture_output=True, timeout=25)
+                        r2 = _sp.run([__import__('sys').executable,'-m','yt_dlp','--flat-playlist','-j','--extractor-args','youtube:player_client=android',f'ytsearch12:{url}'], capture_output=True, timeout=25)
                         cards2 = ''
                         for line in r2.stdout.decode().splitlines():
                             try:
@@ -118,7 +118,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 direct = ''; titulo = 'Video WILO'; thumb = ''
                 # Intento 1: yt-dlp con cliente Android (el que YouTube no bloquea tanto)
                 try:
-                    r = _sp.run(['python3','-m','yt_dlp','-j','--no-playlist','--extractor-args','youtube:player_client=android','--no-check-certificate',url], capture_output=True, timeout=35)
+                    r = _sp.run([__import__('sys').executable,'-m','yt_dlp','-j','--no-playlist','--extractor-args','youtube:player_client=android','--no-check-certificate',url], capture_output=True, timeout=35)
                     if r.stdout:
                         info = _js.loads(r.stdout.decode())
                         direct = info.get('url','')

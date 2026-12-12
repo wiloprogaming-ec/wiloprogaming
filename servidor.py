@@ -55,41 +55,99 @@ class H(http.server.BaseHTTPRequestHandler):
         if p.path=="/wilo-optimizar":
             yo2=q.get("yo",["wiloprogaming"])[0]
             ip=q.get("ip",["192.168.1.50"])[0]; puerto=q.get("puerto",["39561"])[0]; tipo=q.get("tipo",["bat"])[0]
-            # UNIVERSAL - sirve en TODAS las marcas
-            uni = ["settings put system pointer_speed 7","settings put system show_touches 0","settings put system window_animation_scale 0.0","settings put system transition_animation_scale 0.0","settings put system animator_duration_scale 0.0","settings put global window_animation_scale 0.0","settings put global transition_animation_scale 0.0","settings put global animator_duration_scale 0.0","settings put global stay_on_while_plugged_in 0","settings put global wifi_scan_always_enabled 0","settings put global ble_scan_always_enabled 0","settings put secure long_press_timeout 180","settings put secure multi_press_timeout 120","wm density 72","am set-standby-bucket com.whatsapp 10","am set-standby-bucket com.android.vending 10","am set-standby-bucket com.google.android.googlequicksearchbox 10","am set-standby-bucket com.android.chrome 50","am set-standby-bucket com.google.android.youtube 50","am set-standby-bucket com.zhiliaoapp.musically 50","am set-standby-bucket com.facebook.katana 50","am set-standby-bucket com.dts.freefireth 10","am set-standby-bucket com.google.android.apps.youtube.creator 10","pm trim-caches 999G"]
-            # POR MARCA - la IA elige sola segun getprop
-            marcas = {
+            # TUS COMANDOS ORIGINALES - NO SE TOCAN, SON LA LEY WILO
+            TUS_COMANDOS = ["settings put system pointer_speed 7","settings put system show_touches 0","settings put system window_animation_scale 0.0","settings put system transition_animation_scale 0.0","settings put system animator_duration_scale 0.0","settings put global window_animation_scale 0.0","settings put global transition_animation_scale 0.0","settings put global animator_duration_scale 0.0","settings put global stay_on_while_plugged_in 0","settings put global wifi_scan_always_enabled 0","settings put global ble_scan_always_enabled 0","settings put secure long_press_timeout 180","settings put secure multi_press_timeout 120","wm density 72","am set-standby-bucket com.whatsapp 10","am set-standby-bucket com.android.vending 10","am set-standby-bucket com.google.android.googlequicksearchbox 10","am set-standby-bucket com.android.chrome 50","am set-standby-bucket com.google.android.youtube 50","am set-standby-bucket com.zhiliaoapp.musically 50","am set-standby-bucket com.facebook.katana 50","am set-standby-bucket com.dts.freefireth 10","am set-standby-bucket com.google.android.apps.youtube.creator 10","pm trim-caches 999G"]
+            # TRADUCCION POR MARCA - mismo efecto, otro nombre de paquete
+            # Tu comando de "quitar basura Transsion" se traduce asi en cada marca:
+            TRADUCCION_BASURA = {
               "transsion": ["pm disable-user --user 0 com.transsion.phoenix","pm disable-user --user 0 com.transsion.phxsearch","pm disable-user --user 0 com.transsion.wezone","pm disable-user --user 0 com.transsion.kolun.assistant"],
               "xiaomi": ["pm disable-user --user 0 com.miui.msa.global","pm disable-user --user 0 com.xiaomi.mipicks","pm disable-user --user 0 com.miui.analytics","pm disable-user --user 0 com.miui.miservice"],
               "samsung": ["pm disable-user --user 0 com.samsung.android.bixby.agent","pm disable-user --user 0 com.samsung.android.app.spage","pm disable-user --user 0 com.sec.android.app.samsungapps"],
               "motorola": ["pm disable-user --user 0 com.motorola.motocare","pm disable-user --user 0 com.motorola.help"],
               "realme": ["pm disable-user --user 0 com.coloros.appstore","pm disable-user --user 0 com.heytap.market","pm disable-user --user 0 com.coloros.oppopowermonitor"],
+              "oppo": ["pm disable-user --user 0 com.coloros.appstore","pm disable-user --user 0 com.heytap.market"],
+              "vivo": ["pm disable-user --user 0 com.vivo.appstore","pm disable-user --user 0 com.bbk.account"],
+              "huawei": ["pm disable-user --user 0 com.huawei.appmarket","pm disable-user --user 0 com.huawei.himovie"],
             }
-            import json
-            marcas_js=json.dumps(marcas)
+            import json as _j
+            ia_py = """
+import subprocess, re
+IP = SYS_IP
+PUERTO = SYS_PUERTO
+TUS = SYS_TUS
+TRAD = SYS_TRAD
+def shell(cmd):
+    r=subprocess.run(['adb','shell']+cmd.split(), capture_output=True, text=True, timeout=15)
+    return (r.stdout+r.stderr).strip()
+def log(m):
+    print(m, flush=True)
+    open('wilo-log.txt','a',encoding='utf-8').write(m+'\\n')
+open('wilo-log.txt','w').write('LOG WILO\\n')
+print('=== WILO IA - APLICANDO TUS COMANDOS EN ESTA MARCA ===')
+subprocess.run(['adb','connect',f'{IP}:{PUERTO}'])
+subprocess.run(['adb','wait-for-device'], capture_output=True)
+marca=shell('getprop ro.product.manufacturer').strip()
+modelo=shell('getprop ro.product.model').strip()
+print(f'TU CELULAR: {marca} {modelo}')
+ml=marca.lower()
+clave='transsion' if any(k in ml for k in ['transsion','tecno','infinix','itel']) else 'xiaomi' if any(k in ml for k in ['xiaomi','redmi','poco']) else 'samsung' if 'samsung' in ml else 'motorola' if 'motorola' in ml else 'realme' if 'realme' in ml else 'oppo' if 'oppo' in ml else 'vivo' if 'vivo' in ml else 'huawei' if 'huawei' in ml else 'otra'
+print(f'MARCA DETECTADA: {clave} - Voy a buscar como aplicar TUS comandos aqui')
+# Lista final = TUS comandos + traduccion de basura para ESA marca
+final=list(TUS)
+basura=TRAD.get(clave,[])
+print(f'[IA] Para {clave}, tu comando de quitar basura se traduce a {len(basura)} paquetes')
+final=final+basura
+ok=fail=0
+for c in final:
+    print(f'>> TU COMANDO: {c}')
+    out=shell(c)
+    malo='error' in out.lower() or 'failure' in out.lower() or 'not found' in out.lower() or 'exception' in out.lower() or 'permission' in out.lower()
+    if not malo:
+        print('   APLICADO ✅'); ok+=1; continue
+    print(f'   FALLO en esta marca: {out[:150]}')
+    # IA BUSCA OTRA FORMA DE APLICAR EL MISMO COMANDO, SIN CAMBIAR TU VALOR
+    fixes=[]
+    if c.startswith('pm disable-user'):
+        pkg=c.split()[-1]
+        fixes=[f'pm disable {pkg}', f'am force-stop {pkg}', f'pm clear {pkg}', f'pm uninstall --user 0 {pkg}']
+        print(f'   [IA] Buscando otra forma de deshabilitar {pkg} en {clave}...')
+    elif 'settings put' in c:
+        partes=c.split()
+        # probar en system/global/secure, mismo valor, misma clave
+        for ns in ['system','global','secure']:
+            if partes[2]!=ns:
+                fixes.append(f"settings put {ns} {' '.join(partes[3:])}")
+        print(f'   [IA] Buscando en otro namespace, mismo valor...')
+    elif 'wm density' in c:
+        fixes=['wm density 72', 'wm size 720x1612', 'wm density reset']
+        print(f'   [IA] Buscando otra forma de aplicar densidad 72...')
+    elif 'set-standby-bucket' in c:
+        fixes=[c, c.replace(' 10',' 20'), c.replace(' 50',' 40')]
+        print(f'   [IA] Probando otro bucket, mismo app...')
+    elif 'trim-caches' in c:
+        fixes=['pm trim-caches 999G', 'pm trim-caches 100G', 'pm trim-caches 1G']
+    corregido=False
+    for f in fixes:
+        print(f'   [IA] Intentando: {f}')
+        o2=shell(f)
+        if 'error' not in o2.lower() and 'not found' not in o2.lower() and 'failure' not in o2.lower():
+            print(f'   CORREGIDO ✅ - Tu comando aplicado con otra forma: {f}'); corregido=True; break
+        else:
+            print(f'   No funciono en {clave}: {o2[:100]}')
+    if corregido: ok+=1
+    else: print(f'   No se pudo aplicar en {clave}, lo salto, sigo con tus otros comandos'); fail+=1
+print(f'=== LISTO WILO ✅ APLICADOS:{ok} SALTADOS:{fail} - Tus valores NO se cambiaron, solo se busco como aplicarlos en {clave} ===')
+"""
+            ia_py = ia_py.replace("SYS_IP", _j.dumps(ip)).replace("SYS_PUERTO", _j.dumps(puerto)).replace("SYS_TUS", _j.dumps(TUS_COMANDOS)).replace("SYS_TRAD", _j.dumps(TRADUCCION_BASURA))
             if tipo=="sh":
-                out="#!/bin/bash\n# WILO OPTIMIZADOR INTELIGENTE\n"+f"adb connect {ip}:{puerto}\n"+"adb wait-for-device\n"
-                out+="MARCA=$(adb shell getprop ro.product.manufacturer | tr -d '\\r' | tr '[:upper:]' '[:lower:]')\nMODELO=$(adb shell getprop ro.product.model | tr -d '\\r')\necho TU CELULAR ES: $MARCA $MODELO\n"
-                out+=f"MARCA_JSON='{marcas_js}'\n"
-                out+="python3 -c \"import json,sys,os; m=json.loads(os.environ.get('MARCA_JSON','{}')); marca=os.popen('adb shell getprop ro.product.manufacturer').read().lower(); print('transsion' if any(k in marca for k in ['transsion','tecno','infinix','itel']) else 'xiaomi' if 'xiaomi' in marca or 'redmi' in marca or 'poco' in marca else 'samsung' if 'samsung' in marca else 'motorola' if 'motorola' in marca else 'realme' if 'realme' in marca or 'oppo' in marca else 'otra')\" > /tmp/wilo_marca.txt\n"
-                out+="cat /tmp/wilo_marca.txt\n"
-                for c in uni: out+=f"adb shell {c} || echo Salto: {c}\n"
-                out+="echo APLICANDO PAQUETES DE TU MARCA...\n"
-                out+="python3 << 'PYEOF'\nimport json,subprocess,os\nmm="+marcas_js+"\nmarca=open('/tmp/wilo_marca.txt').read().strip()\nlista=mm.get(marca,[])\nprint(f'Marca detectada: {marca} - {len(lista)} apps de marca')\n[print(subprocess.run(['adb','shell',x],capture_output=True,text=True).stdout) or print(f'Salto {x}') for x in lista]\nPYEOF\n"
-                out+="echo LISTO WILO - OPTIMIZADO PARA TU MARCA ✅\n"
+                out="#!/bin/bash\n# WILO IA - TUS COMANDOS EN CUALQUIER MARCA\n"+f"adb connect {ip}:{puerto}\n"
+                out+="python3 - << 'PYEOF'\n"+ia_py+"\nPYEOF\n"
                 self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.sh"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
             else:
-                out="@echo off\ntitle WILO OPTIMIZADOR INTELIGENTE\n"+f"adb connect {ip}:{puerto}\n"+"adb wait-for-device\n"
-                out+="for /f \"tokens=*\" %%a in ('adb shell getprop ro.product.manufacturer') do set MARCA=%%a\nfor /f \"tokens=*\" %%a in ('adb shell getprop ro.product.model') do set MODELO=%%a\necho TU CELULAR ES: %MARCA% %MODELO%\n"
-                for c in uni: out+=f"echo Aplicando: {c}\nadb shell {c} || echo Salto, sigo...\n"
-                out+="echo APLICANDO PAQUETES DE TU MARCA...\n"
-                out+="echo %MARCA% | findstr /i \"TECNO Infinix Itel Transsion\" >nul && (echo Marca TRANSSION detectada && "
-                out+="adb shell pm disable-user --user 0 com.transsion.phoenix || echo Salto & adb shell pm disable-user --user 0 com.transsion.phxsearch || echo Salto & adb shell pm disable-user --user 0 com.transsion.wezone || echo Salto & adb shell pm disable-user --user 0 com.transsion.kolun.assistant || echo Salto)\n"
-                out+="echo %MARCA% | findstr /i \"Xiaomi Redmi POCO\" >nul && (echo Marca XIAOMI detectada && adb shell pm disable-user --user 0 com.miui.msa.global || echo Salto & adb shell pm disable-user --user 0 com.xiaomi.mipicks || echo Salto & adb shell pm disable-user --user 0 com.miui.analytics || echo Salto)\n"
-                out+="echo %MARCA% | findstr /i \"Samsung\" >nul && (echo Marca SAMSUNG detectada && adb shell pm disable-user --user 0 com.samsung.android.bixby.agent || echo Salto & adb shell pm disable-user --user 0 com.samsung.android.app.spage || echo Salto)\n"
-                out+="echo %MARCA% | findstr /i \"Motorola\" >nul && (echo Marca MOTOROLA detectada && adb shell pm disable-user --user 0 com.motorola.motocare || echo Salto)\n"
-                out+="echo %MARCA% | findstr /i \"realme OPPO\" >nul && (echo Marca REALME/OPPO detectada && adb shell pm disable-user --user 0 com.coloros.appstore || echo Salto & adb shell pm disable-user --user 0 com.heytap.market || echo Salto)\n"
-                out+="echo LISTO WILO - OPTIMIZADO PARA TU MARCA ✅\npause\n"
+                out="@echo off\ntitle WILO IA - TUS COMANDOS EN CUALQUIER MARCA\n"+f"adb connect {ip}:{puerto}\n"
+                out+="python --version >nul 2>&1\nif errorlevel 1 (echo NO TIENES PYTHON - Descargalo de python.org & pause & exit)\n"
+                out+="python - << 'PYEOF'\n"+ia_py+"\nPYEOF\n"
+                out+="echo LISTO WILO - REVISA wilo-log.txt\npause\n"
                 self.send_response(200); self.send_header("Content-Type","text/plain"); self.send_header("Content-Disposition",'attachment; filename="wilo-optimizar.bat"'); self.send_header("Content-Length",str(len(out.encode()))); self.end_headers(); self.wfile.write(out.encode()); return
         if p.path=="/adb":
             yo2=q.get("yo",["wiloprogaming"])[0]

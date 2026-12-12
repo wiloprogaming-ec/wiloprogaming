@@ -17,39 +17,33 @@ def es_url(texto):
     return None
 
 def abrir_anonimo(texto):
-    texto = (texto or "").strip()
+    import urllib.request, urllib.parse
+    texto=(texto or "").strip()
     if not texto:
         return pagina_portal()
-    url = es_url(texto)
-    if not url:
-        # Es busqueda, no URL -> buscar en DuckDuckGo privado
-        q = urllib.parse.quote(texto)
-        url = "https://html.duckduckgo.com/html/?q=" + q
-        titulo_busqueda = texto
+    url=es_url(texto)
+    if url:
+        try:
+            req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+            data=urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
+            aviso="<div class='top'>WILO PRIVADO - By WiloProGaming <a href='/anon' style='color:#000'>Nueva busqueda</a> <a href='/' style='color:#000'>WILO</a></div><div style='height:35px'></div>"
+            return aviso+data
+        except Exception:
+            pass
     else:
-        titulo_busqueda = None
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"})
-        data = urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
-        # Quitar scripts de Google / rastreo
-        data = re.sub(r"<script[^>]*google[^>]*>.*?</script>", "", data, flags=re.DOTALL|re.IGNORECASE)
-        # Si es busqueda, reescribir links de DuckDuckGo para que sigan pasando por WILO
-        if titulo_busqueda:
-            def _rew(m):
-                link = m.group(1)
-                # DuckDuckGo usa //duckduckgo.com/l/?uddg=URL
-                if "uddg=" in link:
-                    real = urllib.parse.unquote(link.split("uddg=")[1].split("&")[0])
-                    return 'href="/anon-go?q=' + urllib.parse.quote(real) + '"'
-                return m.group(0)
-            data = re.sub(r'href="([^"]*duckduckgo[^"]*)"', _rew, data)
-            data = re.sub(r'href="//duckduckgo.com[^"]*"', 'href="/anon"', data)
-        aviso = "<div class='top'>🕶️ WILO PRIVADO - By WiloProGaming - Sin Cookies - Sin Anuncios &nbsp; <a href='/anon' style='color:#000;text-decoration:underline'>Nueva búsqueda</a> &nbsp; <a href='/' style='color:#000'>WILO</a></div><div style='height:35px'></div>"
-        if titulo_busqueda:
-            aviso += f"<div style='background:rgba(0,255,136,.15);padding:12px;border-radius:15px;margin:10px'>🔍 Resultados para: <b>{titulo_busqueda}</b></div>"
-        # Si la pagina no tiene <body>, envolver
-        if "<html" not in data.lower():
-            data = "<html><body style='background:#111;color:#fff;padding:15px'>" + data + "</body></html>"
-        return aviso + data
-    except Exception as e:
-        return "<html><head><meta charset='utf-8'></head><body style='background:#000;color:#fff;text-align:center;padding:30px;font-family:Arial'><h1>🕶️ WILO PRIVADO</h1><p>No se pudo abrir:</p><p>" + texto + "</p><p style='color:#888'>" + str(e) + "</p><br><a href='/anon' style='background:#00ff88;color:#000;padding:12px 20px;border-radius:25px;text-decoration:none;font-weight:bold'>🔍 Intentar otra búsqueda</a></body></html>"
+        q=urllib.parse.quote(texto)
+        motores=["https://lite.duckduckgo.com/lite/?q="+q,"https://www.bing.com/search?q="+q]
+        for motor in motores:
+            try:
+                req=urllib.request.Request(motor, headers={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120"})
+                data=urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
+                if len(data)>1000:
+                    aviso="<div class='top'>WILO PRIVADO <a href='/anon' style='color:#000'>Nueva busqueda</a></div><div style='height:35px'></div><div style='background:rgba(0,255,136,.15);padding:12px;border-radius:15px;margin:10px'>Resultados para: <b>"+texto+"</b></div>"
+                    return aviso+data
+            except Exception:
+                continue
+    q_url=urllib.parse.quote("https://www.youtube.com/results?search_query="+texto)
+    w_url=urllib.parse.quote("https://es.wikipedia.org/wiki/"+texto.replace(" ","_"))
+    g_url=urllib.parse.quote("https://www.google.com/search?q="+texto)
+    t_url=urllib.parse.quote("https://www.tiktok.com/search?q="+texto)
+    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO PRIVADO</title>"+_css()+"</head><body><div class='top'>WILO PRIVADO - By WiloProGaming <a href='/anon' style='color:#000'>Nueva busqueda</a> <a href='/' style='color:#000'>WILO</a></div><div style='height:45px'></div><div class='logo' style='font-size:32px'>"+texto+"</div><p style='color:#aaa'>Elige donde verlo, todo privado por WILO:</p><div class='caja' style='text-align:left'><a href='/anon-go?q="+q_url+"' style='display:block;background:#ff0000;color:#fff;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold;margin-bottom:10px'>Ver en YouTube - "+texto+"</a><a href='/anon-go?q="+w_url+"' style='display:block;background:#fff;color:#000;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold;margin-bottom:10px'>Wikipedia - "+texto+"</a><a href='/anon-go?q="+g_url+"' style='display:block;background:#4285F4;color:#fff;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold;margin-bottom:10px'>Google - "+texto+"</a><a href='/anon-go?q="+t_url+"' style='display:block;background:#000;color:#fff;border:1px solid #fff;padding:14px;border-radius:15px;text-decoration:none;font-weight:bold'>TikTok - "+texto+"</a></div><br><a href='/anon' style='color:#00ff88'>Nueva busqueda</a></body></html>"

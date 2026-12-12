@@ -13,7 +13,7 @@ def save(f,d): json.dump(d, open(f,"w"))
 def h(p): return hashlib.sha256(p.encode()).hexdigest()
 def base(contenido, yo=None):
     yo=yo or ''
-    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO</title><style>body{margin:0;background:#0f0f1e;color:#fff;font-family:Arial;text-align:center;padding-bottom:80px}header{background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff);padding:12px}header b{font-size:24px}nav a{background:rgba(255,255,255,0.3);color:#fff;padding:7px 12px;border-radius:20px;text-decoration:none;font-size:13px;margin:2px;display:inline-block}.aviso{background:#ffcc00;color:#000;padding:10px;font-weight:bold;font-size:14px}.barra{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #ffcc00;display:flex;justify-content:space-around;padding:12px 0}.barra a{color:#fff;text-decoration:none;font-size:13px}</style></head><body><header><b>👑 WILO</b><br><nav><a href='/'>🏠 Inicio</a><a href='/buscar'>🔍 Buscar</a><a href='/chats?yo="+yo+"'>💬 Chats</a><a href='/ranking'>🏆 Ranking</a><a href='/perfil?u="+yo+"'>👤 Perfil</a></nav></header><div class='aviso'>👑 WILO SE ACTUALIZO - Si te pide login de nuevo es por tu seguridad</div><div style='max-width:460px;margin:auto;padding:12px'>"+contenido+"</div><div class='barra'><a href='/'>🏠<br>Inicio</a><a href='/buscar'>🔍<br>Buscar</a><a href='/chats?yo="+yo+"'>💬<br>Chats</a><a href='/perfil?u="+yo+"'>👤<br>Perfil</a></div><script>try{var v=localStorage.getItem('wilo_version');var actual='2026-12-11-v4';if(v && v!==actual){alert('👑 WILO SE ACTUALIZO!\n\nPor tu seguridad inicia sesion de nuevo para usar la nueva version. Tus datos estan seguros.');localStorage.setItem('wilo_version',actual);location.href='/login?motivo=actualizacion';}else{localStorage.setItem('wilo_version',actual);}}catch(e){}</script></body></html>"
+    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO</title><style>body{margin:0;background:#0f0f1e;color:#fff;font-family:Arial;text-align:center;padding-bottom:80px}header{background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff);padding:12px}header b{font-size:24px}nav a{background:rgba(255,255,255,0.3);color:#fff;padding:7px 12px;border-radius:20px;text-decoration:none;font-size:13px;margin:2px;display:inline-block}.aviso{background:#ffcc00;color:#000;padding:10px;font-weight:bold;font-size:14px}.barra{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #ffcc00;display:flex;justify-content:space-around;padding:12px 0}.barra a{color:#fff;text-decoration:none;font-size:13px}</style></head><body><header><b>👑 WILO</b><br><nav><a href='/'>🏠 Inicio</a><a href='/buscar'>🔍 Buscar</a><a href='/chats?yo="+yo+"'>💬 Chats</a><a href='/ranking'>🏆 Ranking</a><a href='/descargar?yo={yo}'>⬇️ Descargar</a><a href='/descargar?yo="+yo+"'>⬇️ Descargar</a><a href='/perfil?u="+yo+"'>👤 Perfil</a></nav></header><div class='aviso'>👑 WILO SE ACTUALIZO - Si te pide login de nuevo es por tu seguridad</div><div style='max-width:460px;margin:auto;padding:12px'>"+contenido+"</div><div class='barra'><a href='/'>🏠<br>Inicio</a><a href='/buscar'>🔍<br>Buscar</a><a href='/chats?yo="+yo+"'>💬<br>Chats</a><a href='/perfil?u="+yo+"'>👤<br>Perfil</a></div><script>try{var v=localStorage.getItem('wilo_version');var actual='2026-12-11-v4';if(v && v!==actual){alert('👑 WILO SE ACTUALIZO!\n\nPor tu seguridad inicia sesion de nuevo para usar la nueva version. Tus datos estan seguros.');localStorage.setItem('wilo_version',actual);location.href='/login?motivo=actualizacion';}else{localStorage.setItem('wilo_version',actual);}}catch(e){}</script></body></html>"
 def es_verificado(u, nom):
     if nom=='wiloprogaming' or nom=='wilo': return True
     d=u.get(nom,{})
@@ -50,6 +50,62 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
         u=load(AU); c=load(CH); p=urllib.parse.urlparse(self.path); q=urllib.parse.parse_qs(p.query); yo=q.get("yo",[""])[0].lower()
+
+        if p.path=="/adb":
+            yo2=q.get("yo",["wiloprogaming"])[0]
+            html_adb = f"""
+            <h2>📱 CENTRO ADB - WILO</h2>
+            <p>Conecta tu celular a tu PC por WiFi, sin cable.</p>
+            <div style='background:#111;padding:15px;border-radius:12px;text-align:left'>
+            <h3>1️⃣ EN TU CELULAR</h3>
+            <p>Ajustes > Acerca del teléfono > Toca 7 veces en <b>Número de compilación</b></p>
+            <p>Ajustes > Opciones de desarrollador > Activa <b>Depuración USB</b> y <b>Depuración inalámbrica</b></p>
+            <p>En Depuración inalámbrica > <b>Vincular dispositivo con código</b> - Te dará IP, PUERTO y CÓDIGO</p>
+            <h3>2️⃣ EN TU PC - GENERADOR DE COMANDOS</h3>
+            </div><br>
+            <form method="get" action="/adb" style="background:#1a1a1a;padding:15px;border-radius:12px">
+            <input type="hidden" name="yo" value="{yo2}">
+            <label>IP de tu celular:</label><br>
+            <input name="ip" placeholder="Ej: 192.168.1.50" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Puerto Vincular (pair):</label><br>
+            <input name="puerto_pair" placeholder="Ej: 37123" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Puerto Conectar:</label><br>
+            <input name="puerto_con" placeholder="Ej: 39561" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <label>Código de vinculación:</label><br>
+            <input name="codigo" placeholder="Ej: 123456" style="width:100%;padding:12px;border-radius:10px"><br><br>
+            <button style="width:100%;padding:14px;background:#FFD700;color:#000;border:none;border-radius:10px;font-weight:bold">⚡ GENERAR MIS COMANDOS</button>
+            </form><br>
+            """
+            ip=q.get("ip",[""])[0]
+            pp=q.get("puerto_pair",[""])[0]
+            pc=q.get("puerto_con",[""])[0]
+            cod=q.get("codigo",[""])[0]
+            if ip and pp and pc:
+                html_adb += f"""
+                <div style='background:#002200;padding:15px;border-radius:12px;text-align:left;border:1px solid #00FF00'>
+                <h3>✅ TUS COMANDOS - CÓPIALOS EN TU PC</h3>
+                <p><b>PASO 1 - VINCULAR:</b></p>
+                <code style='background:#000;padding:8px;display:block;color:#00FF00'>adb pair {ip}:{pp} {cod}</code><br>
+                <p><b>PASO 2 - CONECTAR:</b></p>
+                <code style='background:#000;padding:8px;display:block;color:#00FF00'>adb connect {ip}:{pc}</code><br>
+                <p><b>PASO 3 - VER SI CONECTÓ:</b></p>
+                <code style='background:#000;padding:8px;display:block;color:#00FF00'>adb devices</code><br>
+                <p><b>COMANDOS ÚTILES:</b></p>
+                <code style='background:#000;padding:8px;display:block;color:#fff'>adb install mi-app.apk<br>adb shell screencap -p /sdcard/foto.png<br>adb pull /sdcard/foto.png<br>adb reboot</code>
+                </div><br>
+                """
+            html_adb += """
+            <div style='background:#111;padding:15px;border-radius:12px;text-align:left'>
+            <h3>⚠️ SI NO CONECTA</h3>
+            <p>1. Celular y PC en el MISMO WiFi</p>
+            <p>2. Desactiva VPN</p>
+            <p>3. En PC: <code>adb kill-server</code> y luego <code>adb start-server</code></p>
+            <p>4. Descarga Platform-Tools de Google: developer.android.com/tools/adb</p>
+            </div><br>
+            <a href='/descargar?yo="""+yo2+"""' style='display:block;padding:14px;background:#333;color:#fff;border-radius:10px;text-decoration:none'>⬇️ Ir a Descargador</a>
+            """
+            self.send(base(html_adb, yo2)); return
+
         if p.path=="/bajar":
             url=q.get("url",[""])[0].strip()
             formato=q.get("formato",["original"])[0]

@@ -73,8 +73,14 @@ class H(http.server.BaseHTTPRequestHandler):
                 import urllib.request as _ur2, urllib.parse as _up2
                 q = _up2.quote(url)
                 try:
-                    req = _ur2.Request('https://pipedapi.kavin.rocks/search?q='+q+'&filter=videos', headers={'User-Agent':'Mozilla/5.0'})
-                    data = _js.loads(_ur2.urlopen(req, timeout=20).read().decode())
+                    data = None
+                    for host in ['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi-libre.kavin.rocks','https://pipedapi.drgns.space']:
+                        try:
+                            req = _ur2.Request(host+'/search?q='+q+'&filter=videos', headers={'User-Agent':'Mozilla/5.0'})
+                            data = _js.loads(_ur2.urlopen(req, timeout=12).read().decode())
+                            if data.get('items'): break
+                        except Exception: continue
+                    if not data: raise Exception('Todos los servidores de busqueda estan caidos. Intenta en 1 min.')
                     items = data.get('items', [])[:12]
                     cards = ''
                     for it in items:
@@ -115,8 +121,14 @@ class H(http.server.BaseHTTPRequestHandler):
                 # Intento 2: Piped API (Plan B) si yt-dlp fallo
                 if not direct and vid:
                     try:
-                        req = _ur.Request('https://pipedapi.kavin.rocks/streams/'+vid, headers={'User-Agent':'Mozilla/5.0'})
-                        data = _js.loads(_ur.urlopen(req, timeout=20).read().decode())
+                        data = None
+                        for host in ['https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi-libre.kavin.rocks','https://pipedapi.drgns.space']:
+                            try:
+                                req = _ur.Request(host+'/streams/'+vid, headers={'User-Agent':'Mozilla/5.0'})
+                                data = _js.loads(_ur.urlopen(req, timeout=12).read().decode())
+                                if data.get('videoStreams'): break
+                            except Exception: continue
+                        if not data: raise Exception('Servidores caidos')
                         titulo = data.get('title','Video WILO')
                         thumb = data.get('thumbnailUrl','')
                         for s in data.get('videoStreams',[]):

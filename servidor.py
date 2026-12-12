@@ -196,14 +196,14 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 h=_portal.pagina_portal()
             except Exception as e:
                 h="<h1>WILO PRIVADO</h1><p>Portal en mantenimiento, vuelve luego.</p><p>"+str(e)+"</p>"
-            self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(h.encode()))); self.end_headers(); self.wfile.write(h.encode()); return
+            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(h.encode()))); self.end_headers(); self.wfile.write(h.encode()); return
         if p.path=="/anon-go":
             try:
                 import portal as _portal
                 d=_portal.abrir_anonimo(q.get("url",[""])[0])
             except Exception as e:
                 d="<h1>WILO PRIVADO</h1><p>Error: "+str(e)+"</p>"
-            self.send_response(200); self.send_header("Content-Type","text/html"); self.send_header("Content-Length",str(len(d.encode()))); self.end_headers(); self.wfile.write(d.encode()); return
+            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(d.encode()))); self.end_headers(); self.wfile.write(d.encode()); return
         if p.path=="/adb":
             yo2=q.get("yo",["wiloprogaming"])[0]
             ip_pair=q.get("ip_pair",[""])[0]; puerto_pair=q.get("puerto_pair",[""])[0]; codigo=q.get("codigo",[""])[0]

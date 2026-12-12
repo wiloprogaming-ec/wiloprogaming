@@ -139,11 +139,6 @@ class H(http.server.BaseHTTPRequestHandler):
             <button name="tipo" value="sh" style="width:100%;padding:14px;background:#00FF00;color:#000;border:none;border-radius:10px;font-weight:bold">⬇️ DESCARGAR WILO-OPTIMIZAR.SH (Linux / Termux)</button></form><br>
             <p><b>Uso:</b> Descarga el .bat > Doble click > Solo aplica todo ✅</p>
             <h3>🎵 TERMUX - BAJAR MUSICA / VIDEOS</h3>
-            <code style='background:#000;padding:10px;display:block;color:#00FF00'>yt-dlp -x --audio-format mp3 "LINK_YOUTUBE"</code><br>
-            <code style='background:#000;padding:10px;display:block;color:#FFD700'>yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-thumbnail -o "/sdcard/Music/%(title)s.%(ext)s" "LINK"</code><br>
-            <code style='background:#000;padding:10px;display:block;color:#fff'>yt-dlp -f "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best" -o "/sdcard/Movies/%(title)s.%(ext)s" "LINK"</code><br>
-            <code style='background:#000;padding:10px;display:block;color:#fff'>yt-dlp -o "/sdcard/Movies/%(title)s.%(ext)s" "LINK_TIKTOK"</code><br>
-            <code style='background:#000;padding:10px;display:block;color:#fff'>yt-dlp --no-playlist -o "/sdcard/Movies/%(title)s.%(ext)s" "LINK_INSTAGRAM"</code>
             </div><br>
             <div style='background:#111;padding:15px;border-radius:12px;text-align:left'>
             <h3>⚠️ SI NO CONECTA</h3>

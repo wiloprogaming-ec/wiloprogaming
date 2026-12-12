@@ -72,14 +72,40 @@ class H(http.server.BaseHTTPRequestHandler):
                 html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:20px;font-family:Arial'><h1 style='color:#ff0000'>WILO TUBE</h1><p>Sin anuncios - Sin rastreadores</p><form action='/wilotube' method='get' style='background:#111;padding:20px;border-radius:15px;max-width:450px;margin:auto'><input name='url' required placeholder='Pega link de YouTube...' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ff0000;color:#fff;padding:12px;width:100%;border-radius:10px;font-weight:bold'>VER SIN ANUNCIOS</button></form><br><a href='/anon' style='color:#00ff88'>Volver a WILO PRIVADO</a></body></html>"
                 self.send(base(html, '')); return
             try:
-                r = _sp.run(['python3','-m','yt_dlp','-j','--no-playlist',url], capture_output=True, timeout=30)
-                info = _js.loads(r.stdout.decode())
-                direct = info.get('url','')
-                for f in info.get('formats',[]):
-                    if f.get('ext')=='mp4' and f.get('height',0)==720 and f.get('url'):
-                        direct = f['url']; break
-                titulo = info.get('title','Video WILO')
-                thumb = info.get('thumbnail','')
+                import urllib.request as _ur, re as _re
+                vid = ''
+                m = _re.search(r'(?:v=|youtu\.be/|shorts/|live/)([A-Za-z0-9_-]{11})', url)
+                if m: vid = m.group(1)
+                direct = ''; titulo = 'Video WILO'; thumb = ''
+                # Intento 1: yt-dlp con cliente Android (el que YouTube no bloquea tanto)
+                try:
+                    r = _sp.run(['python3','-m','yt_dlp','-j','--no-playlist','--extractor-args','youtube:player_client=android','--no-check-certificate',url], capture_output=True, timeout=35)
+                    if r.stdout:
+                        info = _js.loads(r.stdout.decode())
+                        direct = info.get('url','')
+                        for f in info.get('formats',[]):
+                            if f.get('ext')=='mp4' and f.get('height',0)==720 and f.get('url'):
+                                direct = f['url']; break
+                        titulo = info.get('title','Video WILO')
+                        thumb = info.get('thumbnail','')
+                except Exception as e2:
+                    pass
+                # Intento 2: Piped API (Plan B) si yt-dlp fallo
+                if not direct and vid:
+                    try:
+                        req = _ur.Request('https://pipedapi.kavin.rocks/streams/'+vid, headers={'User-Agent':'Mozilla/5.0'})
+                        data = _js.loads(_ur.urlopen(req, timeout=20).read().decode())
+                        titulo = data.get('title','Video WILO')
+                        thumb = data.get('thumbnailUrl','')
+                        for s in data.get('videoStreams',[]):
+                            if s.get('mimeType')=='video/mp4' and s.get('quality')=='720p':
+                                direct = s.get('url',''); break
+                        if not direct and data.get('videoStreams'):
+                            direct = data['videoStreams'][0].get('url','')
+                    except Exception as e3:
+                        pass
+                if not direct:
+                    raise Exception('YouTube bloqueo este video en Render. Prueba con otro link o espera 1 min y reintenta.')
                 html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO TUBE</title></head><body style='background:#000;color:#fff;text-align:center;padding:15px;font-family:Arial'><h2 style='color:#ff0000'>WILO TUBE</h2><h3>"+titulo+"</h3><video controls autoplay playsinline poster='"+thumb+"' style='width:100%;max-width:700px;border-radius:15px;background:#000' src='"+direct+"'></video><br><br><a href='/wilotube' style='background:#ff0000;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none'>Otro video</a> <a href='/anon' style='color:#00ff88'>Volver</a><p style='color:#00ff88'>Sin anuncios - Sin rastreadores</p></body></html>"
                 self.send(base(html, '')); return
             except Exception as e:

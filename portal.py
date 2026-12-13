@@ -18,6 +18,18 @@ body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(800px 400p
 .chips a{color:#ffcc00;background:rgba(255,204,0,.1);border:1px solid rgba(255,204,0,.25);padding:8px 12px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:700}
 .card{max-width:500px;margin:10px auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;text-align:left}
 .card b{color:#fff}.card p{color:#bbb;font-size:13px;line-height:1.5}
+
+/* WILO MEJORA - solo agrega, no borra */
+.caja input:focus{border-color:#00ff88!important;box-shadow:0 0 0 3px rgba(0,255,136,.25)!important}
+.caja button{box-shadow:0 8px 25px rgba(0,255,136,.35)!important;transition:transform .15s}
+.caja button:active{transform:scale(.97)}
+.grid a{transition:transform .15s}
+.grid a:active{transform:scale(.95)}
+.chips a:active{transform:scale(.93)}
+.card{transition:transform .15s}
+.card:active{transform:scale(.98)}
+.logo{animation:wiloBrillo 3s ease-in-out infinite}
+@keyframes wiloBrillo{0%,100%{filter:drop-shadow(0 0 18px rgba(0,255,136,.4))}50%{filter:drop-shadow(0 0 28px rgba(255,0,170,.5))}}
 </style>'''
 
 def pagina_portal():

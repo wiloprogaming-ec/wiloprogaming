@@ -62,6 +62,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def redir(self, loc):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
+        import html as __html
         # --- WILO TUBE SIN ANUNCIOS ---
         if self.path == '/wilotube' or self.path.startswith('/wilotube?'):
             # _up ya existe arriba, json as _js, subprocess as _sp
@@ -408,7 +409,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                     else:
                         self.send(base(f"<h2>⚠️ No se pudo con yt-dlp</h2><p>{(r.stderr.decode()[:200] if r.stderr else 'Sin yt-dlp en servidor')}</p><p>Prueba con link directo MP4/MP3</p><a href='/musica?yo={yo}'>Volver</a>", yo)); return
                 except Exception as e:
-                    self.send(base(f"<h2>⚠️ Descargador video no disponible</h2><p>{html.escape(str(e)[:200])}</p><a href='/musica?yo={yo}'>Volver</a>", yo)); return
+                    self.send(base(f"<h2>⚠️ Descargador video no disponible</h2><p>{__html.escape(str(e)[:200])}</p><a href='/musica?yo={yo}'>Volver</a>", yo)); return
             if not url.startswith("http"):
                 self.send(base("<h2>Pon una URL que empiece con http</h2>", yo)); return
             try:
@@ -420,7 +421,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 if "." not in nombre: nombre+=" .bin"
                 self.send_response(200); self.send_header("Content-Type","application/octet-stream"); self.send_header("Content-Disposition",f'attachment; filename="{nombre}"'); self.send_header("Content-Length",str(len(data))); self.end_headers(); self.wfile.write(data); return
             except Exception as e:
-                self.send(base(f"<h2>No se pudo musica</h2><p style='color:#ff6666'>{html.escape(str(e)[:200])}</p><a href='/musica?yo={yo}' style='color:#fff'>Volver</a>", yo)); return
+                self.send(base(f"<h2>No se pudo musica</h2><p style='color:#ff6666'>{__html.escape(str(e)[:200])}</p><a href='/musica?yo={yo}' style='color:#fff'>Volver</a>", yo)); return
         if p.path=="/seguir":
             import json as _j
             _yo=q.get("yo",[""])[0]
@@ -513,21 +514,21 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             ses=self.sesion()
             btn_editar=f"<a href='/editar?u={nom}' style='background:#ffcc00;color:#000;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold'>EDITAR MI PERFIL</a>" if ses==nom else f"<p style='color:#888'>🔒 Solo {nom} puede editar este perfil</p>"
             ia_limpio=ia.replace('🤖 WILO IA:','').replace('🤖 WILO IA','').replace('WILO IA:','').strip()
-            _hermoso = f"<div style='max-width:430px;margin:auto;background:linear-gradient(180deg,#1a0033,#0f0f1e);border-radius:25px;overflow:hidden;border:2px solid #ffcc00;box-shadow:0 10px 40px rgba(255,204,0,0.4)'><div style='background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff);padding:30px 10px 45px;text-align:center'><span style='font-size:22px'>✨ 👑 WILO PRO 👑 ✨</span></div><div style='margin-top:-35px;text-align:center'><div style='width:110px;height:110px;margin:auto;background:#111;border:4px solid #ffcc00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;box-shadow:0 0 25px #ffcc00'>{html.escape(d.get('avatar','😎'))}</div><h2 style='color:#fff;font-size:28px;margin:8px 0 2px'>{nombre_html(u,nom)}</h2><p style='color:#ffcc00;font-weight:bold;margin:0'>{ver}</p><p style='color:#fff;background:rgba(255,255,255,0.1);display:inline-block;padding:8px 16px;border-radius:20px;margin-top:10px'>💬 {html.escape(d.get('frase',''))}</p></div><div style='display:flex;gap:10px;padding:15px'><div style='flex:1;background:#222;border-radius:15px;padding:12px;text-align:center'><div style='font-size:24px'>🎮</div><b style='color:#fff'>{html.escape(d.get('juego',''))}</b><br><span style='color:#aaa;font-size:12px'>JUEGO</span></div><div style='flex:1;background:#222;border-radius:15px;padding:12px;text-align:center'><div style='font-size:24px'>⭐</div><b style='color:#ffcc00;font-size:20px'>Nivel {d.get('nivel',1)}</b><br><span style='color:#aaa;font-size:12px'>NIVEL</span></div><div style='flex:1;background:#222;border-radius:15px;padding:12px;text-align:center'><div style='font-size:24px'>🍬</div><b style='color:#ff66cc;font-size:20px'>{d.get('puntos',0)}</b><br><span style='color:#aaa;font-size:12px'>PUNTOS</span></div></div><div style='margin:0 15px 15px;background:linear-gradient(135deg,#2a0055,#1a1a2e);border:1px solid #7b00ff;padding:14px;border-radius:15px;text-align:left'><span style='color:#fff'>🤖 {ia_limpio}</span></div><div style='padding:0 15px 20px;text-align:center'>{extra}<div style='margin:10px 0'>{btn_editar}</div><a href='/candy?yo={nom}' style='display:block;background:linear-gradient(90deg,#ff00aa,#ff66cc);color:#fff;padding:16px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:18px;box-shadow:0 6px 20px rgba(255,0,170,0.5)'>🍬 JUGAR WILO CANDY 🍬</a><p style='color:#666;font-size:12px;margin-top:12px'>WILO - La red de los gamers 👑</p></div></div>"
+            _hermoso = f"<div style='max-width:430px;margin:auto;background:linear-gradient(180deg,#1a0033,#0f0f1e);border-radius:25px;overflow:hidden;border:2px solid #ffcc00;box-shadow:0 10px 40px rgba(255,204,0,0.4)'><div style='background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff);padding:30px 10px 45px;text-align:center'><span style='font-size:22px'>✨ 👑 WILO PRO 👑 ✨</span></div><div style='margin-top:-35px;text-align:center'><div style='width:110px;height:110px;margin:auto;background:#111;border:4px solid #ffcc00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;box-shadow:0 0 25px #ffcc00'>{__html.escape(d.get('avatar','😎'))}</div><h2 style='color:#fff;font-size:28px;margin:8px 0 2px'>{nombre_html(u,nom)}</h2><p style='color:#ffcc00;font-weight:bold;margin:0'>{ver}</p><p style='color:#fff;background:rgba(255,255,255,0.1);display:inline-block;padding:8px 16px;border-radius:20px;margin-top:10px'>💬 {__html.escape(d.get('frase',''))}</p></div><div style='display:flex;gap:10px;padding:15px'><div style='flex:1;background:#222;border-radius:15px;padding:12px;text-align:center'><div style='font-size:24px'>🎮</div><b style='color:#fff'>{__html.escape(d.get('juego',''))}</b><br><span style='color:#aaa;font-size:12px'>JUEGO</span></div><div style='flex:1;background:#222;border-radius:15px;padding:12px;text-align:center'><div style='font-size:24px'>⭐</div><b style='color:#ffcc00;font-size:20px'>Nivel {d.get('nivel',1)}</b><br><span style='color:#aaa;font-size:12px'>NIVEL</span></div><div style='flex:1;background:#222;border-radius:15px;padding:12px;text-align:center'><div style='font-size:24px'>🍬</div><b style='color:#ff66cc;font-size:20px'>{d.get('puntos',0)}</b><br><span style='color:#aaa;font-size:12px'>PUNTOS</span></div></div><div style='margin:0 15px 15px;background:linear-gradient(135deg,#2a0055,#1a1a2e);border:1px solid #7b00ff;padding:14px;border-radius:15px;text-align:left'><span style='color:#fff'>🤖 {ia_limpio}</span></div><div style='padding:0 15px 20px;text-align:center'>{extra}<div style='margin:10px 0'>{btn_editar}</div><a href='/candy?yo={nom}' style='display:block;background:linear-gradient(90deg,#ff00aa,#ff66cc);color:#fff;padding:16px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:18px;box-shadow:0 6px 20px rgba(255,0,170,0.5)'>🍬 JUGAR WILO CANDY 🍬</a><p style='color:#666;font-size:12px;margin-top:12px'>WILO - La red de los gamers 👑</p></div></div>"
             self.send(base(_hermoso, yo if yo else nom)); return
         if p.path=="/editar":
             nom=q.get("u",[""])[0].lower(); d=u.get(nom,{})
             if self.sesion()!=nom:
                 self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE EDITAR</h1><p>Inicia sesion con tu cuenta para editar tu perfil.</p><a href='/'>Ir a login</a>", yo)); return
             opts="".join([f"<label style='display:inline-block;margin:5px;background:#222;padding:10px;border-radius:10px'><input type='radio' name='avatar' value='{a}'> <span style='font-size:28px'>{a}</span></label>" for a in AVATARES])
-            self.send(base(f"<h1 style='color:#ffcc00'>✏️ EDITAR PERFIL</h1><form action='/guardar_perfil' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:380px;margin:auto'><input type='hidden' name='u' value='{nom}'><p>ELIGE TU AVATAR</p>{opts}<p>FRASE</p><input name='frase' value='{html.escape(d.get('frase',''))}' style='width:100%;padding:12px;border-radius:10px'><p>JUEGO</p><input name='juego' value='{html.escape(d.get('juego',''))}' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>GUARDAR</button></form>", nom)); return
+            self.send(base(f"<h1 style='color:#ffcc00'>✏️ EDITAR PERFIL</h1><form action='/guardar_perfil' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:380px;margin:auto'><input type='hidden' name='u' value='{nom}'><p>ELIGE TU AVATAR</p>{opts}<p>FRASE</p><input name='frase' value='{__html.escape(d.get('frase',''))}' style='width:100%;padding:12px;border-radius:10px'><p>JUEGO</p><input name='juego' value='{__html.escape(d.get('juego',''))}' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>GUARDAR</button></form>", nom)); return
         if p.path=="/buscar":
             # FILTRAR_BUSCAR_OK
             _qb=q.get("q",[""])[0].lower()
             yo=self.sesion() or yo
             def orden(x):
                 v=x[1]; return (-(1 if es_verificado(u,x[0]) else 0), -v.get("puntos",0))
-            lista="".join([f"<p>{nombre_html(u,k)} - {html.escape(v.get('juego',''))} | {v.get('puntos',0)} pts | <a href='/perfil?u={k}' style='color:#00ccff'>Ver</a> | <a href='/seguir?yo={yo}&con={k}' style='color:#ffcc00'>Seguir</a> | <a href='/chat?yo={yo}&con={k}' style='color:#00ff88'>Chatear</a></p>" for k,v in sorted([x for x in u.items() if _qb in x[0].lower()], key=orden)]) or "<p>Aún no hay usuarios.</p>"
+            lista="".join([f"<p>{nombre_html(u,k)} - {__html.escape(v.get('juego',''))} | {v.get('puntos',0)} pts | <a href='/perfil?u={k}' style='color:#00ccff'>Ver</a> | <a href='/seguir?yo={yo}&con={k}' style='color:#ffcc00'>Seguir</a> | <a href='/chat?yo={yo}&con={k}' style='color:#00ff88'>Chatear</a></p>" for k,v in sorted([x for x in u.items() if _qb in x[0].lower()], key=orden)]) or "<p>Aún no hay usuarios.</p>"
             self.send(base(f"<h1 style='color:#00ccff'>🔍 BUSCAR AMIGOS</h1><form action='/buscar' method='GET' style='max-width:400px;margin:15px auto;display:flex;gap:8px'><input name='q' value='{ _qb }' placeholder='🔍 Buscar por nombre de usuario...' style='flex:1;padding:14px;border-radius:20px;border:2px solid #ffcc00;background:#111;color:#fff;font-size:16px'><button style='background:#ffcc00;color:#000;padding:14px 20px;border:none;border-radius:20px;font-weight:bold;font-size:16px'>Buscar</button></form><p style='color:#aaa;text-align:center'>Escribe el nombre y dale Buscar - Te salen Ver | Seguir | Chatear</p><p>Los verificados ✅ salen primero</p><div style='background:#111;padding:15px;border-radius:15px;max-width:420px;margin:15px auto'>{lista}</div>", yo)); return
         if p.path=="/ranking":
             rank=sorted(u.items(), key=lambda x: -x[1].get("puntos",0))[:10]
@@ -550,12 +551,12 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 col="#ffcc00" if es_verificado(u,m['de']) else "#fff"
                 tipo=m.get('tipo','txt')
                 if tipo=='img':
-                    return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])}:</b><br><img src='{m['txt']}' style='max-width:100%;border-radius:12px'></p>"
+                    return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])}:</b><br><img src='{m['txt']}' style='max-width:100%;border-radius:12px'></p>"
                 if tipo=='video':
-                    return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])}:</b><br><video src='{m['txt']}' controls style='max-width:100%;border-radius:12px'></video></p>"
+                    return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])}:</b><br><video src='{m['txt']}' controls style='max-width:100%;border-radius:12px'></video></p>"
                 if tipo=='voz':
-                    return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])}:</b><br><audio src='{m['txt']}' controls></audio></p>"
-                return f"<p style='text-align:left'><b style='color:{col}'>{html.escape(m['de'])} {'✅' if es_verificado(u,m['de']) else ''}:</b> {html.escape(m['txt'])}</p>"
+                    return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])}:</b><br><audio src='{m['txt']}' controls></audio></p>"
+                return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])} {'✅' if es_verificado(u,m['de']) else ''}:</b> {__html.escape(m['txt'])}</p>"
             html_msgs="".join([fmt(m) for m in msgs])
             try:
                 extra_chat=open("chat_pro.html").read().replace("__YO__",yo).replace("__CON__",con)
@@ -591,12 +592,12 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             if nom not in u: u[nom]={"clave":h(clave),"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎","verificado": nom=="wiloprogaming"}; save(AU,u)
             elif u[nom].get("clave")!=h(clave): self.send(base("<h1 style='color:#ff4444;font-size:50px'>CLAVE MAL</h1><p>Esa clave no es, WILO</p><a href='/' style='background:#ffcc00;color:#000;padding:14px 30px;border-radius:12px;text-decoration:none;font-weight:bold'>VOLVER A INTENTAR</a>")); return
             token=h(nom+"|"+h(clave))
-            self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?u={nom}"); self.end_headers(); return
+            self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return
         if self.path=="/cambiar_clave":
             d=urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length",0))).decode()); nom=d.get("u",[""])[0].lower(); vieja=d.get("vieja",[""])[0]; nueva=d.get("nueva",[""])[0]; u=load(AU)
             if nom not in u: self.send(base("<h1>USUARIO NO EXISTE</h1><a href='/registro'>Crear cuenta</a>", nom)); return
             if u[nom].get("clave")!=h(vieja): self.send(base("<h1>CLAVE ACTUAL MAL</h1><p>Esa no es tu clave actual, WILO</p><a href='/cambiar_clave'>Volver a intentar</a>", nom)); return
-            u[nom]["clave"]=h(nueva); save(AU,u); token=h(nom+"|"+h(nueva)); self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?u={nom}"); self.end_headers(); return
+            u[nom]["clave"]=h(nueva); save(AU,u); token=h(nom+"|"+h(nueva)); self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return
         if self.path=="/guardar_perfil":
             nom=d.get("u",[""])[0].lower(); u=load(AU)
             if self.sesion()!=nom:

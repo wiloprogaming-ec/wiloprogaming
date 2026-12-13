@@ -78,7 +78,7 @@ class H(http.server.BaseHTTPRequestHandler):
             url = params.get('url', [''])[0]
             # --- BUSCADOR WILO TUBE ---
             if url and 'http' not in url and 'youtube' not in url and 'youtu.be' not in url:
-                import urllib.request
+                import urllib.request as _ur
                 import urllib.parse as _up2
                 q = _up2.quote(url)
                 try:

@@ -486,6 +486,24 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                     docs = data.get("response", {}).get("docs", [])
                     if not docs:
                         resultados = "<p>No encontre nada, prueba otra palabra.</p>"
+                    _mp3_map = {}
+                    try:
+                        import concurrent.futures as _cf
+                        def _gm(_doc):
+                            _i = _doc.get('identifier','')
+                            try:
+                                _r = urllib.request.Request(f'https://archive.org/metadata/{_i}?fields=files', headers={'User-Agent':'WILO/1.0'})
+                                _m = _json.loads(urllib.request.urlopen(_r, timeout=5).read().decode())
+                                for _f in _m.get('files', []):
+                                    _n = _f.get('name','')
+                                    if _n.lower().endswith('.mp3'):
+                                        return (_i, _n)
+                            except: pass
+                            return (_i, _i + '.mp3')
+                        with _cf.ThreadPoolExecutor(max_workers=12) as _ex:
+                            for _a,_b in _ex.map(_gm, docs):
+                                _mp3_map[_a] = _b
+                    except: pass
                     for d in docs:
                         _id = d.get("identifier","")
                         _tit_raw = _he.escape(d.get("title","Sin titulo")[:60])
@@ -494,9 +512,10 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                             continue
                         _tit = _tit_raw
                         _cre = _he.escape(str(d.get("creator",""))[:40])
-                        # WILO RAPIDO: no pedir metadata 1x1, usar nombre directo + cache
+                        # WILO REAL: buscar nombre real en paralelo
                         _real = _id + '.mp3'
                         _mp3 = ['x']
+                        _real = _mp3_map.get(_id, _id + '.mp3')
                         if not _mp3 and '.mp3' not in _real:
                             continue
                         _play = 'https://archive.org/download/' + _id + '/' + urllib.parse.quote(_real)

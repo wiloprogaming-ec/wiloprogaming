@@ -30,6 +30,15 @@ body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(800px 400p
 .card:active{transform:scale(.98)}
 .logo{animation:wiloBrillo 3s ease-in-out infinite}
 @keyframes wiloBrillo{0%,100%{filter:drop-shadow(0 0 18px rgba(0,255,136,.4))}50%{filter:drop-shadow(0 0 28px rgba(255,0,170,.5))}}
+
+/* WILO 18+ */
+.boton18{max-width:500px;margin:16px auto 0;background:linear-gradient(90deg,#ff0066,#7b00ff);border-radius:20px;padding:14px;text-align:center;font-weight:900;cursor:pointer;box-shadow:0 8px 25px rgba(255,0,102,.35)}
+.boton18 small{display:block;font-weight:400;font-size:11px;opacity:.8;margin-top:4px}
+.xxx-caja{max-width:500px;margin:14px auto;background:rgba(255,0,102,.08);border:1px solid rgba(255,0,102,.3);border-radius:20px;padding:16px;display:none}
+.xxx-caja input{width:100%;padding:14px;border-radius:14px;border:1px solid #333;background:#111;color:#fff}
+.xxx-caja button{width:100%;margin-top:10px;padding:14px;border:none;border-radius:14px;background:#ff0066;color:#fff;font-weight:900}
+.xxx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.xxx-grid a{background:rgba(255,255,255,.08);border-radius:12px;padding:10px;text-decoration:none;color:#fff;font-size:12px;font-weight:700}
 </style>'''
 
 def pagina_portal():

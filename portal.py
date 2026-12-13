@@ -28,14 +28,14 @@ def pagina_portal():
     if not url:
         es_busqueda=True
         q=urllib.parse.quote(texto)
-        url="https://lite.duckduckgo.com/lite/?q="+q
+        url="https://es.wikipedia.org/wiki/"+q
     try:
         req=urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0","Accept":"text/html","Accept-Language":"es-ES"})
         data=urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
     except Exception:
         q_url=urllib.parse.quote("https://www.youtube.com/results?search_query="+texto)
-        g_url=urllib.parse.quote("https://duckduckgo.com/?q="+texto)
-        d_url=urllib.parse.quote("https://lite.duckduckgo.com/lite/?q="+texto)
+        g_url=urllib.parse.quote("https://es.wikipedia.org/wiki/"+texto)
+        d_url=urllib.parse.quote("https://es.wikipedia.org/wiki/"+texto)
         a_url=urllib.parse.quote("https://archive.org/search?query="+texto)
         w_url=urllib.parse.quote("https://es.wikipedia.org/wiki/"+texto.replace(" ","_"))
         return "<html><head><meta charset='utf-8'></head><body style='background:#000;color:#fff;text-align:center;padding:30px;font-family:Arial'><h1>SUPER PRIVADO</h1><p>No se pudo cargar, pero puedes ir directo:</p><br><a href='/anon-go?q="+q_url+"' style='display:block;background:#ff0000;color:#fff;padding:14px;border-radius:15px;text-decoration:none;margin:8px'>YouTube - "+texto+"</a><a href='/anon-go?q="+w_url+"' style='display:block;background:#fff;color:#000;padding:14px;border-radius:15px;text-decoration:none;margin:8px'>Wikipedia - "+texto+"</a><br><a href='/anon' style='color:#00ff88'>Nueva busqueda</a><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}</script></body></html>"

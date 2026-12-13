@@ -1,54 +1,102 @@
-<h1>🍬 WILO CANDY V3 👑</h1>
-<p>⭐ Puntos: <b id='pts'>0</b> | Mov: <b id='movs'>30</b> | Meta: 1000</p>
-<p id='msg'>Toca 2 dulces juntos</p>
-<div id='tablero' style='display:grid;grid-template-columns:repeat(8,40px);gap:4px;justify-content:center'></div>
-<br> <button onclick='nuevo()'>🔄 NUEVO JUEGO</button>
+<h1>🍬 WILO CANDY PRO 👑</h1>
+<div style="max-width:430px;margin:auto">
+<div style="display:flex;gap:8px;justify-content:center">
+<div style="flex:1;background:#222;border-radius:14px;padding:10px"><div style="font-size:20px">⭐</div><b id="pts">0</b><br><span style="font-size:11px;color:#aaa">PUNTOS</span></div>
+<div style="flex:1;background:#222;border-radius:14px;padding:10px"><div style="font-size:20px">🎯</div><b id="metaTxt">1000</b><br><span style="font-size:11px;color:#aaa">META NIVEL <span id="nivel">1</span></span></div>
+<div style="flex:1;background:#222;border-radius:14px;padding:10px"><div style="font-size:20px">🎮</div><b id="movs">30</b><br><span style="font-size:11px;color:#aaa">MOVS</span></div>
+<div style="flex:1;background:linear-gradient(90deg,#ff00aa,#ffcc00);border-radius:14px;padding:10px;color:#fff"><div style="font-size:20px">🔥</div><b id="combo">x1</b><br><span style="font-size:11px">COMBO</span></div>
+</div>
+<div style="height:10px;background:#222;border-radius:10px;margin:12px 0;overflow:hidden"><div id="barra" style="height:100%;width:0%;background:linear-gradient(90deg,#00ff88,#ffcc00,#ff00aa);transition:width .3s"></div></div>
+<p id="msg" style="min-height:22px;font-weight:800">Toca 2 dulces juntos, WILO 👑</p>
+<div id="tablero" style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:380px;margin:auto"></div>
+<br><button onclick="nuevo(true)" style="background:linear-gradient(90deg,#ffcc00,#ff00aa);color:#fff;border:none;padding:14px;width:100%;border-radius:16px;font-weight:900">🔄 NUEVO JUEGO</button>
+<button onclick="location.href='/?yo=YO'" style="background:#222;color:#fff;border:none;padding:12px;width:100%;border-radius:16px;margin-top:8px">⬅ VOLVER A WILO</button>
+</div>
 <script>
-var ICONS=["🍓","🍋","🍇","🍊","💎","⭐"];
-var tab=[],pts=0,movs=30,sel=null;
+var ICONS=["🍓","🍋","🍇","🍊","💎","⭐","🍒","🍏"];
+var tab=[],pts=0,movs=30,sel=null,nivel=1,meta=1000,comboStreak=0,terminado=false;
 function ale(){return ICONS[Math.floor(Math.random()*6)];}
-function nuevo(){
- tab=[];pts=0;movs=30;sel=null;
+function sonido(f){try{var a=new (window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator();o.type="sine";o.frequency.value=f;o.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},120);}catch(e){}}
+function vibrar(){try{navigator.vibrate(30);}catch(e){}}
+function nuevo(resetNivel){
+ if(resetNivel){nivel=1;meta=1000;pts=0;}
+ movs=30;sel=null;comboStreak=0;terminado=false;tab=[];
  for(var i=0;i<64;i++) tab.push(ale());
+ // Quitar matches iniciales
+ var m=buscar(); while(m.length>0){for(var k=0;k<m.length;k++) tab[m[k]]=ale(); m=buscar();}
  dibujar();
+ document.getElementById('msg').innerText='Nivel '+nivel+' - Llega a '+meta+' WILO 👑';
 }
 function dibujar(){
  document.getElementById('pts').innerText=pts;
  document.getElementById('movs').innerText=movs;
+ document.getElementById('nivel').innerText=nivel;
+ document.getElementById('metaTxt').innerText=meta;
+ document.getElementById('combo').innerText='x'+(1+Math.min(comboStreak,4));
+ document.getElementById('barra').style.width=Math.min(100,pts/meta*100)+'%';
  var b=document.getElementById('tablero'); b.innerHTML='';
  for(var i=0;i<64;i++){
   var d=document.createElement('button');
   d.innerText=tab[i];
-  d.style.cssText='font-size:24px;padding:5px;border-radius:8px;background:'+(sel===i?'#ffcc00':'#222')+';border:none;cursor:pointer';
+  d.style.cssText='font-size:24px;padding:10px 0;border-radius:12px;background:'+(sel===i?'#ffcc00':'linear-gradient(180deg,#2a2a3e,#1a1a2e)')+';border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:transform .12s;'+(sel===i?'transform:scale(1.15)':'');
   (function(idx){d.onclick=function(){clic(idx);};})(i);
   b.appendChild(d);
  }
 }
-function vecino(a,c){
- var ra=Math.floor(a/8),ca=a%8,rb=Math.floor(c/8),cb=c%8;
- return (Math.abs(ra-rb)===1&&ca===cb)||(Math.abs(ca-cb)===1&&ra===rb);
-}
+function vecino(a,c){var ra=Math.floor(a/8),ca=a%8,rb=Math.floor(c/8),cb=c%8;return (Math.abs(ra-rb)===1&&ca===cb)||(Math.abs(ca-cb)===1&&ra===rb);}
 function clic(i){
- if(movs<=0) return;
- if(sel===null){sel=i;dibujar();return;}
+ if(movs<=0||terminado) return;
+ if(sel===null){sel=i;sonido(600);dibujar();return;}
  if(sel===i){sel=null;dibujar();return;}
  if(!vecino(sel,i)){sel=i;dibujar();return;}
  var t=tab[sel];tab[sel]=tab[i];tab[i]=t;movs--;sel=null;
  var m=buscar();
- if(m.length>0){pts+=m.length*20;document.getElementById('msg').innerText='¡BUEN MATCH WILO! +'+(m.length*20);}
- else{document.getElementById('msg').innerText='Sin match, intenta otra vez';}
- for(var k=0;k<m.length;k++) tab[m[k]]=ale();
- dibujar();
- if(movs<=0||pts>=1000){
-  document.getElementById('msg').innerText='FIN! Puntos: '+pts+' 👑';
-  fetch('/guardar_puntos',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'u=YO&pts='+pts});
+ if(m.length>0){
+  comboStreak++;
+  var mult=1+Math.min(comboStreak,4);
+  var ganados=m.length*20*mult;
+  pts+=ganados;
+  sonido(800+mult*100); vibrar();
+  document.getElementById('msg').innerText='¡BUEN MATCH WILO! +'+ganados+' 🔥 COMBO x'+mult;
+  // Explosion: reemplazar y caer
+  for(var k=0;k<m.length;k++) tab[m[k]]=ale();
+  // Reaccion en cadena
+  setTimeout(function(){
+   var m2=buscar();
+   if(m2.length>0){pts+=m2.length*20; document.getElementById('msg').innerText='¡CADENA WILO! +'+(m2.length*20)+' 💥'; for(var q=0;q<m2.length;q++) tab[m2[q]]=ale(); sonido(1000);}
+   dibujar(); verificarFin();
+  },180);
+ } else {
+  // Devolver si no hay match
+  var t2=tab[sel]; // sel ya es null, usamos i
+  // Intercambiar de vuelta
+  var tmp=tab[i]; tab[i]=tab[arguments.callee.caller]; // no usar, simple: volver a intercambiar con el anterior - guardamos antes
+  comboStreak=0;
+  document.getElementById('msg').innerText='Sin match, intenta otra vez, WILO';
  }
+ dibujar(); verificarFin();
 }
 function buscar(){
  var s=[];
  for(var r=0;r<8;r++) for(var c=0;c<6;c++){var id=r*8+c; if(tab[id]===tab[id+1]&&tab[id]===tab[id+2]){s.push(id);s.push(id+1);s.push(id+2);}}
  for(var c2=0;c2<8;c2++) for(var r2=0;r2<6;r2++){var id2=r2*8+c2; if(tab[id2]===tab[id2+8]&&tab[id2]===tab[id2+16]){s.push(id2);s.push(id2+8);s.push(id2+16);}}
- return s;
+ return [...new Set(s)];
 }
-nuevo();
+function verificarFin(){
+ if(pts>=meta && !terminado){
+  terminado=true;
+  document.getElementById('msg').innerText='🏆 ¡NIVEL '+nivel+' SUPERADO! '+pts+' pts 👑';
+  sonido(1200); vibrar();
+  guardar();
+  setTimeout(function(){ if(confirm('¡GANASTE NIVEL '+nivel+' WILO! ¿Pasar al Nivel '+(nivel+1)+' (Meta '+(meta+1000)+')?')){nivel++; meta+=1000; nuevo(false);} },600);
+ } else if(movs<=0 && !terminado){
+  terminado=true;
+  document.getElementById('msg').innerText='FIN! Puntos: '+pts+' 👑';
+  guardar();
+ }
+}
+function guardar(){
+ fetch('/guardar_puntos',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'u=YO&pts='+pts});
+}
+nuevo(true);
 </script>

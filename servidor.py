@@ -1,3 +1,10 @@
+import urllib.parse as _up
+import subprocess as _sp
+import json as _js
+import urllib.request as _ur
+import urllib.request as _ur2
+import html as __html
+import os as _os
 
 def inyectar_pwa(html):
     if isinstance(html, bytes):
@@ -71,7 +78,8 @@ class H(http.server.BaseHTTPRequestHandler):
             url = params.get('url', [''])[0]
             # --- BUSCADOR WILO TUBE ---
             if url and 'http' not in url and 'youtube' not in url and 'youtu.be' not in url:
-                import urllib.request as _ur2, urllib.parse as _up2
+                import urllib.request
+                import urllib.parse as _up2
                 q = _up2.quote(url)
                 try:
                     data = None

@@ -64,7 +64,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         # --- WILO TUBE SIN ANUNCIOS ---
         if self.path == '/wilotube' or self.path.startswith('/wilotube?'):
-            import urllib.parse as _up, json as _js, subprocess as _sp
+            # _up ya existe arriba, json as _js, subprocess as _sp
             qs = _up.urlparse(self.path).query
             params = _up.parse_qs(qs)
             url = params.get('url', [''])[0]
@@ -470,13 +470,14 @@ print('REVISA wilo-log.txt para ver que virus encontro')
         if p.path=="/salir":
             self.send_response(303); self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Max-Age=0"); self.send_header("Location", "/"); self.end_headers(); return
         if p.path=="/musica":
+            import html as _he
             # Buscar en Internet Archive - sin key, sin ads, sin tracker
-            import urllib.request, urllib.parse, json as _json
-            q = qs.get("q", [""])[0].strip()
+            import json as _json
+            busqueda = q.get("q", [""])[0].strip() if isinstance(q, dict) else ""
             resultados = ""
-            if q:
+            if busqueda:
                 try:
-                    url_bus = "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(f"(title:({q}) OR creator:({q})) AND mediatype:audio") + "&fl[]=identifier&fl[]=title&fl[]=creator&rows=15&page=1&output=json"
+                    url_bus = "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(f"(title:({busqueda}) OR creator:({busqueda})) AND mediatype:audio") + "&fl[]=identifier&fl[]=title&fl[]=creator&rows=15&page=1&output=json"
                     req = urllib.request.Request(url_bus, headers={"User-Agent":"WILO/1.0"})
                     data = _json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
                     docs = data.get("response", {}).get("docs", [])
@@ -484,16 +485,16 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                         resultados = "<p>No encontre nada, prueba otra palabra.</p>"
                     for d in docs:
                         _id = d.get("identifier","")
-                        _tit = html.escape(d.get("title","Sin titulo")[:60])
-                        _cre = html.escape(str(d.get("creator",""))[:40])
+                        _tit = _he.escape(d.get("title","Sin titulo")[:60])
+                        _cre = _he.escape(str(d.get("creator",""))[:40])
                         _dl = f"/bajar?yo={yo}&url=" + urllib.parse.quote(f"https://archive.org/download/{_id}/{_id}.mp3") + "&formato=original"
                         _play = f"https://archive.org/download/{_id}/{_id}.mp3"
                         resultados += f"<div style='background:#1a1a2e;padding:14px;border-radius:15px;margin-bottom:10px;text-align:left'><b>🎵 {_tit}</b><br><span style='color:#aaa;font-size:13px'>{_cre}</span><br><br><a href='{_play}' target='_blank' style='background:#00ff88;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>▶️ Escuchar</a> <a href='{_dl}' style='background:#ffcc00;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>⬇️ Descargar en WILO</a></div>"
                 except Exception as e:
-                    resultados = f"<p>Error buscando: {html.escape(str(e)[:100])}</p>"
+                    resultados = f"<p>Error buscando: {_he.escape(str(e)[:100])}</p>"
             html_musica = f"""<h1>🎵 Musica Libre MP3 Directo</h1><p>Busca y descarga directo desde WILO. Sin publicidad, sin rastreadores.</p>
-            <form action='/musica' method='GET' style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><input name='q' value='{html.escape(q)}' placeholder='Busca: jazz, lofi, clasica, rock...' required><br><br><button>🔍 BUSCAR EN WILO</button></form><br>
-            <div>{resultados if q else "<p style='color:#aaa'>Prueba buscar: <b>jazz</b>, <b>lofi</b>, <b>beethoven</b>, <b>rock</b></p>"}</div>
+            <form action='/musica' method='GET' style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><input name='q' value='{_he.escape(busqueda)}' placeholder='Busca: jazz, lofi, clasica, rock...' required><br><br><button>🔍 BUSCAR EN WILO</button></form><br>
+            <div>{resultados if busqueda else "<p style='color:#aaa'>Prueba buscar: <b>jazz</b>, <b>lofi</b>, <b>beethoven</b>, <b>rock</b></p>"}</div>
             <br><p style='font-size:12px;color:#888'>Fuente: Internet Archive - Audio libre y legal. WILO descarga el MP3 por ti.</p>
             <div style='text-align:left;display:grid;gap:10px;margin-top:15px'><a href='https://pixabay.com/music/' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>1. Pixabay Music - Sin cuenta</a><a href='https://www.jamendo.com' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>2. Jamendo</a><a href='https://freemusicarchive.org' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>3. Free Music Archive</a></div>
             """

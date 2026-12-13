@@ -478,7 +478,8 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             resultados = ""
             if busqueda:
                 try:
-                    url_bus = "https://archive.org/advancedsearch.php?q=" + urllib.parse.quote(f"(title:({busqueda}) OR creator:({busqueda})) AND mediatype:audio") + "&fl[]=identifier&fl[]=title&fl[]=creator&rows=15&page=1&output=json"
+                    busqueda_limpia = busqueda.replace('podcast','').replace('radio','').strip()
+                    url_bus = 'https://archive.org/advancedsearch.php?q=' + urllib.parse.quote('(title:(' + busqueda_limpia + ') OR creator:(' + busqueda_limpia + ')) AND mediatype:audio') + '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=downloads&rows=30&sort[]=downloads%20desc&output=json'
                     req = urllib.request.Request(url_bus, headers={"User-Agent":"WILO/1.0"})
                     data = _json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
                     docs = data.get("response", {}).get("docs", [])
@@ -486,7 +487,11 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                         resultados = "<p>No encontre nada, prueba otra palabra.</p>"
                     for d in docs:
                         _id = d.get("identifier","")
-                        _tit = _he.escape(d.get("title","Sin titulo")[:60])
+                        _tit_raw = _he.escape(d.get("title","Sin titulo")[:60])
+                        _low = _tit_raw.lower()
+                        if any(x in _low for x in ['podcast','episodio','episode','radio','entrevista','interview','programa','hablando','talk show','on air','en vivo']):
+                            continue
+                        _tit = _tit_raw
                         _cre = _he.escape(str(d.get("creator",""))[:40])
                         try:
                             import json as _js2, urllib.request as _ur2
@@ -506,7 +511,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                     resultados = f"<p>Error buscando: {_he.escape(str(e)[:100])}</p>"
             html_musica = f"""<h1>🎵 Musica Libre MP3 Directo</h1><p>Busca y descarga directo desde WILO. Sin publicidad, sin rastreadores.</p>
             <form action='/musica' method='GET' style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><input name='q' value='{_he.escape(busqueda)}' placeholder='Busca: jazz, lofi, clasica, rock...' required><br><br><button>🔍 BUSCAR EN WILO</button></form><br><div style='background:#00ff88;color:#000;padding:12px;border-radius:15px;font-weight:900;font-size:13px'>✅ SIN REGISTRO • SIN ANUNCIOS • SIN RASTREADORES<br><span style='font-weight:400'>Solo musica libre de Archive.org. Nada te sigue, nada te cobra.</span></div><br>
-            <div>{resultados if busqueda else "<p style='color:#aaa'>Prueba buscar: <b>jazz</b>, <b>lofi</b>, <b>beethoven</b>, <b>rock</b></p>"}</div>
+            <div>{resultados if busqueda else "<p style='color:#aaa'>🔥 LO QUE USAN LOS YOUTUBERS / STREAMERS:<br><a href='/musica?yo={yo}&q=lofi' style='background:#ffcc00;color:#000;padding:8px 12px;border-radius:20px;display:inline-block;margin:4px;font-weight:bold;text-decoration:none'>🎧 Lofi</a> <a href='/musica?yo={yo}&q=phonk' style='background:#ff00aa;color:#fff;padding:8px 12px;border-radius:20px;display:inline-block;margin:4px;font-weight:bold;text-decoration:none'>🔥 Phonk</a> <a href='/musica?yo={yo}&q=trap+beat' style='background:#7b00ff;color:#fff;padding:8px 12px;border-radius:20px;display:inline-block;margin:4px;font-weight:bold;text-decoration:none'>🎤 Trap Beat</a> <a href='/musica?yo={yo}&q=sound+effect' style='background:#00ff88;color:#000;padding:8px 12px;border-radius:20px;display:inline-block;margin:4px;font-weight:bold;text-decoration:none'>💥 Efectos Sonido</a> <a href='/musica?yo={yo}&q=game+sound' style='background:#00aaff;color:#fff;padding:8px 12px;border-radius:20px;display:inline-block;margin:4px;font-weight:bold;text-decoration:none'>🎮 SFX Gaming</a> <a href='/musica?yo={yo}&q=electronic+dance' style='background:#ff5500;color:#fff;padding:8px 12px;border-radius:20px;display:inline-block;margin:4px;font-weight:bold;text-decoration:none'>⚡ EDM</a><br><br>Prueba buscar: <b>jazz</b>, <b>lofi</b>, <b>beethoven</b>, <b>rock</b></p>"}</div>
             <br><p style='font-size:12px;color:#888'>Fuente: Internet Archive - Audio libre y legal. WILO descarga el MP3 por ti.</p>
             """
             self.send(base(html_musica, yo)); return

@@ -488,9 +488,20 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                         _id = d.get("identifier","")
                         _tit = _he.escape(d.get("title","Sin titulo")[:60])
                         _cre = _he.escape(str(d.get("creator",""))[:40])
-                        _dl = f"/bajar?yo={yo}&url=" + urllib.parse.quote(f"https://archive.org/download/{_id}/{_id}.mp3") + "&formato=original"
-                        _play = f"https://archive.org/download/{_id}/{_id}.mp3"
-                        resultados += f"<div style='background:#1a1a2e;padding:14px;border-radius:15px;margin-bottom:10px;text-align:left'><b>🎵 {_tit}</b><br><span style='color:#aaa;font-size:13px'>{_cre}</span><br><br><a href='{_play}' target='_blank' style='background:#00ff88;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>▶️ Escuchar</a> <a href='{_dl}' style='background:#ffcc00;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>⬇️ Descargar en WILO</a></div>"
+                        try:
+                            import json as _js2, urllib.request as _ur2
+                            _meta = _js2.loads(_ur2.urlopen('https://archive.org/metadata/' + _id, timeout=10).read().decode())
+                            _files = _meta.get('files', [])
+                            _mp3 = [f for f in _files if f.get('name','').lower().endswith('.mp3')]
+                            _real = _mp3[0].get('name') if _mp3 else (_id + '.mp3')
+                        except Exception:
+                            _real = _id + '.mp3'
+                            _mp3 = []
+                        if not _mp3 and '.mp3' not in _real:
+                            continue
+                        _play = 'https://archive.org/download/' + _id + '/' + urllib.parse.quote(_real)
+                        _dl = '/bajar?yo=' + yo + '&url=' + urllib.parse.quote(_play) + '&formato=original'
+                        resultados += f"<div style='background:#1a1a2e;padding:14px;border-radius:15px;margin-bottom:10px;text-align:left'><b>🎵 {_tit}</b><br><span style='color:#aaa;font-size:13px'>{_cre}</span><br><br><audio controls src='{_play}' style='width:100%;margin:8px 0'></audio><br><a href='{_play}' target='_blank' style='background:#00ff88;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>▶️ Escuchar</a> <a href='{_dl}' style='background:#ffcc00;color:#000;padding:8px 14px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>⬇️ Descargar en WILO</a></div>"
                 except Exception as e:
                     resultados = f"<p>Error buscando: {_he.escape(str(e)[:100])}</p>"
             html_musica = f"""<h1>🎵 Musica Libre MP3 Directo</h1><p>Busca y descarga directo desde WILO. Sin publicidad, sin rastreadores.</p>

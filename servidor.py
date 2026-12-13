@@ -505,10 +505,9 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 except Exception as e:
                     resultados = f"<p>Error buscando: {_he.escape(str(e)[:100])}</p>"
             html_musica = f"""<h1>🎵 Musica Libre MP3 Directo</h1><p>Busca y descarga directo desde WILO. Sin publicidad, sin rastreadores.</p>
-            <form action='/musica' method='GET' style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><input name='q' value='{_he.escape(busqueda)}' placeholder='Busca: jazz, lofi, clasica, rock...' required><br><br><button>🔍 BUSCAR EN WILO</button></form><br>
+            <form action='/musica' method='GET' style='background:#111;padding:15px;border-radius:15px;max-width:400px;margin:auto'><input type='hidden' name='yo' value='{yo}'><input name='q' value='{_he.escape(busqueda)}' placeholder='Busca: jazz, lofi, clasica, rock...' required><br><br><button>🔍 BUSCAR EN WILO</button></form><br><div style='background:#00ff88;color:#000;padding:12px;border-radius:15px;font-weight:900;font-size:13px'>✅ SIN REGISTRO • SIN ANUNCIOS • SIN RASTREADORES<br><span style='font-weight:400'>Solo musica libre de Archive.org. Nada te sigue, nada te cobra.</span></div><br>
             <div>{resultados if busqueda else "<p style='color:#aaa'>Prueba buscar: <b>jazz</b>, <b>lofi</b>, <b>beethoven</b>, <b>rock</b></p>"}</div>
             <br><p style='font-size:12px;color:#888'>Fuente: Internet Archive - Audio libre y legal. WILO descarga el MP3 por ti.</p>
-            <div style='text-align:left;display:grid;gap:10px;margin-top:15px'><a href='https://pixabay.com/music/' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>1. Pixabay Music - Sin cuenta</a><a href='https://www.jamendo.com' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>2. Jamendo</a><a href='https://freemusicarchive.org' target='_blank' style='display:block;background:#1a1a2e;padding:12px;border-radius:15px;color:#fff;text-decoration:none'>3. Free Music Archive</a></div>
             """
             self.send(base(html_musica, yo)); return
 

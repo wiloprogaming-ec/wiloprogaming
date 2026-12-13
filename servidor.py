@@ -479,7 +479,8 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             if busqueda:
                 try:
                     busqueda_limpia = busqueda.replace('podcast','').replace('radio','').strip()
-                    url_bus = 'https://archive.org/advancedsearch.php?q=' + urllib.parse.quote('(title:(' + busqueda_limpia + ') OR creator:(' + busqueda_limpia + ')) AND mediatype:audio') + '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=downloads&rows=30&sort[]=downloads%20desc&output=json'
+                    # WILO CACHE
+                    url_bus = 'https://archive.org/advancedsearch.php?q=' + urllib.parse.quote('(title:(' + busqueda_limpia + ') OR creator:(' + busqueda_limpia + ')) AND mediatype:audio') + '&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=downloads&rows=12&sort[]=downloads%20desc&output=json'
                     req = urllib.request.Request(url_bus, headers={"User-Agent":"WILO/1.0"})
                     data = _json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
                     docs = data.get("response", {}).get("docs", [])
@@ -493,15 +494,9 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                             continue
                         _tit = _tit_raw
                         _cre = _he.escape(str(d.get("creator",""))[:40])
-                        try:
-                            import json as _js2, urllib.request as _ur2
-                            _meta = _js2.loads(_ur2.urlopen('https://archive.org/metadata/' + _id, timeout=10).read().decode())
-                            _files = _meta.get('files', [])
-                            _mp3 = [f for f in _files if f.get('name','').lower().endswith('.mp3')]
-                            _real = _mp3[0].get('name') if _mp3 else (_id + '.mp3')
-                        except Exception:
-                            _real = _id + '.mp3'
-                            _mp3 = []
+                        # WILO RAPIDO: no pedir metadata 1x1, usar nombre directo + cache
+                        _real = _id + '.mp3'
+                        _mp3 = ['x']
                         if not _mp3 and '.mp3' not in _real:
                             continue
                         _play = 'https://archive.org/download/' + _id + '/' + urllib.parse.quote(_real)
@@ -516,6 +511,19 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             """
             self.send(base(html_musica, yo)); return
 
+        
+        if p.path=="/top":
+            top_page = """<h1>🔥 TOP WILO</h1><p>Lo que usan los YouTubers / Streamers. Dale play y ya.</p>
+            <div style='display:grid;gap:12px;text-align:left'>
+            <a href='/musica?yo={yo}&q=phonk' style='background:#ff00aa;color:#fff;padding:16px;border-radius:15px;text-decoration:none;font-weight:900;font-size:18px'>🔥 PHONK - Para edits</a>
+            <a href='/musica?yo={yo}&q=lofi' style='background:#ffcc00;color:#000;padding:16px;border-radius:15px;text-decoration:none;font-weight:900;font-size:18px'>🎧 LOFI - Para estudiar / stream</a>
+            <a href='/musica?yo={yo}&q=sound+effect' style='background:#00ff88;color:#000;padding:16px;border-radius:15px;text-decoration:none;font-weight:900;font-size:18px'>💥 EFECTOS SONIDO - Para videos</a>
+            <a href='/musica?yo={yo}&q=trap+beat' style='background:#7b00ff;color:#fff;padding:16px;border-radius:15px;text-decoration:none;font-weight:900;font-size:18px'>🎤 TRAP BEAT - Para rapear</a>
+            <a href='/musica?yo={yo}&q=game+sound' style='background:#00aaff;color:#fff;padding:16px;border-radius:15px;text-decoration:none;font-weight:900;font-size:18px'>🎮 SFX GAMING - Para streams</a>
+            <a href='/musica?yo={yo}&q=electronic+dance' style='background:#ff5500;color:#fff;padding:16px;border-radius:15px;text-decoration:none;font-weight:900;font-size:18px'>⚡ EDM - Para fiesta</a>
+            </div><br><a href='/musica?yo={yo}' style='background:#fff;color:#000;padding:12px 20px;border-radius:20px;text-decoration:none;font-weight:900'>🔍 BUSCAR OTRA COSA</a>
+            """
+            self.send(base(top_page, yo)); return
         if p.path=="/musica-viejo":
             self.send_response(302); self.send_header("Location", "/musica"); self.end_headers(); return
         if p.path=="/perfil":

@@ -33,6 +33,7 @@ JS_WILO_MEDIA += 'let recWilo=null,chunksWilo=[];async function grabarWilo(b){if
 JS_WILO_MEDIA += '</script>'
 APP_VERSION_MSG='WILO SE ACTUALIZO! Por tu seguridad inicia sesion de nuevo. Tus datos estan seguros.'
 import http.server, json, os, html, urllib.parse, hashlib, urllib.request
+LOGIN_BONITO = """<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO - Bienvenido</title></head><body style='margin:0;background:linear-gradient(180deg,#1a0033,#0f0f1e,#000);color:#fff;font-family:sans-serif;text-align:center;min-height:100vh;display:flex;align-items:center;justify-content:center'><div style='width:100%;max-width:380px;padding:20px'><div style='font-size:70px'>👑</div><h1 style='color:#ffcc00;font-size:48px;margin:5px 0;letter-spacing:3px'>WILO</h1><p style='color:#ff66cc;font-size:18px;font-weight:bold;margin:0'>WILOPROGAMING</p><h2 style='font-size:22px;margin:20px 0 5px'>👋 Bienvenido a WILO</h2><p style='color:#ccc;font-size:14px;margin:0 0 20px'>La red de los gamers<br>Entra a tu cuenta para jugar, chatear y conocer amigos</p><form action='/login' method='POST' style='background:rgba(255,255,255,0.08);padding:22px;border-radius:20px;border:1px solid #ffcc00'><p style='text-align:left;margin:0 0 5px;color:#ffcc00;font-weight:bold'>USUARIO</p><input name='usuario' required placeholder='Tu usuario' style='width:100%;padding:14px;border-radius:12px;border:none;box-sizing:border-box;font-size:16px'><p style='text-align:left;margin:15px 0 5px;color:#ffcc00;font-weight:bold'>CLAVE</p><input name='clave' type='password' required placeholder='Tu clave' style='width:100%;padding:14px;border-radius:12px;border:none;box-sizing:border-box;font-size:16px'><br><br><button style='background:linear-gradient(90deg,#ffcc00,#ff00aa);color:#000;padding:15px;width:100%;border:none;border-radius:12px;font-weight:bold;font-size:18px'>ENTRAR</button><p style='color:#aaa;font-size:12px;margin:12px 0 0'>Si no tienes cuenta, se crea sola al entrar</p></form><p style='color:#888;font-size:12px;margin-top:20px'>🍬 WILO CANDY &nbsp; ✅ Verificados &nbsp; 🤖 WILO IA</p></div></body></html>"""
 VERSION="WILOPROGAMING FINAL - WILO CANDY + IA + VERIFICADOS"
 AU="usuarios.json"; CH="chats.json"
 AVATARES=["😎","🦁","🐺","🔥","👑","🤖","👽","🦸","🐉","🎮","🍓","💎"]
@@ -95,9 +96,6 @@ def ia_consejo(u, nom):
 class H(http.server.BaseHTTPRequestHandler):
     def send(self,t):
         self.send_response(200)
-        # WILO_BORRAR_COOKIE_SERVIDOR - si es pagina de login, borrar sesion desde servidor
-        if "WILO_BORRAR_SESION_EN_LOGIN" in t:
-            self.send_header("Set-Cookie", "wilo_sesion=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly")
         self.send_header("Content-type","text/html; charset=utf-8"); self.end_headers(); self.wfile.write(inyectar_pwa(t).encode())
     def sesion(self):
         import http.cookies
@@ -736,7 +734,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             except:
                 html_candy="<h1>🍬 WILO CANDY</h1><p>No hay candy.html</p>"
             self.send(base(html_candy, yo2)); return
-        self.send(base(f"<script>document.cookie='wilo_sesion=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT'; localStorage.clear();</script><h1 style='color:#ffcc00;font-size:55px'>WP</h1>  <!-- WILO_BORRAR_SESION_EN_LOGIN --><h1>WILOPROGAMING</h1><h2>SUPER RED SOCIAL + WILO CANDY</h2><form action='/login' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto'><p>USUARIO</p><input name='usuario' required style='width:100%;padding:12px;border-radius:10px'><p>CLAVE</p><input name='clave' type='password' required style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>ENTRAR / CREAR</button></form><br><p>🍬 WILO CANDY Original | ✅ Verificados | 🤖 WILO IA | 🎵 Musica Libre por URL</p>"))
+        self.send(LOGIN_BONITO)
     def do_POST(self):
         l=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); yo=d.get("yo",[""])[0].lower()
         if self.path=="/login":

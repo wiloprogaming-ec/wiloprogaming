@@ -69,6 +69,17 @@ class H(http.server.BaseHTTPRequestHandler):
     def redir(self, loc):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
+    # --- WILO_STATIC_PATCH ---
+    import os as _os_static
+    _path_static = urllib.parse.urlparse(self.path).path
+    if _path_static in ("/m.html", "/wp_trending_v2.js", "/manifest.json", "/sw.js"):
+        _file = _path_static.lstrip("/")
+        if _os_static.path.exists(_file):
+            _data = open(_file, "rb").read()
+            _ctype = "text/html; charset=utf-8" if _file.endswith(".html") else "application/javascript; charset=utf-8" if _file.endswith(".js") else "application/json"
+            self.send_response(200); self.send_header("Content-type", _ctype); self.send_header("Cache-Control", "no-cache"); self.end_headers(); self.wfile.write(_data); return
+    # --- FIN WILO_STATIC_PATCH ---
+
         import html as __html
         # --- WILO TUBE SIN ANUNCIOS ---
         if self.path == '/wilotube' or self.path.startswith('/wilotube?'):

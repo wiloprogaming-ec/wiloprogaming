@@ -627,7 +627,22 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 if CLASE=="mio":
                     return f"<p class='mio'>{__html.escape(m.get('txt',''))}</p>"
                 return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else '' }:</b> {__html.escape(m.get('txt',''))}</p>"
-            html_msgs="".join([fmt(m) for m in msgs])
+            html_msgs=""
+        for m in msgs:
+            mid=m.get("id",0)
+            if yo in m.get("oculto_para",[]):
+                continue
+            if m.get("eliminado"):
+                html_msgs+="<p style='text-align:center;color:#888;font-style:italic'>🚫 Este mensaje fue eliminado</p>"
+                continue
+            es_mio=(m.get("de")==yo)
+            txt2=m.get("txt","")
+            editado=" <small style='color:#aaa'>(Editado ✏️)</small>" if m.get("editado") else ""
+            if es_mio:
+                html_msgs+=f"<div style='text-align:right'><p style='background:#005c4b;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block;max-width:80%'>{txt2}{editado}</p><br><form action='/editar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input name='nuevo' placeholder='Editar...' style='padding:6px;border-radius:10px;border:none;width:140px'><button style='background:#ffcc00;border:none;padding:6px 10px;border-radius:10px'>✏️</button></form> <form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='todos'><button style='background:#ff4444;color:#fff;border:none;padding:6px 10px;border-radius:10px'>🗑️ Todos</button></form></div>"
+            else:
+                html_msgs+=f"<div style='text-align:left'><p style='background:#202c33;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block;max-width:80%'>{txt2}{editado}</p><br><form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='mio'><button style='background:#555;color:#fff;border:none;padding:6px 10px;border-radius:10px'>🗑️ Para mí</button></form></div>"
+
             try:
                 extra_chat="" # WILO: sin duplicado, chat_pro.html duplicaba todo
             except:
@@ -694,7 +709,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             malas=["puta","mierda","pendejo","verga","cabron"]
             for m in malas:
                 if m in txt.lower(): txt="[Mensaje borrado por WILO IA 🤖]"
-            c=load(CH); key="-".join(sorted([yo,con])); c.setdefault(key,[]).append({"de":yo,"txt":txt}); save(CH,c)
+            c=load(CH); key="-".join(sorted([yo,con])); c.setdefault(key,[]).append({"de":yo,"txt":txt,"id":int(__import__("time").time()*1000),"editado":False}); save(CH,c)
             self.redir(f"/chat?yo={yo}&con={con}"); return
         if self.path=="/guardar_puntos":
             nom=d.get("u",[""])[0].lower();

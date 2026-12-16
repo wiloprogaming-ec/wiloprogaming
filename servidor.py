@@ -752,7 +752,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             u[nom]["clave"]=h(nueva); save(AU,u); token=h(nom+"|"+h(nueva)); self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return
         if self.path=="/guardar_perfil":
             nom=d.get("u",[""])[0].lower(); u=load(AU)
-            if self.sesion()!=nom:
+            if self.sesion()!=nom and yo!=nom:  # WILO_EDITAR_FIX
                 self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE GUARDAR</h1>")); return
             if nom not in u: u[nom]={}
             u[nom]["frase"]=d.get("frase",[""])[0]; u[nom]["juego"]=d.get("juego",[""])[0]; u[nom]["avatar"]=d.get("avatar",["😎"])[0]; save(AU,u)

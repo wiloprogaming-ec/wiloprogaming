@@ -610,22 +610,24 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 self.send(base("<h1>😅 NO PUEDES CHATEAR CONTIGO MISMO</h1><p>Este es tu propio perfil. Busca a otra persona en Buscar o Mis Chats.</p><a href='/chats?yo="+yo+"'>Ir a Mis Chats</a>", yo)); return
             con=q.get("con",[""])[0].lower(); key="-".join(sorted([yo,con])); msgs=c.get(key,[])
             def fmt(m):
-                col="#ffcc00" if es_verificado(u,m['de']) else "#fff"
+                col="#ffcc00" if es_verificado(u,m.get('de','WILO')) else "#fff"
                 tipo=m.get('tipo','txt')
                 if tipo=='img':
-                    return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])}:</b><br><img src='{m['txt']}' style='max-width:100%;border-radius:12px'></p>"
+                    return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><img src='{m.get('txt','')}' style='max-width:100%;border-radius:12px'></p>"
                 if tipo=='video':
-                    return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])}:</b><br><video src='{m['txt']}' controls style='max-width:100%;border-radius:12px'></video></p>"
+                    return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><video src='{m.get('txt','')}' controls style='max-width:100%;border-radius:12px'></video></p>"
                 if tipo=='voz':
-                    return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])}:</b><br><audio src='{m['txt']}' controls></audio></p>"
-                return f"<p style='text-align:left'><b style='color:{col}'>{__html.escape(m['de'])} {'✅' if es_verificado(u,m['de']) else ''}:</b> {__html.escape(m['txt'])}</p>"
+                    return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><audio src='{m.get('txt','')}' controls></audio></p>"
+                return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else ''}:</b> {__html.escape(m.get('txt',''))}</p>"
             html_msgs="".join([fmt(m) for m in msgs])
             try:
                 extra_chat=open("chat_pro.html").read().replace("__YO__",yo).replace("__CON__",con)
             except:
                 extra_chat="<p>Chat basico</p>"
             html_msgs=html_msgs or "<p>Sin mensajes. ¡Sé el primero!</p>"
-            self.send(base(f"<h1 style='color:#00ff88'>💬 CHAT PRIVADO</h1><p>{yo} ↔ {con}</p><div id='auto_chat_refresh' style='background:#111;max-width:400px;margin:auto;padding:15px;border-radius:15px;min-height:180px'>{html_msgs}</div><br><div style='margin:10px'><a href='/llamada?yo={yo}&con={con}&tipo=voz' style='background:#00ccff;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>📞 Llamada Voz</a> <a href='/llamada?yo={yo}&con={con}&tipo=video' style='background:#ff00aa;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>🎥 Videollamada</a></div><form action='/enviar' method='POST' enctype='multipart/form-data'><input type='file' name='foto' accept='image/*,.pdf,.zip,.mp3,.mp4' style='background:#222;color:#fff;padding:8px;border-radius:10px;width:90%'><br><br><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input name='txt' required placeholder='Escribe...' style='padding:12px;width:65%;border-radius:10px'><button style='background:#00ff88;padding:12px;border-radius:10px;font-weight:bold'>ENVIAR</button></form>{extra_chat}<script>setTimeout(function(){location.reload()},4000)</script>", yo)); return
+            _estilo_moderno = "<style>#chat-box p{margin:0;max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px}#chat-box p.mio{align-self:flex-end;background:#00a884;color:#fff}#chat-box p.otro{align-self:flex-start;background:#202c33;color:#fff}</style>"
+            _script_moderno = "<script>setInterval(function(){fetch(location.href).then(function(r){return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html'); var n=d.querySelector('#chat-box'); var v=document.querySelector('#chat-box'); if(n&&v&&n.innerHTML!==v.innerHTML){v.innerHTML=n.innerHTML; v.scrollTop=v.scrollHeight;}}).catch(function(){})},3000); var _cb=document.querySelector('#chat-box'); if(_cb)_cb.scrollTop=_cb.scrollHeight;</script>"
+            self.send(base(f"<h1 style='color:#00ff88'>💬 CHAT PRIVADO</h1><p>{yo} ↔ {con}</p><div id='chat-box' style='background:#0b141a;max-width:460px;margin:auto;padding:14px;border-radius:20px;min-height:320px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px'>{html_msgs}</div>{_estilo_moderno}<br><div style='margin:10px'><a href='/llamada?yo={yo}&con={con}&tipo=voz' style='background:#00ccff;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>📞 Llamada Voz</a> <a href='/llamada?yo={yo}&con={con}&tipo=video' style='background:#ff00aa;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;font-weight:bold'>🎥 Videollamada</a></div><form action='/enviar' method='POST' enctype='multipart/form-data'><input type='file' name='foto' accept='image/*,.pdf,.zip,.mp3,.mp4' style='background:#222;color:#fff;padding:8px;border-radius:10px;width:90%'><br><br><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input name='txt' required placeholder='Escribe...' style='padding:12px;width:65%;border-radius:10px'><button style='background:#00ff88;padding:12px;border-radius:10px;font-weight:bold'>ENVIAR</button></form>{extra_chat}{_script_moderno}", yo)); return
         if p.path=="/verificar":
             admin=q.get("admin",[""])[0].lower(); nom=q.get("u",[""])[0].lower()
             if admin=="wiloprogaming" and nom in u:

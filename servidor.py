@@ -700,6 +700,26 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 self.send("NO ERES EL DUEÑO"); return
             c=load(CH); key="-".join(sorted([yo2,con2])); c.setdefault(key,[]).append({"de":yo2,"txt":body.get("data","")[:6000000],"tipo":body.get("tipo","img")}); save(CH,c)
             self.send("OK"); return
+        if self.path=="/editar":
+            yo=d.get("yo",[""])[0].lower()
+            con=d.get("con",[""])[0].lower()
+            mid=d.get("id",[""])[0]
+            nuevo=d.get("nuevo",[""])[0][:500]
+            c=load(CH); key="-".join(sorted([yo,con]))
+            for m in c.get(key,[]):
+                if str(m.get("id"))==str(mid) and m.get("de")==yo:
+                    m["txt"]=nuevo
+                    m["editado"]=True
+            save(CH,c)
+            self.redir(f"/chat?yo={yo}&con={con}"); return
+        if self.path=="/eliminar":
+            yo=d.get("yo",[""])[0].lower()
+            con=d.get("con",[""])[0].lower()
+            mid=d.get("id",[""])[0]
+            c=load(CH); key="-".join(sorted([yo,con]))
+            c[key]=[m for m in c.get(key,[]) if str(m.get("id"))!=str(mid)]
+            save(CH,c)
+            self.redir(f"/chat?yo={yo}&con={con}"); return
         if self.path=="/enviar":
             yo=d.get("yo",[""])[0].lower();
             if self.sesion()!=yo:

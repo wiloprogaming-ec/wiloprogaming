@@ -641,7 +641,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             if self.sesion()!=nom and yo!=nom:  # WILO_EDITAR_FIX
                 self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE EDITAR</h1><p>Inicia sesion con tu cuenta para editar tu perfil.</p><a href='/perfil?yo='+yo+'&u='+yo+'>Ir a login</a>", yo)); return
             opts="".join([f"<label style='display:inline-block;margin:5px;background:#222;padding:10px;border-radius:10px'><input type='radio' name='avatar' value='{a}'> <span style='font-size:28px'>{a}</span></label>" for a in AVATARES])
-            self.send(base(f"<h1 style='color:#ffcc00'>✏️ EDITAR PERFIL</h1><form action='/guardar_perfil' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:380px;margin:auto'><input type='hidden' name='u' value='{nom}'><p>ELIGE TU AVATAR</p>{opts}<p>FRASE</p><input name='frase' value='{__html.escape(d.get('frase',''))}' style='width:100%;padding:12px;border-radius:10px'><p>JUEGO</p><input name='juego' value='{__html.escape(d.get('juego',''))}' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>GUARDAR</button></form>", nom)); return
+            self.send(base(f"<h1 style='color:#ffcc00'>✏️ EDITAR PERFIL</h1><form action='/guardar_perfil' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:380px;margin:auto'><input type='hidden' name='u' value='{nom}'><input type='hidden' name='yo' value='{nom}'><p>ELIGE TU AVATAR</p>{opts}<p>FRASE</p><input name='frase' value='{__html.escape(d.get('frase',''))}' style='width:100%;padding:12px;border-radius:10px'><p>JUEGO</p><input name='juego' value='{__html.escape(d.get('juego',''))}' style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border-radius:10px;font-weight:bold'>GUARDAR</button></form>", nom)); return
         if p.path=="/buscar":
             # FILTRAR_BUSCAR_OK
             _qb=q.get("q",[""])[0].lower()
@@ -752,7 +752,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             u[nom]["clave"]=h(nueva); save(AU,u); token=h(nom+"|"+h(nueva)); self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return
         if self.path=="/guardar_perfil":
             nom=d.get("u",[""])[0].lower(); u=load(AU)
-            if self.sesion()!=nom and yo!=nom:  # WILO_EDITAR_FIX
+            if self.sesion()!=nom and yo!=nom:  # WILO_GUARDAR_FIX
                 self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE GUARDAR</h1>")); return
             if nom not in u: u[nom]={}
             u[nom]["frase"]=d.get("frase",[""])[0]; u[nom]["juego"]=d.get("juego",[""])[0]; u[nom]["avatar"]=d.get("avatar",["😎"])[0]; save(AU,u)

@@ -628,29 +628,28 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                     return f"<p class='mio'>{__html.escape(m.get('txt',''))}</p>"
                 return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else '' }:</b> {__html.escape(m.get('txt',''))}</p>"
             html_msgs=""
-        for m in msgs:
-            mid=m.get("id",0)
-            if yo in m.get("oculto_para",[]):
-                continue
-            if m.get("eliminado"):
-                html_msgs+="<p style='text-align:center;color:#888;font-style:italic'>🚫 Este mensaje fue eliminado</p>"
-                continue
-            es_mio=(m.get("de")==yo)
-            txt2=m.get("txt","")
-            editado=" <small style='color:#aaa'>(Editado ✏️)</small>" if m.get("editado") else ""
-            if es_mio:
-                html_msgs+=f"<div style='text-align:right'><p style='background:#005c4b;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block;max-width:80%'>{txt2}{editado}</p><br><form action='/editar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input name='nuevo' placeholder='Editar...' style='padding:6px;border-radius:10px;border:none;width:140px'><button style='background:#ffcc00;border:none;padding:6px 10px;border-radius:10px'>✏️</button></form> <form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='todos'><button style='background:#ff4444;color:#fff;border:none;padding:6px 10px;border-radius:10px'>🗑️ Todos</button></form></div>"
-            else:
-                html_msgs+=f"<div style='text-align:left'><p style='background:#202c33;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block;max-width:80%'>{txt2}{editado}</p><br><form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='mio'><button style='background:#555;color:#fff;border:none;padding:6px 10px;border-radius:10px'>🗑️ Para mí</button></form></div>"
-
+            for m in msgs:
+                mid=m.get("id",0)
+                if yo in m.get("oculto_para",[]):
+                    continue
+                if m.get("eliminado"):
+                    html_msgs+="<p style='text-align:center;color:#888'>🚫 Este mensaje fue eliminado</p>"
+                    continue
+                es_mio=(m.get("de")==yo)
+                txt2=m.get("txt","")
+                editado=" <small>(Editado)</small>" if m.get("editado") else ""
+                if es_mio:
+                    html_msgs+=f"<div style='text-align:right'><p style='background:#005c4b;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block'>{txt2}{editado}</p><br><form action='/editar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input name='nuevo' placeholder='Editar...' style='padding:6px;border-radius:10px;border:none;width:140px'><button style='background:#ffcc00;border:none;padding:6px 10px;border-radius:10px'>Editar</button></form> <form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='todos'><button style='background:#ff4444;color:#fff;border:none;padding:6px 10px;border-radius:10px'>Eliminar</button></form></div>"
+                else:
+                    html_msgs+=f"<div style='text-align:left'><p style='background:#202c33;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block'>{txt2}{editado}</p><br><form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='mio'><button style='background:#555;color:#fff;border:none;padding:6px 10px;border-radius:10px'>Para mi</button></form></div>"
             try:
-                extra_chat="" # WILO: sin duplicado, chat_pro.html duplicaba todo
+                extra_chat=""
             except:
                 extra_chat="<p>Chat basico</p>"
-            html_msgs=html_msgs or "<p>Sin mensajes. ¡Sé el primero!</p>"
-            _estilo_moderno = "<style>#chat-box p{margin:0;max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px}#chat-box p.mio{align-self:flex-end;background:#00a884;color:#fff}#chat-box p.otro{align-self:flex-start;background:#202c33;color:#fff}</style>"
-            _script_moderno = "<script>setInterval(function(){fetch(location.href).then(function(r){return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html'); var n=d.querySelector('#chat-box'); var v=document.querySelector('#chat-box'); if(n&&v&&n.innerHTML!==v.innerHTML){v.innerHTML=n.innerHTML; v.scrollTop=v.scrollHeight;}}).catch(function(){})},3000); var _cb=document.querySelector('#chat-box'); if(_cb)_cb.scrollTop=_cb.scrollHeight;</script>"
-            _tiempo_real="<script>" + "let ultimoCount=document.querySelectorAll('#chat-box p').length;setInterval(async()=>{try{let r=await fetch(location.href);let h=await r.text();let d=new DOMParser().parseFromString(h,'text/html');let n=d.querySelector('#chat-box');let a=document.querySelector('#chat-box');if(n&&a&&n.innerHTML!==a.innerHTML){a.innerHTML=n.innerHTML;a.scrollTop=a.scrollHeight;let nc=document.querySelectorAll('#chat-box p').length;if(nc>ultimoCount){try{new Audio('https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2873.mp3').play();}catch(e){}}ultimoCount=nc;}}catch(e){}},2000);let cb=document.querySelector('#chat-box');if(cb)cb.scrollTop=cb.scrollHeight;" + "</script>"
+            html_msgs=html_msgs or "<p>Sin mensajes. Se el primero!</p>"
+            _estilo_moderno="<style>#chat-box p{margin:0}</style>"
+            _script_moderno="<script>setInterval(function(){fetch(location.href).then(function(r){return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');var n=d.querySelector('#chat-box');var v=document.querySelector('#chat-box');if(n&&v&&n.innerHTML!==v.innerHTML){v.innerHTML=n.innerHTML;v.scrollTop=v.scrollHeight;}})},3000);</script>"
+            _tiempo_real="<script>let cb=document.querySelector('#chat-box');if(cb)cb.scrollTop=cb.scrollHeight;</script>"
             self.send(base(f"<div style='display:flex;align-items:center;gap:12px;background:#202c33;padding:12px 14px;border-radius:20px;max-width:460px;margin:auto;text-align:left'><a href='/chats?yo={yo}' style='color:#fff;text-decoration:none;font-size:22px'>←</a><div style='width:44px;height:44px;background:linear-gradient(135deg,#ffcc00,#ff00aa);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px'>😎</div><div style='flex:1'><b style='font-size:18px'>{con} ✅</b><br><span style='color:#00ff88;font-size:12px'>🟢 En línea</span></div><a href='/perfil?yo={yo}&u={con}' style='color:#fff;text-decoration:none;font-size:20px'>👤</a></div><br><div id='chat-box' style='background:#0b141a;max-width:460px;margin:auto;padding:14px;border-radius:20px;min-height:320px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px'>{html_msgs}</div>{_estilo_moderno}<br><div style='margin:10px'><a href='/llamada?yo={yo}&con={con}&tipo=voz' style='background:#00ccff;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:bold'>📞 Llamada Voz</a> <a href='/llamada?yo={yo}&con={con}&tipo=video' style='background:#ff00aa;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;text-decoration:none;font-weight:bold'>🎥 Videollamada</a></div><form action='/enviar' method='POST' style='display:flex;gap:8px;align-items:center;max-width:460px;margin:12px auto;background:#202c33;padding:8px;border-radius:30px;position:sticky;bottom:80px'><label style='width:42px;height:42px;background:#2a3942;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px'>+<input type='file' name='foto' style='display:none'></label><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input name='txt' required placeholder='Escribe un mensaje...' style='flex:1;background:transparent;border:none;outline:none;color:#fff;padding:10px;font-size:15px'><button style='width:46px;height:46px;min-width:46px;border-radius:50%;background:#00a884;border:none;font-size:20px;cursor:pointer'>➤</button></form>{_tiempo_real}{extra_chat}{_script_moderno}", yo)); return
         if p.path=="/verificar":
             admin=q.get("admin",[""])[0].lower(); nom=q.get("u",[""])[0].lower()

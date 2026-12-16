@@ -621,7 +621,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else ''}:</b> {__html.escape(m.get('txt',''))}</p>"
             html_msgs="".join([fmt(m) for m in msgs])
             try:
-                extra_chat=open("chat_pro.html").read().replace("__YO__",yo).replace("__CON__",con)
+                extra_chat="" # WILO: sin duplicado, chat_pro.html duplicaba todo
             except:
                 extra_chat="<p>Chat basico</p>"
             html_msgs=html_msgs or "<p>Sin mensajes. ¡Sé el primero!</p>"

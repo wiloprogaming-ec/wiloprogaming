@@ -619,7 +619,9 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                     return f"<p class='{CLASE}'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><video src='{m.get('txt','')}' controls style='max-width:100%;border-radius:12px'></video></p>"
                 if tipo=='voz':
                     return f"<p class='{CLASE}'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><audio src='{m.get('txt','')}' controls></audio></p>"
-                return f"<p class='{CLASE}'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else ''}:</b> {__html.escape(m.get('txt',''))}</p>"
+                if CLASE=="mio":
+                    return f"<p class='mio'>{__html.escape(m.get('txt',''))}</p>"
+                return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else '' }:</b> {__html.escape(m.get('txt',''))}</p>"
             html_msgs="".join([fmt(m) for m in msgs])
             try:
                 extra_chat="" # WILO: sin duplicado, chat_pro.html duplicaba todo

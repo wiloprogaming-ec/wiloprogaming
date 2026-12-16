@@ -738,7 +738,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             self.send(base(html_candy, yo2)); return
         self.send(base(f"<script>document.cookie='wilo_sesion=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT'; localStorage.clear();</script><h1 style='color:#ffcc00;font-size:55px'>WP</h1>  <!-- WILO_BORRAR_SESION_EN_LOGIN --><h1>WILOPROGAMING</h1><h2>SUPER RED SOCIAL + WILO CANDY</h2><form action='/login' method='POST' style='background:#111;padding:20px;border-radius:15px;max-width:350px;margin:auto'><p>USUARIO</p><input name='usuario' required style='width:100%;padding:12px;border-radius:10px'><p>CLAVE</p><input name='clave' type='password' required style='width:100%;padding:12px;border-radius:10px'><br><br><button style='background:#ffcc00;padding:12px;width:100%;border:none;border-radius:10px;font-weight:bold'>ENTRAR / CREAR</button></form><br><p>🍬 WILO CANDY Original | ✅ Verificados | 🤖 WILO IA | 🎵 Musica Libre por URL</p>"))
     def do_POST(self):
-        l=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode())
+        l=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); yo=d.get("yo",[""])[0].lower()
         if self.path=="/login":
             nom=d.get("usuario",[""])[0].lower().strip(); clave=d.get("clave",[""])[0]; u=load(AU)
             if nom not in u: u[nom]={"clave":h(clave),"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎","verificado": nom=="wiloprogaming"}; save(AU,u)
@@ -756,7 +756,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 self.send(base("<h1>🔒 SOLO EL DUEÑO PUEDE GUARDAR</h1>")); return
             if nom not in u: u[nom]={}
             u[nom]["frase"]=d.get("frase",[""])[0]; u[nom]["juego"]=d.get("juego",[""])[0]; u[nom]["avatar"]=d.get("avatar",["😎"])[0]; save(AU,u)
-            self.redir(f"/perfil?u={nom}"); return
+            self.redir(f"/perfil?yo={nom}&u={nom}"); return
         if self.path=="/enviar_media":
             import json as _js
             l2=int(self.headers.get("Content-Length",0)); body=_js.loads(self.rfile.read(l2).decode())

@@ -1,6 +1,7 @@
 import urllib.parse as _up
 import subprocess as _sp
-import json as _js
+import json
+import hashlib as _js
 import urllib.request as _ur
 import urllib.request as _ur2
 import html as __html
@@ -69,6 +70,10 @@ class H(http.server.BaseHTTPRequestHandler):
     def redir(self, loc):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
+        pa=self.path.split('?')[0]
+        # WILO SEGURIDAD
+        if pa!=''+'/manifest.json' and any(pa.endswith(x) for x in ['.json','.txt','.py','.log','.env','.db','.sqlite']):
+            self.send_response(404); self.end_headers(); self.wfile.write(b'WILO 404'); return
         # --- WILO_STATIC_PATCH ---
         import os as _os_static
         _path_static = urllib.parse.urlparse(self.path).path

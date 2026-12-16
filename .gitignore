@@ -1,2 +1,7 @@
+usuarios.json
+wilo-log.txt
+*.log
+*.txt
 __pycache__/
-*.pyc
+servidor.py.BACKUP*
+.env

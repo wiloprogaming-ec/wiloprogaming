@@ -1,6 +1,12 @@
 import urllib.parse as _up
 import subprocess as _sp
 import json
+import os
+try:
+    from supabase import create_client
+    _SB = create_client(os.environ.get('SUPABASE_URL',''), os.environ.get('SUPABASE_KEY','')) if os.environ.get('SUPABASE_URL') else None
+except Exception:
+    _SB = None
 import hashlib as _js
 import urllib.request as _ur
 import urllib.request as _ur2
@@ -31,11 +37,38 @@ VERSION="WILOPROGAMING FINAL - WILO CANDY + IA + VERIFICADOS"
 AU="usuarios.json"; CH="chats.json"
 AVATARES=["😎","🦁","🐺","🔥","👑","🤖","👽","🦸","🐉","🎮","🍓","💎"]
 DULCES=["🍓","🍋","🍇","🍊","💎","⭐"]
+import datetime
+def limpiar_semanal():
+    try:
+        hoy = datetime.datetime.now()
+        # Solo lunes = limpieza semanal
+        if hoy.weekday() == 0 and _SB:
+            _SB.table('wilo_chats').update({'data': {}}).eq('id','chats').execute()
+            print('WILO: chats limpiados por semana')
+    except Exception as e: print('limpiar error', e)
+limpiar_semanal()
 def load(f):
-    if not os.path.exists(f): return {}
+    # Supabase primero
+    try:
+        if _SB:
+            _id = 'chats' if 'chats' in f else 'usuarios'
+            _tbl = 'wilo_chats' if 'chats' in f else 'wilo_usuarios'
+            _r = _SB.table(_tbl).select('data').eq('id', _id).execute()
+            if _r.data: return _r.data[0]['data']
+    except Exception as e: print('SB load error', e)
     try: return json.load(open(f))
     except: return {}
-def save(f,d): json.dump(d, open(f,"w"))
+    try: return json.load(open(f))
+    except: return {}
+def save(f,d):
+    try:
+        if _SB:
+            _id = 'chats' if 'chats' in f else 'usuarios'
+            _tbl = 'wilo_chats' if 'chats' in f else 'wilo_usuarios'
+            _SB.table(_tbl).upsert({'id': _id, 'data': d}).execute()
+    except Exception as e: print('SB save error', e)
+    try: json.dump(d, open(f,"w"))
+    except: pass
 def h(p): return hashlib.sha256(p.encode()).hexdigest()
 def base(contenido, yo=None):
     yo=yo or ''

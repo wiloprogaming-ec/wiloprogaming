@@ -611,14 +611,15 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             con=q.get("con",[""])[0].lower(); key="-".join(sorted([yo,con])); msgs=c.get(key,[])
             def fmt(m):
                 col="#ffcc00" if es_verificado(u,m.get('de','WILO')) else "#fff"
+                CLASE="mio" if m.get("de","")==yo else "otro"
                 tipo=m.get('tipo','txt')
                 if tipo=='img':
-                    return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><img src='{m.get('txt','')}' style='max-width:100%;border-radius:12px'></p>"
+                    return f"<p class='{CLASE}'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><img src='{m.get('txt','')}' style='max-width:100%;border-radius:12px'></p>"
                 if tipo=='video':
-                    return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><video src='{m.get('txt','')}' controls style='max-width:100%;border-radius:12px'></video></p>"
+                    return f"<p class='{CLASE}'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><video src='{m.get('txt','')}' controls style='max-width:100%;border-radius:12px'></video></p>"
                 if tipo=='voz':
-                    return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><audio src='{m.get('txt','')}' controls></audio></p>"
-                return f"<p class='otro'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else ''}:</b> {__html.escape(m.get('txt',''))}</p>"
+                    return f"<p class='{CLASE}'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))}:</b><br><audio src='{m.get('txt','')}' controls></audio></p>"
+                return f"<p class='{CLASE}'><b style='color:{col}'>{__html.escape(m.get('de','WILO'))} {'✅' if es_verificado(u,m.get('de','WILO')) else ''}:</b> {__html.escape(m.get('txt',''))}</p>"
             html_msgs="".join([fmt(m) for m in msgs])
             try:
                 extra_chat="" # WILO: sin duplicado, chat_pro.html duplicaba todo

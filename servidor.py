@@ -40,12 +40,23 @@ AVATARES=["😎","🦁","🐺","🔥","👑","🤖","👽","🦸","🐉","🎮",
 DULCES=["🍓","🍋","🍇","🍊","💎","⭐"]
 import datetime
 def limpiar_semanal():
+    # WILO: limpieza mensual inteligente - solo dia 1, solo chats viejos, NUNCA usuarios/perfil
     try:
         hoy = datetime.datetime.now()
-        # Solo lunes = limpieza semanal
-        if hoy.weekday() == 0 and _SB:
-            _SB.table('wilo_chats').update({'data': {}}).eq('id','chats').execute()
-            print('WILO: chats limpiados por semana')
+        if hoy.day != 1 or not _SB:
+            return
+        r = _SB.table('wilo_chats').select('data').eq('id','chats').execute()
+        if not r.data: return
+        datos = r.data[0]['data'] or {}
+        # Si es dict {chat: [mensajes]} deja ultimos 100 por chat. Si es lista, deja ultimos 500
+        if isinstance(datos, dict):
+            for k in list(datos.keys()):
+                if isinstance(datos[k], list) and len(datos[k]) > 100:
+                    datos[k] = datos[k][-100:]
+        elif isinstance(datos, list) and len(datos) > 500:
+            datos = datos[-500:]
+        _SB.table('wilo_chats').update({'data': datos}).eq('id','chats').execute()
+        print('WILO: chats limpiados mensual - solo viejos, perfil intacto')
     except Exception as e: print('limpiar error', e)
 limpiar_semanal()
 def load(f):

@@ -626,12 +626,12 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             self.send_response(302); self.send_header("Location", "/musica"); self.end_headers(); return
         if p.path=="/perfil":
             nom=(q.get("u",[""])[0] or yo or "").lower() or yo; d=u.get(nom,{"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎"})
-            ver="✅ VERIFICADO WILO PRO 👑" if (nom=="wiloprogaming" or es_verificado(u,nom)) else f"<a href='/pedir_verificacion?u={nom}' style='color:#00ccff'>Solicitar verificación (Eres WILO - Sigue jugando para desbloquear 👑)</a>"
+            ver="✅ VERIFICADO WILO PRO 👑" if (nom=="wiloprogaming" or es_verificado(u,nom)) else (f"<a href='/pedir_verificacion?u={nom}' style='color:#00ccff'>Solicitar verificación (Eres WILO - Sigue jugando para desbloquear 👑)</a>" if self.sesion()==nom else "")
             ia=ia_consejo(u,nom)
             extra=""
             ses_check=self.sesion()
             if ses_check=="wiloprogaming" and nom!="wiloprogaming":
-                extra=f"<br><a href='/verificar?admin=wilo&u={nom}' style='background:#ffcc00;color:#000;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold'>✅ VERIFICAR A {nom}</a>"
+                extra=f"<br><a href='/verificar?u={nom}' style='background:#ffcc00;color:#000;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold'>✅ VERIFICAR A {nom}</a>"
             ses=self.sesion()
             btn_editar=f"<a href='/editar?u={nom}&yo={nom}' style='background:#ffcc00;color:#000;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold'>EDITAR MI PERFIL</a>" if ses==nom else f"<p style='color:#888'>🔒 Solo {nom} puede editar este perfil</p>"
             ia_limpio=ia.replace('🤖 WILO IA:','').replace('🤖 WILO IA','').replace('WILO IA:','').strip()

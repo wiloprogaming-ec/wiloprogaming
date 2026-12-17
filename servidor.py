@@ -252,7 +252,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
 
         if p.path in ("/admin","/admin_ban","/admin_unban","/admin_delete"):
-            if yo != "wiloprogaming" or self.sesion() != "wiloprogaming":
+            if self.sesion() != "wiloprogaming":  # WILO SOLO YO - sesion real, no se puede falsificar con ?yo=
                 self.send(base("<h1>⛔ SOLO WILOPROGAMING</h1><p>Solo el dueño puede ver esto.</p>", yo)); return
             u = load(AU)
             target = q.get("u",[""])[0].lower().strip()

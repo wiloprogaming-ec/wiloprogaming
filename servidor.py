@@ -59,7 +59,16 @@ def limpiar_semanal():
         print('WILO: chats limpiados mensual - solo viejos, perfil intacto')
     except Exception as e: print('limpiar error', e)
 limpiar_semanal()
+_CACHE_WILO = {}
+_CACHE_TIEMPO = {}
+_ULTIMO_BACKUP_WILO = ""
+import time as _time_wilo
 def load(f):
+    # WILO CACHE: si lo leimos hace <60 seg, no gastar Supabase
+    try:
+        if f in _CACHE_WILO and _time_wilo.time() - _CACHE_TIEMPO.get(f, 0) < 60:
+            return _CACHE_WILO[f]
+    except: pass
     # WILO: Supabase primero, pero si falla NO devolver {} vacio
     try:
         if _SB:
@@ -67,6 +76,7 @@ def load(f):
             _tbl = 'wilo_chats' if 'chats' in f else 'wilo_usuarios'
             _r = _SB.table(_tbl).select('data').eq('id', _id).execute()
             if _r.data and _r.data[0].get('data'):
+                _CACHE_WILO[f] = _r.data[0]['data']; _CACHE_TIEMPO[f] = _time_wilo.time()
                 return _r.data[0]['data']
     except Exception as e: print('SB load error', e)
     try:
@@ -87,11 +97,19 @@ def save(f,d):
         if _SB:
             _id = 'chats' if 'chats' in f else 'usuarios'
             _tbl = 'wilo_chats' if 'chats' in f else 'wilo_usuarios'
-            # Copia de seguridad antes de sobrescribir
-            try: _SB.table(_tbl + '_backup').upsert({'id': _id, 'data': d}).execute()
-            except Exception as e2: print('WILO backup error (crea tabla _backup en Supabase si no existe)', e2)
+            # WILO: Backup solo 1 vez al dia, no en cada mensaje - ahorra plan free
+            global _ULTIMO_BACKUP_WILO
+            try:
+                import datetime as _dt_wilo
+                _hoy_wilo = _dt_wilo.datetime.now().strftime('%Y-%m-%d') + _id
+                if _ULTIMO_BACKUP_WILO != _hoy_wilo:
+                    _SB.table(_tbl + '_backup').upsert({'id': _id, 'data': d}).execute()
+                    _ULTIMO_BACKUP_WILO = _hoy_wilo
+                    print('WILO: backup diario hecho')
+            except Exception as e2: print('WILO backup error', e2)
             _SB.table(_tbl).upsert({'id': _id, 'data': d}).execute()
     except Exception as e: print('SB save error', e)
+    _CACHE_WILO[f] = d; _CACHE_TIEMPO[f] = _time_wilo.time()
     try: json.dump(d, open(f,"w"))
     except: pass
 def h(p): return hashlib.sha256(p.encode()).hexdigest()

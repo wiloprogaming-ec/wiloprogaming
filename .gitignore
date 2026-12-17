@@ -5,3 +5,5 @@ wilo-log.txt
 __pycache__/
 servidor.py.BACKUP*
 .env
+backup_2026-12-17/
+__pycache__/

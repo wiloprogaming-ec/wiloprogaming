@@ -251,6 +251,32 @@ class H(http.server.BaseHTTPRequestHandler):
 
 
 
+        if p.path in ("/admin","/admin_ban","/admin_unban","/admin_delete"):
+            if yo != "wiloprogaming" or self.sesion() != "wiloprogaming":
+                self.send(base("<h1>⛔ SOLO WILOPROGAMING</h1><p>Solo el dueño puede ver esto.</p>", yo)); return
+            u = load(AU)
+            target = q.get("u",[""])[0].lower().strip()
+            if p.path == "/admin_ban" and target and target != "wiloprogaming":
+                if target in u: u[target]["baneado"] = True; save(AU, u)
+                self.redir("/admin?yo=wiloprogaming"); return
+            if p.path == "/admin_unban" and target:
+                if target in u: u[target]["baneado"] = False; save(AU, u)
+                self.redir("/admin?yo=wiloprogaming"); return
+            if p.path == "/admin_delete" and target and target != "wiloprogaming":
+                if target in u: del u[target]; save(AU, u)
+                c = load(CH)
+                for k in list(c.keys()):
+                    if target in k.split("-"): del c[k]
+                save(CH, c)
+                self.redir("/admin?yo=wiloprogaming"); return
+            filas = ""
+            for nom2, d2 in sorted(u.items()):
+                ban = d2.get("baneado", False)
+                estado = "⛔ BANEADO" if ban else "✅ Activo"
+                btn_ban = f"<a href='/admin_unban?yo=wiloprogaming&u={nom2}' style='background:#00ff88;color:#000;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Desbanear</a>" if ban else f"<a href='/admin_ban?yo=wiloprogaming&u={nom2}' style='background:#ff4444;color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Banear</a>"
+                btn_del = "" if nom2 == "wiloprogaming" else f" <a href='/admin_delete?yo=wiloprogaming&u={nom2}' onclick=\"return confirm('¿Eliminar {nom2} para siempre?')\" style='background:#333;color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Eliminar</a>"
+                filas += f"<div style='background:#1a1a2e;padding:12px;border-radius:15px;margin:8px 0;text-align:left'><b>{nom2}</b> - {estado} - {d2.get('puntos',0)} pts<br><br>{btn_ban}{btn_del}</div>"
+            self.send(base(f"<h1>👑 PANEL ADMIN WILO</h1><p>Total: {len(u)} cuentas</p>" + (filas or "<p>No hay cuentas</p>"), yo)); return
         if p.path=="/wilo-optimizar":
             yo2=self.sesion()  # WILO: tu sesion, no lo de la URL, para que nadie se haga pasar por otro
             ip=q.get("ip",["192.168.1.50"])[0]; puerto=q.get("puerto",["39561"])[0]; tipo=q.get("tipo",["bat"])[0]
@@ -755,6 +781,8 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             nom=d.get("usuario",[""])[0].lower().strip(); clave=d.get("clave",[""])[0]; u=load(AU)
             if nom not in u: u[nom]={"clave":h(clave),"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎","verificado": nom=="wiloprogaming"}; save(AU,u)
             elif u[nom].get("clave")!=h(clave): self.send(base("<h1 style='color:#ff4444;font-size:50px'>CLAVE MAL</h1><p>Esa clave no es, WILO</p><a href='/perfil?yo='+yo+'&u='+yo+' style='background:#ffcc00;color:#000;padding:14px 30px;border-radius:12px;text-decoration:none;font-weight:bold'>VOLVER A INTENTAR</a>")); return
+            if u[nom].get("baneado"):
+                self.send(base("<h1 style='color:#ff4444'>⛔ CUENTA BANEADA</h1><p>Esta cuenta fue baneada por WILOPROGAMING.</p><a href='/'>Volver</a>", nom)); return
             token=h(nom+"|"+h(clave))
             self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return
         if self.path=="/cambiar_clave":

@@ -60,23 +60,36 @@ def limpiar_semanal():
     except Exception as e: print('limpiar error', e)
 limpiar_semanal()
 def load(f):
-    # Supabase primero
+    # WILO: Supabase primero, pero si falla NO devolver {} vacio
     try:
         if _SB:
             _id = 'chats' if 'chats' in f else 'usuarios'
             _tbl = 'wilo_chats' if 'chats' in f else 'wilo_usuarios'
             _r = _SB.table(_tbl).select('data').eq('id', _id).execute()
-            if _r.data: return _r.data[0]['data']
+            if _r.data and _r.data[0].get('data'):
+                return _r.data[0]['data']
     except Exception as e: print('SB load error', e)
-    try: return json.load(open(f))
-    except: return {}
-    try: return json.load(open(f))
-    except: return {}
+    try:
+        d = json.load(open(f))
+        if d: return d
+    except: pass
+    return {}
 def save(f,d):
+    # WILO ANTI-BORRADO: nunca subir {} vacio si en la nube ya habia datos
+    if not d:
+        try:
+            actual = load(f)
+            if actual:
+                print('WILO: save bloqueado - intentaba subir vacio y en nube habia datos')
+                return
+        except: pass
     try:
         if _SB:
             _id = 'chats' if 'chats' in f else 'usuarios'
             _tbl = 'wilo_chats' if 'chats' in f else 'wilo_usuarios'
+            # Copia de seguridad antes de sobrescribir
+            try: _SB.table(_tbl + '_backup').upsert({'id': _id, 'data': d}).execute()
+            except Exception as e2: print('WILO backup error (crea tabla _backup en Supabase si no existe)', e2)
             _SB.table(_tbl).upsert({'id': _id, 'data': d}).execute()
     except Exception as e: print('SB save error', e)
     try: json.dump(d, open(f,"w"))

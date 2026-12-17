@@ -273,7 +273,7 @@ class H(http.server.BaseHTTPRequestHandler):
             for nom2, d2 in sorted(u.items()):
                 ban = d2.get("baneado", False)
                 estado = "⛔ BANEADO" if ban else "✅ Activo"
-                btn_ban = f"<a href='/admin_unban?yo=wiloprogaming&u={nom2}' style='background:#00ff88;color:#000;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Desbanear</a>" if ban else f"<a href='/admin_ban?yo=wiloprogaming&u={nom2}' style='background:#ff4444;color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Banear</a>"
+                btn_ban = "👑 TU - DUEÑO" if nom2 == "wiloprogaming" else (f"<a href='/admin_unban?yo=wiloprogaming&u={nom2}' style='background:#00ff88;color:#000;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Desbanear</a>" if ban else f"<a href='/admin_ban?yo=wiloprogaming&u={nom2}' style='background:#ff4444;color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Banear</a>")
                 btn_del = "" if nom2 == "wiloprogaming" else f" <a href='/admin_delete?yo=wiloprogaming&u={nom2}' onclick=\"return confirm('¿Eliminar {nom2} para siempre?')\" style='background:#333;color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:bold'>Eliminar</a>"
                 filas += f"<div style='background:#1a1a2e;padding:12px;border-radius:15px;margin:8px 0;text-align:left'><b>{nom2}</b> - {estado} - {d2.get('puntos',0)} pts<br><br>{btn_ban}{btn_del}</div>"
             self.send(base(f"<h1>👑 PANEL ADMIN WILO</h1><p>Total: {len(u)} cuentas</p>" + (filas or "<p>No hay cuentas</p>"), yo)); return

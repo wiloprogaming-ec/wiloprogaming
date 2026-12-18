@@ -111,7 +111,7 @@ def save(f,d):
     except Exception as e: print('SB save error', e)
     _CACHE_WILO[f] = d; _CACHE_TIEMPO[f] = _time_wilo.time()
     try: json.dump(d, open(f,"w"))
-    except: pass
+    except Exception as e: print("WILO save local error", f, e)
 def h(p): return hashlib.sha256(p.encode()).hexdigest()
 def base(contenido, yo=None):
     yo=yo or ''

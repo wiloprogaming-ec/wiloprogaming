@@ -157,6 +157,22 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
         pa=self.path.split('?')[0]
+
+        # WILO_RESET_INICIO - BORRAR DESPUES DE USAR
+        if pa == '/reset_wilo_TU_SECRETO':
+            import urllib.parse as _upr
+            _q = _upr.parse_qs(_upr.urlparse(self.path).query)
+            _nueva = _q.get('nueva', [''])[0]
+            if _nueva:
+                _u = load(AU)
+                _u['wiloprogaming'] = _u.get('wiloprogaming', {"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎","verificado":True})
+                _u['wiloprogaming']['clave'] = h(_nueva)
+                _u['wiloprogaming']['verificado'] = True
+                save(AU, _u)
+                self.send_response(200); self.end_headers(); self.wfile.write(b'WILO RESET OK'); return
+            self.send_response(200); self.end_headers(); self.wfile.write(b'WILO FALTA NUEVA'); return
+        # WILO_RESET_FIN
+
         # WILO SEGURIDAD
         if pa!=''+'/manifest.json' and any(pa.endswith(x) for x in ['.json','.txt','.py','.log','.env','.db','.sqlite']):
             self.send_response(404); self.end_headers(); self.wfile.write(b'WILO 404'); return

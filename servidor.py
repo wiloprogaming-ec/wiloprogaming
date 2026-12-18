@@ -33,7 +33,7 @@ JS_WILO_MEDIA += 'let recWilo=null,chunksWilo=[];async function grabarWilo(b){if
 JS_WILO_MEDIA += '</script>'
 APP_VERSION_MSG=''
 import http.server, json, os, html, urllib.parse, hashlib, urllib.request
-LOGIN_BONITO = """<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO - Bienvenido</title></head><body style='margin:0;background:linear-gradient(180deg,#1a0033,#0f0f1e,#000);color:#fff;font-family:sans-serif;text-align:center;min-height:100vh;display:flex;align-items:center;justify-content:center'><div style='width:100%;max-width:380px;padding:20px'><div style='font-size:70px'>👑</div><h1 style='color:#ffcc00;font-size:48px;margin:5px 0;letter-spacing:3px'>WILO</h1><p style='color:#ff66cc;font-size:18px;font-weight:bold;margin:0'>WILOPROGAMING</p><h2 style='font-size:22px;margin:20px 0 5px'>👋 Bienvenido a WILO</h2><p style='color:#ccc;font-size:14px;margin:0 0 20px'>La red de los gamers<br>Entra a tu cuenta para jugar, chatear y conocer amigos</p><form action='/login' method='POST' style='background:rgba(255,255,255,0.08);padding:22px;border-radius:20px;border:1px solid #ffcc00'><p style='text-align:left;margin:0 0 5px;color:#ffcc00;font-weight:bold'>USUARIO</p><input name='usuario' required placeholder='Tu usuario' style='width:100%;padding:14px;border-radius:12px;border:none;box-sizing:border-box;font-size:16px'><p style='text-align:left;margin:15px 0 5px;color:#ffcc00;font-weight:bold'>CLAVE</p><input name='clave' type='password' required placeholder='Tu clave' style='width:100%;padding:14px;border-radius:12px;border:none;box-sizing:border-box;font-size:16px'><br><br><button style='background:linear-gradient(90deg,#ffcc00,#ff00aa);color:#000;padding:15px;width:100%;border:none;border-radius:12px;font-weight:bold;font-size:18px'>ENTRAR</button><p style='color:#aaa;font-size:12px;margin:12px 0 0'>Si no tienes cuenta, se crea sola al entrar</p></form></div><script src='/wp_trading_v3.js?v=20261218PRO3'></script></body></html>"""
+LOGIN_BONITO = """<!DOCTYPE html><html><head><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#ffcc00"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO - Bienvenido</title></head><body style='margin:0;background:linear-gradient(180deg,#1a0033,#0f0f1e,#000);color:#fff;font-family:sans-serif;text-align:center;min-height:100vh;display:flex;align-items:center;justify-content:center'><div style='width:100%;max-width:380px;padding:20px'><div style='font-size:70px'>👑</div><h1 style='color:#ffcc00;font-size:48px;margin:5px 0;letter-spacing:3px'>WILO</h1><p style='color:#ff66cc;font-size:18px;font-weight:bold;margin:0'>WILOPROGAMING</p><h2 style='font-size:22px;margin:20px 0 5px'>👋 Bienvenido a WILO</h2><p style='color:#ccc;font-size:14px;margin:0 0 20px'>La red de los gamers<br>Entra a tu cuenta para jugar, chatear y conocer amigos</p><form action='/login' method='POST' style='background:rgba(255,255,255,0.08);padding:22px;border-radius:20px;border:1px solid #ffcc00'><p style='text-align:left;margin:0 0 5px;color:#ffcc00;font-weight:bold'>USUARIO</p><input name='usuario' required placeholder='Tu usuario' style='width:100%;padding:14px;border-radius:12px;border:none;box-sizing:border-box;font-size:16px'><p style='text-align:left;margin:15px 0 5px;color:#ffcc00;font-weight:bold'>CLAVE</p><input name='clave' type='password' required placeholder='Tu clave' style='width:100%;padding:14px;border-radius:12px;border:none;box-sizing:border-box;font-size:16px'><br><br><button style='background:linear-gradient(90deg,#ffcc00,#ff00aa);color:#000;padding:15px;width:100%;border:none;border-radius:12px;font-weight:bold;font-size:18px'>ENTRAR</button><p style='color:#aaa;font-size:12px;margin:12px 0 0'>Si no tienes cuenta, se crea sola al entrar</p></form></div><script src='/wp_trading_v3.js?v=20261218PRO3'></script></body></html>"""
 VERSION="WILOPROGAMING FINAL - WILO CANDY + IA + VERIFICADOS"
 AU="usuarios.json"; CH="chats.json"
 AVATARES=["😎","🦁","🐺","🔥","👑","🤖","👽","🦸","🐉","🎮","🍓","💎"]
@@ -157,6 +157,16 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
         pa=self.path.split('?')[0]
+
+        # WILO_PWA_INICIO
+        if pa == '/manifest.json':
+            self.send_response(200); self.send_header('Content-Type','application/manifest+json'); self.end_headers()
+            self.wfile.write(b'{"name":"WILOPROGAMING","short_name":"WILO","start_url":"/","display":"standalone","background_color":"#000000","theme_color":"#ffcc00","icons":[{"src":"https://wiloprogaming-1.onrender.com/icon.png","sizes":"512x512","type":"image/png"}]}'); return
+        if pa == '/sw.js':
+            self.send_response(200); self.send_header('Content-Type','application/javascript'); self.end_headers()
+            self.wfile.write(b"self.addEventListener('fetch',e=>{});"); return
+        # WILO_PWA_FIN
+
 
         # WILO_SYNC_INICIO
         if pa == '/wilo_sync_TU_SECRETO':
@@ -835,7 +845,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             try:
                 html_candy=open("candy.html").read().replace("YO", yo2)
             except:
-                html_candy="<h1>🍬 WILO CANDY</h1><p>No hay candy.html</p>"
+                html_candy="<h1>🍬 WILO CANDY<br><br><button id="WILO_INSTALAR" onclick="WILOinstalar()" style="background:#ffcc00;color:#000;padding:12px 20px;border:none;border-radius:20px;font-weight:bold;font-size:15px">📥 INSTALAR APP WILO</button><script>let WILOdeferred=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();WILOdeferred=e;});function WILOinstalar(){if(WILOdeferred){WILOdeferred.prompt();}else{alert("En Chrome dale a los 3 puntitos > Instalar app / Agregar a pantalla principal WILO");}}if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script><br><br></h1><p>No hay candy.html</p>"
             self.send(base(html_candy, yo2)); return
         self.send(LOGIN_BONITO)
     def do_POST(self):

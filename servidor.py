@@ -163,7 +163,7 @@ class H(http.server.BaseHTTPRequestHandler):
         # --- WILO_STATIC_PATCH ---
         import os as _os_static
         _path_static = urllib.parse.urlparse(self.path).path
-        if _path_static in ("/m.html", "/wp_trending_v2.js", "/manifest.json", "/sw.js"):
+        if _path_static in ("/m.html", "/wp_trending_v2.js", "/wp_trading_v3.js", "/manifest.json", "/sw.js"):
             _file = _path_static.lstrip("/")
             if _os_static.path.exists(_file):
                 _data = open(_file, "rb").read()
@@ -275,7 +275,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
         u=load(AU); c=load(CH); p=urllib.parse.urlparse(self.path); q=urllib.parse.parse_qs(p.query); yo=q.get("yo",[""])[0].lower()
         # WILO_PUERTA_LOGIN - sin login no entra a nada
-        _libres = ['/', '/login', '/registro', '/manifest.json', '/favicon.ico', '/wp_trading_v2.js', '/wp_trending_v2.js', '/sw.js', '/icono-192.png', '/icono-512.png']
+        _libres = ['/', '/login', '/registro', '/manifest.json', '/favicon.ico', '/wp_trading_v2.js', '/wp_trading_v3.js', '/wp_trending_v2.js', '/wp_trading_v3.js', '/sw.js', '/icono-192.png', '/icono-512.png']
         _ses = self.sesion() if hasattr(self, 'sesion') else None
         if p.path not in _libres and not _ses and not yo:
             self.send_response(303); self.send_header("Location", "/"); self.end_headers(); return

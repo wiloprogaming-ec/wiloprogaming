@@ -575,7 +575,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             _yo=q.get("yo",[""])[0]
             _con=q.get("con",[""])[0]
             try:
-                _u=_j.load(open("usuarios.json"))
+                _u=load(AU)
             except:
                 _u={}
             if _yo in _u and _con in _u:
@@ -585,7 +585,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 _u[_con].setdefault("seguidores",[])
                 if _yo not in _u[_con]["seguidores"]:
                     _u[_con]["seguidores"].append(_yo)
-                _j.dump(_u, open("usuarios.json","w"), indent=2, ensure_ascii=False)
+                save(AU,_u)
             self.send_response(303)
             self.send_header("Location", "/buscar?yo="+_yo)
             self.end_headers()
@@ -594,7 +594,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             import json as _j
             _yo=q.get("yo",[""])[0] or self.sesion() or ""
             _q=q.get("q",[""])[0].lower()
-            try: _u=_j.load(open("usuarios.json"))
+            try: _u=load(AU)
             except: _u={}
             _d=_u.get(_yo,{})
             _sig=_d.get("siguiendo",[])
@@ -603,7 +603,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             _f=lambda L: [x for x in L if _q in x.lower()] if _q else L
             _av=lambda x: _u.get(x,{}).get("avatar","😎")
             _chats={}
-            try: _chats=_j.load(open("chats.json"))
+            try: _chats=load(CH)
             except: _chats={}
             def _nr(x):
                 n=0

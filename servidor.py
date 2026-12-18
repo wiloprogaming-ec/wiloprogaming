@@ -602,7 +602,21 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             _todos=[k for k in _u.keys() if k!=_yo]
             _f=lambda L: [x for x in L if _q in x.lower()] if _q else L
             _av=lambda x: _u.get(x,{}).get("avatar","😎")
-            _card=lambda x, btn: "<div style='background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #ffcc00;border-radius:18px;padding:14px;margin:10px auto;max-width:420px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 25px rgba(255,204,0,0.25)'><div style='font-size:38px'>"+_av(x)+"</div><div style='flex:1;text-align:left'><b style='color:#fff;font-size:18px'>"+x+"</b><br><span style='color:#00ff88;font-size:13px'>● En linea</span></div>"+btn+"</div>"
+            _chats={}
+            try: _chats=_j.load(open("chats.json"))
+            except: _chats={}
+            def _nr(x):
+                n=0
+                for _k,_v in _chats.items():
+                    if _yo in _k and x in _k:
+                        for _m in _v:
+                            if _m.get("de")==x and not _m.get("visto"): n+=1
+                return n
+            def _badge(x):
+                n=_nr(x)
+                if not n: return ""
+                return "<span style='background:linear-gradient(135deg,#ff0040,#ff00aa);color:#fff;min-width:26px;height:26px;padding:2px 7px;border-radius:20px;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 12px #ff0040;animation:pulseW 1s infinite'>"+str(n)+"</span><style>@keyframes pulseW{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}</style>"
+            _card=lambda x, btn: "<div style='background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #ffcc00;border-radius:18px;padding:14px;margin:10px auto;max-width:420px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 25px rgba(255,204,0,0.25)'><div style='font-size:38px'>"+_av(x)+"</div><div style='flex:1;text-align:left'><b style='color:#fff;font-size:18px'>"+x+"</b><br><span style='color:#00ff88;font-size:13px'>● En linea</span></div>"+_badge(x)+btn+"</div>"
             _b=lambda x: "<a href='/chat?yo="+_yo+"&con="+x+"' style='background:linear-gradient(90deg,#ffcc00,#ff9900);color:#000;padding:10px 18px;border-radius:20px;text-decoration:none;font-weight:bold;box-shadow:0 4px 15px rgba(255,204,0,0.5)'>💬 Chatear</a>"
             _s1="".join([_card(x, _b(x)) for x in _f(_sig)]) or "<p style='color:#aaa'>Aun no sigues a nadie. Busca y dale Seguir.</p>"
             _s2="".join([_card(x, _b(x)) for x in _f(_seg)]) or "<p style='color:#aaa'>Nadie te sigue aun.</p>"

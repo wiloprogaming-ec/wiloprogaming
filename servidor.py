@@ -749,6 +749,11 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             if _yo==_con:
                 self.send(base("<h1>😅 NO PUEDES CHATEAR CONTIGO MISMO</h1><p>Este es tu propio perfil. Busca a otra persona en Buscar o Mis Chats.</p><a href='/chats?yo="+yo+"'>Ir a Mis Chats</a>", yo)); return
             con=q.get("con",[""])[0].lower(); key="-".join(sorted([yo,con])); msgs=c.get(key,[])
+            _cambio=False
+            for _m in msgs:
+                if _m.get("de")!=yo and not _m.get("visto"):
+                    _m["visto"]=True; _cambio=True
+            if _cambio: save(CH,c)
             def fmt(m):
                 col="#ffcc00" if es_verificado(u,m.get('de','WILO')) else "#fff"
                 CLASE="mio" if m.get("de","")==yo else "otro"
@@ -773,8 +778,9 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 es_mio=(m.get("de")==yo)
                 txt2=m.get("txt","")
                 editado=" <small>(Editado)</small>" if m.get("editado") else ""
+                visto_txt=" <small style='color:#53bdeb'>✓✓</small>" if m.get("visto") else " <small style='color:#aaa'>✓✓</small>"
                 if es_mio:
-                    html_msgs+=f"<div style='text-align:right'><p style='background:#005c4b;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block'>{txt2}{editado}</p><br><form action='/editar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input name='nuevo' placeholder='Editar...' style='padding:6px;border-radius:10px;border:none;width:140px'><button style='width:auto!important;background:#ffcc00;border:none;padding:6px 10px!important;border-radius:10px;font-size:12px'>Editar</button></form> <form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='todos'><button style='width:auto!important;background:#ff4444;color:#fff;border:none;padding:6px 10px!important;border-radius:10px;font-size:12px'>Eliminar</button></form></div>"
+                    html_msgs+=f"<div style='text-align:right'><p style='background:#005c4b;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block'>{txt2}{editado}{visto_txt}</p><br><form action='/editar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input name='nuevo' placeholder='Editar...' style='padding:6px;border-radius:10px;border:none;width:140px'><button style='width:auto!important;background:#ffcc00;border:none;padding:6px 10px!important;border-radius:10px;font-size:12px'>Editar</button></form> <form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='todos'><button style='width:auto!important;background:#ff4444;color:#fff;border:none;padding:6px 10px!important;border-radius:10px;font-size:12px'>Eliminar</button></form></div>"
                 else:
                     html_msgs+=f"<div style='text-align:left'><p style='background:#202c33;color:#fff;padding:8px 12px;border-radius:12px;display:inline-block'>{txt2}{editado}</p><br><form action='/eliminar' method='POST' style='display:inline'><input type='hidden' name='yo' value='{yo}'><input type='hidden' name='con' value='{con}'><input type='hidden' name='id' value='{mid}'><input type='hidden' name='modo' value='mio'><button style='width:auto!important;background:#555;color:#fff;border:none;padding:6px 10px!important;border-radius:10px;font-size:12px'>Para mi</button></form></div>"
             try:
@@ -869,7 +875,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             _ult=c[key][-1] if c[key] else None
             _ahora=int(__import__("time").time()*1000)
             if not (_ult and _ult.get("de")==yo and _ult.get("txt")==txt and (_ahora-_ult.get("id",0))<3000):
-                c[key].append({"de":yo,"txt":txt,"id":_ahora,"editado":False}); save(CH,c)
+                c[key].append({"de":yo,"txt":txt,"id":_ahora,"editado":False,"visto":False}); save(CH,c)
             self.redir(f"/chat?yo={yo}&con={con}"); return
         if self.path=="/guardar_puntos":
             nom=d.get("u",[""])[0].lower();

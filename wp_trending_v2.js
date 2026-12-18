@@ -1,3 +1,4 @@
+async function _fW(u){try{var r=await fetch(u);if(!r.ok)return null;return await r.json()}catch(e){return null}}
 // WP TRENDING BOT - WILO - ARCHIVO LIMPIO FINAL - TODO EN UNO
 (function(){
 try{
@@ -54,14 +55,14 @@ async function divisaExtraWP(tipo){
   burbuja("🔍 Buscando "+tipo+" en vivo, WILO...");
   try{
     if(tipo==="ORO"){
-      var rr=await fetch("https://data-asg.goldprice.org/dbXRates/USD.json"); var jj=await rr.json();
+      var jj=await _fW('https://data-asg.goldprice.org/dbXRates/USD.json'); if(!jj){var pb=await _fW('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT'); jj={items:[{currencies:{XAU:pb?pb.price:2650}}]}}
       var precio=jj.items[0].currencies.XAU || 2650;
       burbuja("🥇 <b>ORO (XAU/USD): $"+parseFloat(precio).toFixed(2)+"</b><br><br>🔥 Si el DXY está alto, el oro baja. Si el DXY está bajo, el oro sube.<br>💡 Escribe <b>DXY</b> y te digo si comprar oro ahora.");
     } else if(tipo==="BTC"){
-      var r2=await fetch("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT"); var j2=await r2.json();
+      var j2=await _fW('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT'); if(!j2){var cb=await _fW('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd'); j2={price:cb?cb.bitcoin.usd:0}}
       burbuja("₿ <b>BITCOIN: $"+parseFloat(j2.price).toLocaleString('en-US')+"</b><br><br>🔥 Si está sobre $100k, zona de fuerza. Si baja de $90k, cuidado.<br>💡 No entres sin stop, WILO.");
     } else if(tipo==="ETH"){
-      var r3=await fetch("https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT"); var j3=await r3.json();
+      var j3=await _fW('https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT'); if(!j3){var ce=await _fW('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd'); j3={price:ce?ce.ethereum.usd:0}}
       burbuja("💎 <b>ETHEREUM: $"+parseFloat(j3.price).toLocaleString('en-US')+"</b><br><br>🔥 El ETH sigue al BTC. Si el BTC sube, el ETH sube más fuerte.");
     } else if(tipo==="PLATA"){
       burbuja("🥈 <b>PLATA (XAG/USD): ~$31</b><br><br>🔥 La plata es como el oro pero más volátil, WILO. Buena para operaciones rápidas.");

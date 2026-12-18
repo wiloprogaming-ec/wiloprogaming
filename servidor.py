@@ -158,6 +158,15 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         pa=self.path.split('?')[0]
 
+        # WILO_SYNC_INICIO
+        if pa == '/wilo_sync_TU_SECRETO':
+            _u = load(AU); _c = load(CH)
+            save(AU, _u); save(CH, _c)
+            self.send_response(200); self.end_headers()
+            self.wfile.write(f'WILO SYNC OK SB={_SB is not None} usuarios={len(_u)} chats={len(_c)}'.encode()); return
+        # WILO_SYNC_FIN
+
+
 
         # WILO SEGURIDAD
         if pa!=''+'/manifest.json' and any(pa.endswith(x) for x in ['.json','.txt','.py','.log','.env','.db','.sqlite']):

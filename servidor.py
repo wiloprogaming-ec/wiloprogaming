@@ -845,7 +845,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             try:
                 html_candy=open("candy.html").read().replace("YO", yo2)
             except:
-                html_candy="<h1>🍬 WILO CANDY<br><br><button id="WILO_INSTALAR" onclick="WILOinstalar()" style="background:#ffcc00;color:#000;padding:12px 20px;border:none;border-radius:20px;font-weight:bold;font-size:15px">📥 INSTALAR APP WILO</button><script>let WILOdeferred=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();WILOdeferred=e;});function WILOinstalar(){if(WILOdeferred){WILOdeferred.prompt();}else{alert("En Chrome dale a los 3 puntitos > Instalar app / Agregar a pantalla principal WILO");}}if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script><br><br></h1><p>No hay candy.html</p>"
+                html_candy="<h1>🍬 WILO CANDY<br><br><button id='WILO_INSTALAR' onclick='WILOinstalar()' style='background:#ffcc00;color:#000;padding:12px 20px;border:none;border-radius:20px;font-weight:bold;font-size:15px'>📥 INSTALAR APP WILO</button><script>let WILOdeferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();WILOdeferred=e;});function WILOinstalar(){if(WILOdeferred){WILOdeferred.prompt();}else{alert('En Chrome dale a los 3 puntitos > Instalar app WILO');}}if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}</script><br><br></h1><p>No hay candy.html</p>"
             self.send(base(html_candy, yo2)); return
         self.send(LOGIN_BONITO)
     def do_POST(self):

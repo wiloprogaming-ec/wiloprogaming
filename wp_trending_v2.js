@@ -81,7 +81,17 @@ async function calendarioWP(){
     if(dxy>105){ accion = "🔴 HOY NO COMPRES CONTRA EL DÓLAR<br>El dólar está muy fuerte. Si compras EUR/USD, puedes perder.<br>Mejor espera o compra ORO si baja."; color=""; }
     else if(dxy<100){ accion = "🟢 HOY SÍ SE PUEDE COMPRAR<br>El dólar está débil. El ORO y el EUR/USD pueden SUBIR.<br>Buen día para comprar."; }
     else { accion = "🟡 HOY CON CUIDADO<br>El dólar está normal. Puedes operar, pero con poquito dinero y con STOP."; }
-    burbuja("📅 <b>¿QUÉ PASA HOY?</b><br>"+dia+"<br><br>🕗 <b>8:30 AM - Noticia de USA</b><br>Es la más importante. Mueve todo.<br><br>🕙 <b>10:00 AM - Noticia suave</b><br>No mueve tanto.<br><br>🕑 <b>2:00 PM - Hablan los jefes del dólar</b><br>Si dicen que van a subir tasas, el dólar sube más.<br><br>━━━━━━━━━━━━<br>📊 <b>DÓLAR HOY: "+dxy.toFixed(2)+"</b><br><br>"+accion+"<br><br>━━━━━━━━━━━━<br>💡 <b>EN FÁCIL, WILO:</b><br>Si la noticia de las 8:30 sale BUENA = Dólar SUBE ⬆️<br>Si sale MALA = Dólar BAJA ⬇️ y ORO SUBE ⬆️");
+    var _hoy=new Date().toISOString().slice(0,10);
+    var _cal=await _fW('https://api.tradingeconomics.com/calendar?c=guest:guest&f=json&d1='+_hoy+'&d2='+_hoy);
+    var _txt='';
+    if(Array.isArray(_cal)){
+      var _imp=_cal.filter(x=>x.Importance=='High');
+      var _us=_imp.filter(x=>(x.Country||'').includes('United States')).slice(0,5);
+      var _lis=_us.length?_us:_imp.slice(0,5);
+      for(var i=0;i<_lis.length;i++){var e=_lis[i]; _txt+='🔴 <b>'+(e.Date||'').slice(11,16)+' - '+(e.Event||'')+'</b><br>'+(e.Country||'')+' | Previo: '+(e.Previous||'-')+' | Esperado: '+(e.Forecast||'-')+'<br><br>';}
+    }
+    if(!_txt) _txt='🟡 Hoy no hay noticias rojas fuertes, WILO. Día tranquilo.<br><br>';
+    burbuja("📅 <b>¿QUÉ PASA HOY?</b><br>"+dia+"<br><br>"+_txt+"<br>━━━━━━━━━━━━<br>📊 <b>DÓLAR HOY: "+dxy.toFixed(2)+"</b><br><br>"+accion);
   }catch(e){
     burbuja("📅 <b>¿QUÉ PASA HOY?</b><br><br>🕗 8:30 AM - Noticia de USA, la más importante.<br>🕙 10:00 AM - Noticia suave.<br>🕑 2:00 PM - Hablan los jefes del dólar.<br><br>💡 <b>EN FÁCIL:</b> Si la noticia sale buena, el dólar sube. Si sale mala, el dólar baja y el ORO sube.");
   }

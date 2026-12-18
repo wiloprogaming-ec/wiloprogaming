@@ -19,7 +19,7 @@ def inyectar_pwa(html):
     if "manifest.json" not in html:
         html=html.replace("</head>", "<link rel='manifest' href='/manifest.json'><meta name='theme-color' content='#00ff88'><meta name='mobile-web-app-capable' content='yes'></head>", 1) if "</head>" in html else html
     if "boton_instalar_wilo" not in html:
-        boton="<div id='boton_instalar_wilo' style='display:flex;align-items:center;gap:8px;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(90deg,#ffcc00,#ff00aa);color:#000;padding:14px 24px;border-radius:30px;font-weight:900;font-size:16px;box-shadow:0 10px 30px rgba(255,0,170,.5);cursor:pointer;border:2px solid #fff;animation:wiloFloat 2s infinite'>📲 Instalar App WILO</div><script>let _deferred=null;const _b=document.getElementById('boton_instalar_wilo');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_deferred=e;if(_b)_b.style.display='block';});if(_b)_b.onclick=async()=>{if(_deferred){_deferred.prompt();await _deferred.userChoice;_deferred=null;_b.style.display='none';}else{alert('En Chrome: 3 puntitos > Instalar app / Agregar a pantalla principal');}};if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}</script>"
+        boton="<div id='boton_instalar_wilo' style='display:none;align-items:center;gap:8px;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(90deg,#ffcc00,#ff00aa);color:#000;padding:14px 24px;border-radius:30px;font-weight:900;font-size:16px;box-shadow:0 10px 30px rgba(255,0,170,.5);cursor:pointer;border:2px solid #fff;animation:wiloFloat 2s infinite'>📲 Instalar App WILO</div><script>let _deferred=null;const _b=document.getElementById('boton_instalar_wilo');// WILO_SOLO_LOGIN (function(){var e=document.body.innerText.includes('Bienvenido a WILO')&&document.body.innerText.includes('ENTRAR');var b=document.getElementById('boton_instalar_wilo');if(b)b.style.display=e?'flex':'none';})(); window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_deferred=e;if(_b)_b.style.display='block';});if(_b)_b.onclick=async()=>{if(_deferred){_deferred.prompt();await _deferred.userChoice;_deferred=null;_b.style.display='none';}else{alert('En Chrome: 3 puntitos > Instalar app / Agregar a pantalla principal');}};if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}</script>"
         if "</body>" in html:
             html=html.replace("</body>", boton+"</body>", 1)
         else:
@@ -855,7 +855,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             try:
                 html_candy=open("candy.html").read().replace("YO", yo2)
             except:
-                html_candy="<h1>🍬 WILO CANDY<br><br><button id='WILO_INSTALAR' onclick='WILOinstalar()' style='background:#ffcc00;color:#000;padding:12px 20px;border:none;border-radius:20px;font-weight:bold;font-size:15px'>📥 INSTALAR APP WILO</button><script>let WILOdeferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();WILOdeferred=e;});function WILOinstalar(){if(WILOdeferred){WILOdeferred.prompt();}else{alert('En Chrome dale a los 3 puntitos > Instalar app WILO');}}if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}</script><br><br></h1><p>No hay candy.html</p>"
+                html_candy="<h1>🍬 WILO CANDY<br><br><br><br></h1><p>No hay candy.html</p>"
             self.send(base(html_candy, yo2)); return
         self.send(LOGIN_BONITO)
     def do_POST(self):

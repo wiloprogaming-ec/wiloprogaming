@@ -135,6 +135,20 @@ async function calendarioWP(){
 
 
 function responderBotWP(texto){
+  var u=(texto||'').toUpperCase();
+  if(u.includes('CALC')){
+    var m=u.replace(/[^0-9 ]/g,' ').split(' ').filter(Boolean);
+    var cap=parseFloat(m[0])||100;
+    var riesgo=parseFloat(m[1])||2;
+    if(u.includes('CALC') && !/[0-9]/.test(u)){
+      burbuja('💰 <b>CALCULADORA WILO</b><br>Escribe asi:<br><b>CALC 100 2</b><br>= 100 dolares, riesgo 2%');
+      return;
+    }
+    var r=cap*riesgo/100;
+    burbuja('💰 <b>CALC WILO</b><br>Capital: $'+cap+'<br>Riesgo: '+riesgo+'%<br>Si pierdes: -$'+r.toFixed(2)+'<br>Si ganas x2: +$'+(r*2).toFixed(2)+'<br>⚠️ No pongas todo, WILO.');
+    return;
+  }
+
   burbuja(texto, true);
   var t=texto.toLowerCase();
   if(t.includes("populares")||t.includes("todas")||t.includes("top")){ divisasPopularesWP(); }

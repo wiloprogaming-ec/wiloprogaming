@@ -1,4 +1,4 @@
-const CACHE_WILO = "wilo-v6";
+const CACHE_WILO = "wilo-v7";
 const FILES_WILO = ["/", "/manifest.json", "/icono-192.png", "/icono-512.png", "/wp_trading_v2.js"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE_WILO).then(c => c.addAll(FILES_WILO).catch(()=>{}))); });
 self.addEventListener("activate", e => { self.clients.claim(); e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_WILO).map(k => caches.delete(k))))); });

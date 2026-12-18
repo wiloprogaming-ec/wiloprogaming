@@ -69,7 +69,42 @@ async function divisaExtraWP(tipo){
     }
   }catch(e){ burbuja("No pude traer "+tipo+" ahora, WILO. Intenta en 1 min."); }
 }
+
+async function entradaWP(sym){
+  burbuja("🧠 Analizando EUR/USD como los PRO, WILO...");
+  try{
+    var s=(sym||'EURUSD').toUpperCase().replace('/','').replace(' ','');
+    if(s=='ORO'||s=='XAU') s='XAUUSD';
+    if(s=='EUR') s='EURUSD';
+    var valid=['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','NZDUSD','USDCHF','XAUUSD'];
+    if(!valid.includes(s)) s='EURUSD';
+    var r=await fetch('https://api.kraken.com/0/public/OHLC?pair='+s+'&interval=60');
+    var j=await r.json(); var key=Object.keys(j.result)[0]; var k=j.result[key];
+    var closes=k.map(x=>parseFloat(x[4])); var vols=k.map(x=>parseFloat(x[6]));
+    var ema=(a,n)=>{var e=a[0];var f=2/(n+1);for(var i=1;i<a.length;i++)e=a[i]*f+e*(1-f);return e;};
+    var e20=ema(closes,20), e50=ema(closes,50);
+    var g=0,l=0; for(var i=closes.length-15;i<closes.length;i++){var d=closes[i]-closes[i-1]; if(d>0)g+=d; else l+=-d;}
+    var rs=100-(100/(1+(g/14)/(l/14||1)));
+    var precio=closes[closes.length-1];
+    var volUp=vols[vols.length-1]>(vols.reduce((a,b)=>a+b,0)/vols.length);
+    var score=0, motivos=[];
+    if(e20>e50){score++; motivos.push('✅ Tendencia ALCISTA (EMA20 > EMA50)');} else {motivos.push('❌ Tendencia BAJISTA (EMA20 < EMA50)');}
+    if(rs>45&&rs<70){score++; motivos.push('✅ RSI '+rs.toFixed(0)+' con fuerza');} else {motivos.push('⚠️ RSI '+rs.toFixed(0)+' extremo, cuidado');}
+    if(precio>Math.max(...closes.slice(-20,-1))){score++; motivos.push('✅ Rompió máximo anterior');} else {motivos.push('❌ No rompió máximo');}
+    if(volUp){score++; motivos.push('✅ Volumen subiendo');} else {motivos.push('❌ Volumen flojo');}
+    var dir=e20>e50?'COMPRA':'VENTA';
+    var dec=s.includes('JPY')?0.2:0.0005;
+    var sl=dir=='COMPRA'?precio-dec*20:precio+dec*20;
+    var tp1=dir=='COMPRA'?precio+dec*30:precio-dec*30;
+    var tp2=dir=='COMPRA'?precio+dec*60:precio-dec*60;
+    var conf=Math.round(score/4*100);
+    var ver=score>=3?'🟢 ENTRADA FUERTE, WILO':'🔴 NO ENTRAR, WILO. Espera confluencia, WILO.';
+    var disp=s.slice(0,3)+'/'+s.slice(3);
+    burbuja('🧠 <b>ANÁLISIS PRO - '+disp+'</b><br>Precio: '+precio.toFixed(5)+'<br>Confianza: '+conf+'%<br><br>'+motivos.join('<br><br>')+'<br><br>━━━━━━━━━━━━<br><b>'+ver+'</b><br><br>'+(score>=3?('🎯 <b>'+dir+' '+disp+'</b><br>Entrada: '+precio.toFixed(5)+'<br>SL: '+sl.toFixed(5)+'<br>TP1: '+tp1.toFixed(5)+'<br>TP2: '+tp2.toFixed(5)+'<br><br>💡 Lote 0.01 si tienes $100, WILO.'):('💡 Los PRO no entran sin 3 confluencias, WILO.')));
+  }catch(e){ burbuja('❌ No pude analizar, WILO. Escribe ENTRADA EURUSD, WILO.'); }
+}
 async function calendarioWP(){
+
   burbuja("📅 Buscando qué pasa HOY, WILO...");
   try{
     var r2 = await fetch("https://open.er-api.com/v6/latest/USD");
@@ -106,6 +141,7 @@ function responderBotWP(texto){
   else if(t.includes("btc")||t.includes("bitcoin")){ divisaExtraWP("BTC"); }
   else if(t.includes("eth")||t.includes("ethereum")){ divisaExtraWP("ETH"); }
   else if(t.includes("plata")||t.includes("xag")||t.includes("silver")){ divisaExtraWP("PLATA"); }
+  else if(t.includes("entrada")||t.includes("eurusd")||t.includes("eur/usd")){ var m=texto.toUpperCase().replace("ENTRADA","").replace("EUR/USD","EURUSD").trim(); entradaWP(m||"EURUSD"); }
   else if(t.includes("calendario")||t.includes("noticia")||t.includes("oportunidad")||t.includes("economico")){ calendarioWP(); }
   else if(t.includes("dxy")){ analisisDivisasWP(); }
   else if(t.includes("eur/usd")||t.includes("gbp/usd")||t.includes("usd/jpy")||t.includes("aud")||t.includes("cad")||t.includes("chf")||t.includes("nzd")){ divisasPopularesWP(); }

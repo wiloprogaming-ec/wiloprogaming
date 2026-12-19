@@ -936,7 +936,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
     def do_POST(self):
         l=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); yo=d.get("yo",[""])[0].lower()
         if self.path=="/login":
-            nom=d.get("usuario",[""])[0].lower().strip(); clave=d.get("clave",[""])[0]; u=load(AU)
+            nom=d.get("usuario",[""])[0].lower().strip(); clave=d.get("clave",[""])[0].strip(); u=load(AU)
             if nom not in u: u[nom]={"clave":h(clave),"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎","verificado": nom=="wiloprogaming"}; save(AU,u)
             elif u[nom].get("clave")!=h(clave): self.send(base("<h1 style='color:#ff4444;font-size:50px'>CLAVE MAL</h1><p>Esa clave no es, WILO</p><a href='/perfil?yo='+yo+'&u='+yo+' style='background:#ffcc00;color:#000;padding:14px 30px;border-radius:12px;text-decoration:none;font-weight:bold'>VOLVER A INTENTAR</a>")); return
             if u[nom].get("baneado"):
@@ -944,7 +944,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             token=h(nom+"|"+h(clave))
             self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return
         if self.path=="/cambiar_clave":
-            d=urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length",0))).decode()); nom=d.get("u",[""])[0].lower(); vieja=d.get("vieja",[""])[0]; nueva=d.get("nueva",[""])[0]; u=load(AU)
+            d=urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length",0))).decode()); nom=d.get("u",[""])[0].lower(); vieja=d.get("vieja",[""])[0].strip(); nueva=d.get("nueva",[""])[0].strip(); u=load(AU)
             if nom not in u: self.send(base("<h1>USUARIO NO EXISTE</h1><a href='/registro'>Crear cuenta</a>", nom)); return
             if u[nom].get("clave")!=h(vieja): self.send(base("<h1>CLAVE ACTUAL MAL</h1><p>Esa no es tu clave actual, WILO</p><a href='/cambiar_clave'>Volver a intentar</a>", nom)); return
             u[nom]["clave"]=h(nueva); save(AU,u); token=h(nom+"|"+h(nueva)); self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return

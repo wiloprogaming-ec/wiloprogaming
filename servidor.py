@@ -783,6 +783,32 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             _h=_hs[-1]
             _img=f"<img src='{__html.escape(_h.get('img',''))}' style='width:100%;max-height:380px;object-fit:cover'>" if _h.get("img") else f"<div style='font-size:80px;padding:40px'>{__html.escape(_d.get('avatar','😎'))}</div>"
             self.send(base(f"<div style='background:#111;border-radius:20px;padding:16px'><div style='font-size:50px'>{__html.escape(_d.get('avatar','😎'))}</div><b>@{__html.escape(_ver)}</b><br>{_img}<p style='font-size:18px'>{__html.escape(_h.get('texto',''))}</p><p style='color:#888;font-size:12px'>Hace {int((_ahora2-_h.get('t',_ahora2))/3600)}h - se borra en 24h ⏳</p><a href='/historias?yo={nom}' style='color:#ffcc00'>← Volver</a></div>", nom)); return
+        if p.path=="/clips":
+            u=load(AU)
+            _todos=[]
+            for _k,_v in u.items():
+                for _i,_c in enumerate(_v.get("clips",[])):
+                    _todos.append((_c.get("t",0),_k,_i,_c,_v.get("avatar","😎")))
+            _todos.sort(reverse=True)
+            _feed=""
+            if not _todos:
+                _feed="<p style='color:#aaa'>Sin clips todavía WILO - sé el primero! 👑🎬</p>"
+            for _tt,_k,_i,_c,_av in _todos[:20]:
+                _url=_c.get("url",""); _tit=_c.get("titulo","Sin titulo")
+                # Si es YouTube, poner embed WILO
+                _embed=""
+                if "youtube.com/watch?v=" in _url or "youtu.be/" in _url:
+                    _vid=_url.split("v=")[-1].split("&")[0].split("/")[-1][:20]
+                    _embed=f"<iframe width='100%' height='220' src='https://www.youtube.com/embed/{_vid}' frameborder='0' allowfullscreen style='border-radius:15px'></iframe>"
+                elif _url:
+                    _embed=f"<a href='{__html.escape(_url)}' target='_blank' style='display:block;background:#222;padding:30px;border-radius:15px;color:#ffcc00;text-decoration:none;font-size:20px'>▶️ VER VIDEO WILO<br><span style='font-size:12px;color:#aaa'>{__html.escape(_url[:60])}</span></a>"
+                else:
+                    _embed="<div style='background:#222;padding:30px;border-radius:15px;font-size:40px'>🎬</div>"
+                _likes=len(_c.get("likes",[])); _coms=_c.get("comentarios",[])
+                _coms_html="".join([f"<p style='text-align:left;margin:4px 0;color:#ddd;font-size:13px'><b>@{__html.escape(str(cm.get('de','')))}:</b> {__html.escape(str(cm.get('txt','')))}</p>" for cm in _coms[-3:]]) or "<p style='color:#666;font-size:12px'>Sin comentarios WILO</p>"
+                _feed+=f"<div style='background:#111;border:1px solid #333;border-radius:20px;padding:14px;margin-bottom:16px'><div style='text-align:left'><span style='font-size:30px'>{__html.escape(_av)}</span> <b>@{__html.escape(_k)}</b></div><p style='font-size:16px;text-align:left'>{__html.escape(_tit)}</p>{_embed}<div style='display:flex;gap:8px;margin-top:10px'><form action='/like_clip' method='POST' style='flex:1'><input type='hidden' name='yo' value='{nom}'><input type='hidden' name='dueno' value='{__html.escape(_k)}'><input type='hidden' name='idx' value='{_i}'><button>❤️ {_likes} LIKE</button></form><form action='/comentar_clip' method='POST' style='flex:2;display:flex;gap:6px'><input type='hidden' name='yo' value='{nom}'><input type='hidden' name='dueno' value='{__html.escape(_k)}'><input type='hidden' name='idx' value='{_i}'><input name='txt' placeholder='Comenta WILO...' style='flex:1'><button style='width:auto;padding:12px 16px'>💬</button></form></div><div style='margin-top:10px'>{_coms_html}</div></div>"
+            _form=f"<form action='/subir_clip' method='POST' style='background:#111;padding:16px;border-radius:18px;text-align:left'><b style='color:#ffcc00'>🎬 SUBIR CLIP WILO</b><br><br><input name='titulo' placeholder='Título de tu Clip 🎮🔥' style='width:100%;padding:12px;border-radius:12px'><br><br><input name='url' placeholder='Link YouTube / TikTok https://...' style='width:100%;padding:12px;border-radius:12px'><br><br><input type='hidden' name='yo' value='{nom}'><button>🎬 PUBLICAR CLIP</button></form><br>"
+            self.send(base(f"<h1 style='color:#ff00aa'>🎬 CLIPS WILO</h1>{_form}{_feed}", nom)); return
         if p.path=="/perfil":
             nom=(q.get("u",[""])[0] or yo or "").lower() or yo; d=u.get(nom,{"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎"})
             ver="✅ VERIFICADO WILO PRO 👑" if (nom=="wiloprogaming" or es_verificado(u,nom)) else (f"<a href='/pedir_verificacion?u={nom}' style='color:#00ccff'>Solicitar verificación (Eres WILO - Sigue jugando para desbloquear 👑)</a>" if self.sesion()==nom else "")
@@ -979,6 +1005,27 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 u[_yo]["historias"]=u[_yo]["historias"][-10:]
                 save(AU,u)
             self.send_response(303); self.send_header("Location", f"/historias?yo={_yo}"); self.end_headers(); return
+        if self.path=="/subir_clip":
+            d=self._post(); _yo=d.get("yo",[""])[0]; _tit=d.get("titulo",[""])[0][:100]; _url=d.get("url",[""])[0][:500]
+            u=load(AU)
+            if _yo in u:
+                import time as _tc; u[_yo].setdefault("clips",[]).append({"titulo":_tit,"url":_url,"likes":[],"comentarios":[],"t":int(_tc.time())}); u[_yo]["clips"]=u[_yo]["clips"][-20:]; save(AU,u)
+            self.send_response(303); self.send_header("Location", f"/clips?yo={_yo}"); self.end_headers(); return
+        if self.path=="/like_clip":
+            d=self._post(); _yo=d.get("yo",[""])[0]; _du=d.get("dueno",[""])[0]; _ix=int(d.get("idx",["0"])[0] or 0)
+            u=load(AU)
+            if _du in u and 0 <= _ix < len(u[_du].get("clips",[])):
+                _lk=u[_du]["clips"][_ix].setdefault("likes",[])
+                if _yo in _lk: _lk.remove(_yo)
+                else: _lk.append(_yo)
+                save(AU,u)
+            self.send_response(303); self.send_header("Location", f"/clips?yo={_yo}"); self.end_headers(); return
+        if self.path=="/comentar_clip":
+            d=self._post(); _yo=d.get("yo",[""])[0]; _du=d.get("dueno",[""])[0]; _ix=int(d.get("idx",["0"])[0] or 0); _tx=d.get("txt",[""])[0][:200]
+            u=load(AU)
+            if _du in u and 0 <= _ix < len(u[_du].get("clips",[])) and _tx.strip():
+                u[_du]["clips"][_ix].setdefault("comentarios",[]).append({"de":_yo,"txt":_tx}); u[_du]["clips"][_ix]["comentarios"]=u[_du]["clips"][_ix]["comentarios"][-20:]; save(AU,u)
+            self.send_response(303); self.send_header("Location", f"/clips?yo={_yo}"); self.end_headers(); return
         if self.path=="/guardar_puntos":
             nom=d.get("u",[""])[0].lower();
             # WILO FIX: aceptar cookie O ?yo=, si no, no guardaba nunca

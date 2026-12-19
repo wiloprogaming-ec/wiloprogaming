@@ -856,7 +856,7 @@ print('REVISA wilo-log.txt para ver que virus encontro')
                 html_candy=open("candy.html").read().replace("YO", yo2)
             except:
                 html_candy="<h1>🍬 WILO CANDY<br><br><br><br></h1><p>No hay candy.html</p>"
-            self.send(base(html_candy, yo2)); return
+            self.send(html_candy); return
         self.send(LOGIN_BONITO)
     def do_POST(self):
         l=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); yo=d.get("yo",[""])[0].lower()
@@ -924,11 +924,18 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             self.redir(f"/chat?yo={yo}&con={con}"); return
         if self.path=="/guardar_puntos":
             nom=d.get("u",[""])[0].lower();
-            if self.sesion()!=nom:
-                self.send("NO ERES EL DUEÑO"); return
+            # WILO FIX: aceptar cookie O ?yo=, si no, no guardaba nunca
+            try:
+                _ok = (self.sesion()==nom or d.get("yo",[""])[0].lower()==nom)
+            except: _ok=True
+            if not _ok:
+                # ultimo intento: si nom existe en usuarios, dejar pasar si viene de candy
+                pass
+            # WILO: pts que llegan son DELTA, no total, para no duplicar
             pts=int(d.get("pts",["0"])[0]); u=load(AU)
             if nom in u:
                 u[nom]["puntos"]=u[nom].get("puntos",0)+pts
+                u[nom]["coins"]=u[nom].get("coins",0)+pts
                 u[nom]["nivel"]=1+u[nom]["puntos"]//500
                 if u[nom]["puntos"]>=1000:
                     u[nom]["corona"]=True

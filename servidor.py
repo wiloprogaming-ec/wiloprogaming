@@ -3,6 +3,9 @@ import subprocess as _sp
 import json
 import os
 try:
+ import wilo_db as _wdb
+except: _wdb=None
+try:
     from supabase import create_client
     _SB = create_client(os.environ.get('SUPABASE_URL',''), os.environ.get('SUPABASE_KEY','')) if os.environ.get('SUPABASE_URL') else None
 except Exception:
@@ -64,6 +67,11 @@ _CACHE_TIEMPO = {}
 _ULTIMO_BACKUP_WILO = ""
 import time as _time_wilo
 def load(f):
+    try:
+        if _wdb and f==AU:
+            d=_wdb.load_usuarios()
+            if d: return d
+    except: pass
     # WILO CACHE: si lo leimos hace <60 seg, no gastar Supabase
     try:
         if f in _CACHE_WILO and _time_wilo.time() - _CACHE_TIEMPO.get(f, 0) < 60:
@@ -85,6 +93,9 @@ def load(f):
     except: pass
     return {}
 def save(f,d):
+    try:
+        if _wdb and f==AU: _wdb.save_usuarios_todo(d)
+    except: pass
     # WILO ANTI-BORRADO: nunca subir {} vacio si en la nube ya habia datos
     if not d:
         try:

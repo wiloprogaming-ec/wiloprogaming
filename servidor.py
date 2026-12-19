@@ -127,7 +127,7 @@ def h(p): return hashlib.sha256(p.encode()).hexdigest()
 def base(contenido, yo=None):
     yo=yo or ''
     admin_btn = "<a href='/admin?yo=wiloprogaming' style='background:#ff0000!important;color:#fff!important'>👑 Admin</a>" if yo == "wiloprogaming" else ""
-    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO</title><style>*{box-sizing:border-box}body{margin:0;background:#080810;color:#fff;font-family:Arial;text-align:center;padding-bottom:100px}header{position:sticky;top:0;z-index:99;background:rgba(15,15,30,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.1);padding:14px 12px 10px}header b{font-size:30px;background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff,#00ff88);-webkit-background-clip:text;-webkit-text-fill-color:transparent}nav{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}nav a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;padding:10px 16px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:700}nav a:active{transform:scale(.93);background:#ffcc00;color:#000}.aviso{background:linear-gradient(90deg,#ffcc00,#ffaa00);color:#000;padding:13px 15px;font-weight:900;font-size:14px;margin:14px;border-radius:20px}h1{font-size:26px}input,select{width:100%;background:#1a1a2e!important;color:#fff!important;border:1px solid #333!important;border-radius:18px!important;padding:15px!important}button{width:100%;border:none;border-radius:18px!important;padding:15px!important;font-weight:900!important;background:linear-gradient(90deg,#ffcc00,#ff00aa)!important;color:#fff!important}button:active{transform:scale(.97)}.barra{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,20,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-around;padding:14px 0 16px;border-radius:25px 25px 0 0}.barra a{color:#fff;text-decoration:none;font-size:12px;font-weight:700}img{border-radius:20px;max-width:100%}</style></head><body><header><b>👑 WILO</b><br><nav><a href='/perfil?yo="+yo+"'>🏠 Inicio</a><a href='/buscar?yo="+yo+"'>🔍 Buscar</a><a href='/chats?yo="+yo+"'>💬 Chats</a><a href='/ranking'>🏆 Ranking</a><a href='/musica?yo={yo}'>🎵 Musica Libre</a><a href='/adb?yo={yo}'>📱 Centro ADB</a> <a href='/anon?yo={yo}' style='background:#00ff88;color:#000;padding:8px 12px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>🕶️ Portal Privado</a><a href='#' onclick='try{abrirBotWP()}catch(e){alert(`ERROR WILO: ${e.message}`)};return false;' style='background:#00ff88;color:#000'>💬 WP Trading 🔥</a><a href='/perfil?yo="+yo+"&u="+yo+"'>👤 Perfil</a>"+admin_btn+"</nav></header><div style='max-width:460px;margin:auto;padding:12px'>"+contenido+"</div><div class='barra'><a href='/perfil?yo='+yo+'&u='+yo+'>🏠<br>Inicio</a><a href='/buscar?yo="+yo+"'>🔍<br>Buscar</a><a href='/chats?yo="+yo+"'>💬<br>Chats</a><a href='/perfil?yo="+yo+"&u="+yo+"'>👤<br>Perfil</a></div><script>try{var v=localStorage.getItem('wilo_version');var actual='2026-12-16-v5';if(v!==actual){localStorage.setItem('wilo_version',actual);}else{localStorage.setItem('wilo_version',actual);}}catch(e){}</script><script src='/wp_trading_v3.js?v=20261218PRO3'></script></body></html>"
+    return "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WILO</title><style>*{box-sizing:border-box}body{margin:0;background:#080810;color:#fff;font-family:Arial;text-align:center;padding-bottom:100px}header{position:sticky;top:0;z-index:99;background:rgba(15,15,30,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.1);padding:14px 12px 10px}header b{font-size:30px;background:linear-gradient(90deg,#ffcc00,#ff00aa,#7b00ff,#00ff88);-webkit-background-clip:text;-webkit-text-fill-color:transparent}nav{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}nav a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;padding:10px 16px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:700}nav a:active{transform:scale(.93);background:#ffcc00;color:#000}.aviso{background:linear-gradient(90deg,#ffcc00,#ffaa00);color:#000;padding:13px 15px;font-weight:900;font-size:14px;margin:14px;border-radius:20px}h1{font-size:26px}input,select{width:100%;background:#1a1a2e!important;color:#fff!important;border:1px solid #333!important;border-radius:18px!important;padding:15px!important}button{width:100%;border:none;border-radius:18px!important;padding:15px!important;font-weight:900!important;background:linear-gradient(90deg,#ffcc00,#ff00aa)!important;color:#fff!important}button:active{transform:scale(.97)}.barra{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,20,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-around;padding:14px 0 16px;border-radius:25px 25px 0 0}.barra a{color:#fff;text-decoration:none;font-size:12px;font-weight:700}img{border-radius:20px;max-width:100%}</style></head><body><header><b>👑 WILO</b><br><nav><a href='/historias?yo="+yo+"'>📸 Historias</a><a href='/clips?yo="+yo+"'>🎬 Clips</a><a href='/perfil?yo="+yo+"'>🏠 Inicio</a><a href='/buscar?yo="+yo+"'>🔍 Buscar</a><a href='/chats?yo="+yo+"'>💬 Chats</a><a href='/ranking'>🏆 Ranking</a><a href='/musica?yo={yo}'>🎵 Musica Libre</a><a href='/adb?yo={yo}'>📱 Centro ADB</a> <a href='/anon?yo={yo}' style='background:#00ff88;color:#000;padding:8px 12px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px'>🕶️ Portal Privado</a><a href='#' onclick='try{abrirBotWP()}catch(e){alert(`ERROR WILO: ${e.message}`)};return false;' style='background:#00ff88;color:#000'>💬 WP Trading 🔥</a><a href='/perfil?yo="+yo+"&u="+yo+"'>👤 Perfil</a>"+admin_btn+"</nav></header><div style='max-width:460px;margin:auto;padding:12px'>"+contenido+"</div><div class='barra'><a href='/perfil?yo='+yo+'&u='+yo+'>🏠<br>Inicio</a><a href='/buscar?yo="+yo+"'>🔍<br>Buscar</a><a href='/chats?yo="+yo+"'>💬<br>Chats</a><a href='/perfil?yo="+yo+"&u="+yo+"'>👤<br>Perfil</a></div><script>try{var v=localStorage.getItem('wilo_version');var actual='2026-12-16-v5';if(v!==actual){localStorage.setItem('wilo_version',actual);}else{localStorage.setItem('wilo_version',actual);}}catch(e){}</script><script src='/wp_trading_v3.js?v=20261218PRO3'></script></body></html>"
 def es_verificado(u, nom):
     if nom=='wiloprogaming': return True  # WILO_ADMIN_SOLO_YO
     d=u.get(nom,{})
@@ -755,6 +755,34 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             self.send(base(top_page, yo)); return
         if p.path=="/musica-viejo":
             self.send_response(302); self.send_header("Location", "/musica"); self.end_headers(); return
+        if p.path=="/historias":
+            import time as _tw
+            u=load(AU); _ahora=int(_tw.time())
+            # Limpiar historias viejas >24h WILO
+            for _k in list(u.keys()):
+                if "historias" in u.get(_k,{}):
+                    u[_k]["historias"]=[h for h in u[_k]["historias"] if _ahora-int(h.get("t",0))<86400]
+            save(AU,u)
+            # Circulos de historias WILO
+            _circles=""
+            for _k,_v in u.items():
+                _hs=_v.get("historias",[])
+                if not _hs: continue
+                _av=_v.get("avatar","😎")
+                _circles+=f"<a href='/ver_historia?yo={nom}&u={_k}' style='text-decoration:none;text-align:center'><div style='width:64px;height:64px;border-radius:50%;border:3px solid #ff00aa;background:#222;display:flex;align-items:center;justify-content:center;font-size:30px;margin:auto'>{__html.escape(_av)}</div><div style='color:#fff;font-size:11px;margin-top:4px'>{__html.escape(_k[:10])}</div><div style='color:#ffcc00;font-size:10px'>{len(_hs)} 📸</div></a>"
+            if not _circles: _circles="<p style='color:#aaa'>Sin historias todavía WILO - sé el primero! 👑</p>"
+            _form=f"<form action='/subir_historia' method='POST' style='background:#111;padding:16px;border-radius:18px;text-align:left'><b style='color:#ffcc00'>📸 SUBIR HISTORIA WILO (dura 24h)</b><br><br><input name='texto' placeholder='¿Qué estás haciendo WILO? 🎮' style='width:100%;padding:12px;border-radius:12px'><br><br><input name='img' placeholder='Link de foto (opcional) https://...' style='width:100%;padding:12px;border-radius:12px'><br><br><input type='hidden' name='yo' value='{nom}'><button>📸 PUBLICAR HISTORIA</button></form>"
+            self.send(base(f"<h1 style='color:#ffcc00'>📸 HISTORIAS WILO</h1>{_form}<h3 style='color:#fff;text-align:left'>Historias activas (24h)</h3><div style='display:flex;gap:14px;flex-wrap:wrap;justify-content:center'>{_circles}</div><br><a href='/clips?yo={nom}' style='display:block;background:linear-gradient(90deg,#7b00ff,#ff00aa);color:#fff;padding:14px;border-radius:18px;text-decoration:none;font-weight:bold'>🎬 VER CLIPS WILO -></a>", nom)); return
+        if p.path=="/ver_historia":
+            import time as _tw2
+            u=load(AU); _ahora2=int(_tw2.time()); _ver=p.query.get("u",[""])[0]
+            _d=u.get(_ver,{});
+            _hs=[h for h in _d.get("historias",[]) if _ahora2-int(h.get("t",0))<86400]
+            if not _hs:
+                self.send(base(f"<h2>😴 Sin historias de @{__html.escape(_ver)}</h2><a href='/historias?yo={nom}' style='color:#ffcc00'>← Volver a Historias</a>", nom)); return
+            _h=_hs[-1]
+            _img=f"<img src='{__html.escape(_h.get('img',''))}' style='width:100%;max-height:380px;object-fit:cover'>" if _h.get("img") else f"<div style='font-size:80px;padding:40px'>{__html.escape(_d.get('avatar','😎'))}</div>"
+            self.send(base(f"<div style='background:#111;border-radius:20px;padding:16px'><div style='font-size:50px'>{__html.escape(_d.get('avatar','😎'))}</div><b>@{__html.escape(_ver)}</b><br>{_img}<p style='font-size:18px'>{__html.escape(_h.get('texto',''))}</p><p style='color:#888;font-size:12px'>Hace {int((_ahora2-_h.get('t',_ahora2))/3600)}h - se borra en 24h ⏳</p><a href='/historias?yo={nom}' style='color:#ffcc00'>← Volver</a></div>", nom)); return
         if p.path=="/perfil":
             nom=(q.get("u",[""])[0] or yo or "").lower() or yo; d=u.get(nom,{"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎"})
             ver="✅ VERIFICADO WILO PRO 👑" if (nom=="wiloprogaming" or es_verificado(u,nom)) else (f"<a href='/pedir_verificacion?u={nom}' style='color:#00ccff'>Solicitar verificación (Eres WILO - Sigue jugando para desbloquear 👑)</a>" if self.sesion()==nom else "")
@@ -942,6 +970,15 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             if not (_ult and _ult.get("de")==yo and _ult.get("txt")==txt and (_ahora-_ult.get("id",0))<3000):
                 c[key].append({"de":yo,"txt":txt,"id":_ahora,"editado":False,"visto":False}); save(CH,c)
             self.redir(f"/chat?yo={yo}&con={con}"); return
+        if self.path=="/subir_historia":
+            import time as _tw3
+            d=self._post(); _yo=d.get("yo",[""])[0]; _txt=d.get("texto",[""])[0][:200]; _img=d.get("img",[""])[0][:500]
+            u=load(AU)
+            if _yo in u:
+                u[_yo].setdefault("historias",[]).append({"texto":_txt,"img":_img,"t":int(_tw3.time())})
+                u[_yo]["historias"]=u[_yo]["historias"][-10:]
+                save(AU,u)
+            self.send_response(303); self.send_header("Location", f"/historias?yo={_yo}"); self.end_headers(); return
         if self.path=="/guardar_puntos":
             nom=d.get("u",[""])[0].lower();
             # WILO FIX: aceptar cookie O ?yo=, si no, no guardaba nunca

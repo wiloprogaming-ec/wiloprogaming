@@ -1,9 +1,8 @@
-usuarios.json
-wilo-log.txt
+__pycache__/
+*.bak*
 *.log
 *.txt
-__pycache__/
-servidor.py.BACKUP*
-.env
+basura_wilo/
 backup_2026-12-17/
-__pycache__/
+.env
+servidor.py.BACKUP*

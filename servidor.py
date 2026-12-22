@@ -168,6 +168,8 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
         pa=self.path.split('?')[0]
+        q=__import__("urllib.parse",fromlist=["parse"]).parse_qs(__import__("urllib.parse",fromlist=["parse"]).urlparse(self.path).query)
+        nom=q.get("yo",[""])[0]
 
         # WILO_ICON
         if pa in ('/icon.png','/icon-192.png','/icon-512.png'):

@@ -1,3 +1,4 @@
+if(window._wiloV4Cargado){ /* YA CARGADO WILO, NO REPETIR */ } else { window._wiloV4Cargado=true;
 window.abrirBotWP=function(){try{var b=document.getElementById('wilo_bot');if(b){b.style.display='flex';return} if(window.crearBotWP){var c=window.crearBotWP(); if(c) c.style.display='flex';}}catch(e){alert('ERROR WILO: '+e.message)}};
 async function _fW(u){try{var r=await fetch(u);if(!r.ok)return null;return await r.json()}catch(e){return null}}
 // WP TRADING V4 SMC - WILO - ARCHIVO LIMPIO FINAL - TODO EN UNO
@@ -682,3 +683,5 @@ window.responderBotWP = function(texto){
 };
 window.preguntarBotWP = window.responderBotWP;
 })();
+
+}

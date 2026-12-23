@@ -866,3 +866,32 @@ window.responderBotWP = function(texto){
 };
 window.preguntarBotWP = window.responderBotWP;
 })();
+
+// === WILO - BOTONES VIEJOS = FUNCIONES NUEVAS EURUSD ===
+(function(){
+if(window._wiloBotones) return; window._wiloBotones=true;
+
+function burbujaB(html){ var m=document.getElementById('wilo_msgs'); if(!m) return; var d=document.createElement('div'); d.style.cssText='background:#1a1a2e;padding:10px;border-radius:12px;color:#fff'; d.innerHTML=html; m.appendChild(d); m.scrollTop=m.scrollHeight; }
+
+// Botón CALENDARIO -> usa calendario PRO
+window.calendarioWP = async function(){
+  burbujaB('⏳ Revisando calendario WILO...');
+  var r = await window.calendarioProWilo();
+  burbujaB(r.replace(/\n/g,'<br>'));
+  return r;
+};
+
+// Botón ENTRADA EURUSD -> usa entrada completa EURUSD
+window.entradaWP = async function(par){
+  var sym = (par||'EURUSD').toUpperCase();
+  if(sym.includes('EUR')) sym='EURUSD';
+  burbujaB('⏳ Calculando entrada completa '+sym+' WILO...');
+  var r = await window.entradaCompletaWilo(sym, 100);
+  burbujaB(r.replace(/\n/g,'<br>'));
+  return r;
+};
+// Por si el botón llama a entradaEURUSD o similar
+window.entradaEURUSD = window.entradaWP;
+window.entradaEurusd = window.entradaWP;
+
+})();

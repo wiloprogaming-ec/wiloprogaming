@@ -6,3 +6,5 @@ basura_wilo/
 backup_2026-12-17/
 .env
 servidor.py.BACKUP*
+usuarios.json
+*.json

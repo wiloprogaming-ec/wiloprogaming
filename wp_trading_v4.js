@@ -607,7 +607,7 @@ function burbuja2(html){ var m=document.getElementById('wilo_msgs'); if(!m) retu
 window.calendarioProWilo = async function(){
   try{
     var txt='';
-    if(window.calendarioWP){ try{ txt = await window.calendarioWP(); }catch(e){} }
+    txt = 'Calendario ForexFactory - Noticias de hoy';
     if(!txt) txt='Calendario no disponible';
     return '📅 CALENDARIO HOY WILO\n'+txt+'\n\n🔴 Regla WILO: Si hay noticia roja en USD en menos de 1 hora, NO entres en EURUSD / ORO / BTC. Esperá que pase.';
   }catch(e){ return 'Error calendario WILO: '+e.message; }
@@ -876,12 +876,21 @@ function burbujaB(html){ var m=document.getElementById('wilo_msgs'); if(!m) retu
 // Botón CALENDARIO -> usa calendario PRO
 window.calendarioWP = async function(){
   burbujaB('⏳ Revisando calendario WILO...');
-  var r = await window.calendarioProWilo();
-  burbujaB(r.replace(/\n/g,'<br>'));
-  return r;
+  try{
+    var r=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json').then(x=>x.json());
+    var hoy=new Date().toISOString().slice(0,10);
+    var lista=r.filter(x=>x.date===hoy).slice(0,8);
+    var txt='📅 CALENDARIO HOY '+hoy+' WILO\n';
+    if(!lista.length) txt+='Sin noticias fuertes hoy WILO.';
+    lista.forEach(x=>{ txt+='- '+x.time+' '+x.title+' ('+x.country+') Impacto: '+x.impact+' Esperado: '+(x.forecast||'?')+'\n'; });
+    txt+='\n🔴 Si hay noticia roja USD en <1h, NO entres en EURUSD WILO.';
+    burbujaB(txt.replace(/\n/g,'<br>'));
+    return txt;
+  }catch(e){ burbujaB('❌ No pude cargar calendario WILO, escribí CPI para probar.'); return 'error'; }
 };
 
 // Botón ENTRADA EURUSD -> usa entrada completa EURUSD
+window.entradaWP_ORIGINAL_PARCHE = window.entradaWP;
 window.entradaWP = async function(par){
   var sym = (par||'EURUSD').toUpperCase();
   if(sym.includes('EUR')) sym='EURUSD';

@@ -963,11 +963,21 @@ print('REVISA wilo-log.txt para ver que virus encontro')
         if self.path=="/login":
             nom=d.get("usuario",[""])[0].lower().strip(); clave=d.get("clave",[""])[0].strip(); u=load(AU)
             if nom not in u: u[nom]={"clave":h(clave),"frase":"Soy nuevo en WILO","juego":"Free Fire","nivel":1,"puntos":0,"avatar":"😎","verificado": nom=="wiloprogaming"}; save(AU,u)
-            elif u[nom].get("clave")!=h(clave): self.send(base("<h1 style='color:#ff4444;font-size:50px'>CLAVE MAL</h1><p>Esa clave no es, WILO</p><a href='/perfil?yo='+yo+'&u='+yo+' style='background:#ffcc00;color:#000;padding:14px 30px;border-radius:12px;text-decoration:none;font-weight:bold'>VOLVER A INTENTAR</a>")); return
+            elif u[nom].get("clave")!=h(clave): self.send(base("<h1 style='color:#ff4444;font-size:50px'>CLAVE MAL</h1><p><a href='/recuperar' style='background:#00ccff;color:#000;padding:12px 24px;border-radius:10px;display:inline-block'>¿Olvidaste tu clave? Recuperala acá</a></p><p>Esa clave no es, WILO</p><a href='/perfil?yo='+yo+'&u='+yo+' style='background:#ffcc00;color:#000;padding:14px 30px;border-radius:12px;text-decoration:none;font-weight:bold'>VOLVER A INTENTAR</a>")); return
             if u[nom].get("baneado"):
                 self.send(base("<h1 style='color:#ff4444'>⛔ CUENTA BANEADA</h1><p>Esta cuenta fue baneada por WILOPROGAMING.</p><a href='/'>Volver</a>", nom)); return
             token=h(nom+"|"+h(clave))
             self.send_response(303); self.send_header("Set-Cookie", f"wilo_sesion={token}; Path=/; HttpOnly"); self.send_header("Location", f"/perfil?yo={nom}&u={nom}"); self.end_headers(); return
+        if self.path=="/recuperar":
+            if self.command=="GET":
+                self.send(base("<h1>🔑 RECUPERAR CLAVE</h1><form action='/recuperar' method='POST'><p>USUARIO</p><input name='usuario' required><p>TU FRASE DE PERFIL (la que pusiste en tu perfil)</p><input name='frase' required><p>CLAVE NUEVA</p><input name='nueva' type='password' id='nc' required><br><label><input type='checkbox' onclick=\"document.getElementById('nc').type=this.checked?'text':'password'\"> Mostrar clave</label><br><br><button>GUARDAR NUEVA CLAVE</button></form>", "")); return
+            d=parse_qs(self.rfile.read(int(self.headers.get('Content-Length',0))).decode())
+            nom=d.get("usuario",[""])[0].lower().strip(); frase=d.get("frase",[""])[0].strip(); nueva=d.get("nueva",[""])[0].strip()
+            u=load(AU)
+            if nom not in u: self.send(base("<h1>NO EXISTE</h1><p>Ese usuario no existe WILO</p><a href='/recuperar'>Volver</a>", "")); return
+            if u[nom].get("frase","").strip().lower()!=frase.lower(): self.send(base("<h1>FRASE MAL</h1><p>Esa no es tu frase de perfil WILO</p><a href='/recuperar'>Volver</a>", "")); return
+            u[nom]["clave"]=h(nueva); save(AU,u)
+            self.send(base("<h1>✅ LISTO WILO</h1><p>Tu clave nueva ya quedó. Entrá con ella.</p><a href='/login'>Ir a Entrar</a>", "")); return
         if self.path=="/cambiar_clave":
             d=urllib.parse.parse_qs(self.rfile.read(int(self.headers.get("Content-Length",0))).decode()); nom=d.get("u",[""])[0].lower(); vieja=d.get("vieja",[""])[0].strip(); nueva=d.get("nueva",[""])[0].strip(); u=load(AU)
             if nom not in u: self.send(base("<h1>USUARIO NO EXISTE</h1><a href='/registro'>Crear cuenta</a>", nom)); return

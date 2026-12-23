@@ -165,7 +165,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 return nom
         return ""
     def redir(self, loc):
-        self.send_response(303); self.send_header("Location",loc); self.end_headers()
+        import urllib.parse as _up; loc=_up.quote(loc, safe="/:?=&%#+"); self.send_response(303); self.send_header("Location",loc); self.end_headers()
     def do_GET(self):
         pa=self.path.split('?')[0]
         q=__import__("urllib.parse",fromlist=["parse"]).parse_qs(__import__("urllib.parse",fromlist=["parse"]).urlparse(self.path).query)

@@ -685,3 +685,82 @@ window.preguntarBotWP = window.responderBotWP;
 })();
 
 }
+// === WILO TANDA 3 - DIARIO + ALERTA + ENTRADA COMPLETA ===
+(function(){
+if(window._wiloTanda3) return; window._wiloTanda3=true;
+
+function burbuja3(html){ var m=document.getElementById('wilo_msgs'); if(!m) return; var d=document.createElement('div'); d.style.cssText='background:#1a1a2e;padding:10px;border-radius:12px;color:#fff'; d.innerHTML=html; m.appendChild(d); m.scrollTop=m.scrollHeight; }
+
+// 1. ENTRADA COMPLETA: ENTRADA BTC -> entrada + SL + TP1 TP2 TP3 + lote + riesgo
+window.entradaCompletaWilo = async function(sym, capital){
+  try{
+    sym=(sym||'BTC').toUpperCase();
+    capital=parseFloat(capital)||100;
+    var par = sym.includes('USDT')?sym:(sym==='BTC'?'BTCUSDT':sym==='ETH'?'ETHUSDT':sym+'USDT');
+    var v = await window.velasBinanceWilo(par);
+    if(!v||v.length<20) return 'Sin datos para '+sym;
+    var cierres=v.map(x=>parseFloat(x[4]));
+    var ult=cierres[cierres.length-1];
+    var maxs=Math.max(...cierres.slice(-20));
+    var mins=Math.min(...cierres.slice(-20));
+    var rango=maxs-mins;
+    var sesgo = ult>(maxs+mins)/2 ? 'COMPRA 🟢' : 'VENTA 🔴';
+    var entrada=ult;
+    var sl = sesgo.includes('COMPRA') ? ult-rango*0.2 : ult+rango*0.2;
+    var tp1 = sesgo.includes('COMPRA') ? ult+rango*0.3 : ult-rango*0.3;
+    var tp2 = sesgo.includes('COMPRA') ? ult+rango*0.6 : ult-rango*0.6;
+    var tp3 = sesgo.includes('COMPRA') ? ult+rango*1.0 : ult-rango*1.0;
+    var slDist=Math.abs(entrada-sl);
+    var riesgoDinero=capital*0.01;
+    var lote=(riesgoDinero/(slDist||1)).toFixed(4);
+    // Sonido si es entrada fuerte
+    try{ if(window.sonarAlerta) window.sonarAlerta(); }catch(e){}
+    return '🎯 ENTRADA COMPLETA '+sym+'\n📊 Sesgo: '+sesgo+'\n💰 Capital: $'+capital+' (riesgo 1% = $'+riesgoDinero.toFixed(2)+')\n🎯 Entrada: '+entrada.toFixed(2)+'\n🛑 SL: '+sl.toFixed(2)+'\n✅ TP1: '+tp1.toFixed(2)+' | TP2: '+tp2.toFixed(2)+' | TP3: '+tp3.toFixed(2)+'\n📦 Lote sugerido: '+lote+'\n\n💡 WILO: Si TP1 llega, mové SL a entrada. Guardala con: GUARDAR '+sym+' '+entrada.toFixed(2);
+  }catch(e){ return 'Error entrada WILO: '+e.message; }
+};
+
+// 2. DIARIO: GUARDAR BTC 97000 / DIARIO / BORRAR DIARIO
+window.diarioWilo = {
+  guardar: function(sym, precio){
+    var lista=JSON.parse(localStorage.getItem('wilo_diario')||'[]');
+    lista.push({sym:sym, precio:precio, fecha:new Date().toLocaleString('es-EC')});
+    localStorage.setItem('wilo_diario', JSON.stringify(lista));
+    return '✅ Guardado WILO: '+sym+' a '+precio+' | Total: '+lista.length+' entradas';
+  },
+  ver: function(){
+    var lista=JSON.parse(localStorage.getItem('wilo_diario')||'[]');
+    if(!lista.length) return '📓 Diario vacío WILO. Guardá una con: GUARDAR BTC 97000';
+    return '📓 DIARIO WILO ('+lista.length+')\n'+lista.slice(-10).map((x,i)=> (i+1)+'. '+x.sym+' @ '+x.precio+' - '+x.fecha).join('\n');
+  },
+  borrar: function(){ localStorage.removeItem('wilo_diario'); return '🗑️ Diario borrado WILO'; }
+};
+
+// 3. ENGANCHE
+var _origResp3 = window.responderBotWP;
+window.responderBotWP = function(texto){
+  var t=(texto||'').toUpperCase().trim();
+  if(t.startsWith('ENTRADA')){
+    var p=t.split(/\s+/);
+    var sym=p[1]||'BTC'; var cap=p[2]||'100';
+    burbuja3('⏳ Calculando entrada completa '+sym+' WILO...');
+    window.entradaCompletaWilo(sym, cap).then(r=>burbuja3(r.replace(/\n/g,'<br>')));
+    return;
+  }
+  if(t.startsWith('GUARDAR')){
+    var p=t.split(/\s+/);
+    if(p.length>=3) burbuja3(window.diarioWilo.guardar(p[1], p[2]));
+    else burbuja3('Usá así WILO: GUARDAR BTC 97000');
+    return;
+  }
+  if(t==='DIARIO' || t==='MIS ENTRADAS'){
+    burbuja3(window.diarioWilo.ver().replace(/\n/g,'<br>'));
+    return;
+  }
+  if(t==='BORRAR DIARIO'){
+    burbuja3(window.diarioWilo.borrar());
+    return;
+  }
+  if(_origResp3) return _origResp3(texto);
+};
+window.preguntarBotWP = window.responderBotWP;
+})();

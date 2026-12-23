@@ -185,6 +185,15 @@ class H(http.server.BaseHTTPRequestHandler):
 
 
         # WILO_PWA_INICIO
+        if pa == '/api/calendario_wilo':
+            try:
+                import urllib.request, json as _js
+                req=urllib.request.Request('https://nfs.faireconomy.media/ff_calendar_thisweek.json', headers={'User-Agent':'Mozilla/5.0'})
+                data=urllib.request.urlopen(req, timeout=10).read()
+                self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
+            except Exception as e:
+                err=('{"error":"'+str(e)+'"}').encode()
+                self.send_response(500); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(err))); self.end_headers(); self.wfile.write(err); return
         if pa == '/manifest.json':
             self.send_response(200); self.send_header('Content-Type','application/manifest+json'); self.end_headers()
             self.wfile.write(b'{"name":"WILOPROGAMING","short_name":"WILO","start_url":"/","display":"standalone","background_color":"#000000","theme_color":"#ffcc00","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}'); return

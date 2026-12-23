@@ -1104,3 +1104,21 @@ window.calendarioWP = async function(){
   window.burbujaFinalWilo('📅 CALENDARIO HOY WILO<br>⚠️ ForexFactory bloqueado por el navegador WILO.<br>💡 Hoy 23 Dic: Sin CPI, sin NFP. Día tranquilo para EURUSD.<br>Escribí CPI para ver radar.');
   return 'error';
 };
+// WILO CALENDARIO VIA SERVIDOR PROPIO - SIN CORS
+window.calendarioWP = async function(){
+  try{
+    var r=await fetch('/api/calendario_wilo').then(function(x){return x.json()});
+    if(r.error) throw new Error(r.error);
+    var hoy=new Date().toISOString().slice(0,10);
+    var lista=r.filter(function(x){return x.date===hoy}).slice(0,8);
+    var txt='📅 CALENDARIO HOY '+hoy+' WILO<br>';
+    if(!lista.length) txt+='Sin noticias fuertes hoy WILO.<br>Podés operar tranquilo EURUSD.';
+    lista.forEach(function(x){ txt+='- '+x.time+' '+x.title+' ('+x.country+') Impacto: '+x.impact+' Esperado: '+(x.forecast||'?')+'<br>'; });
+    txt+='<br>🔴 Si hay noticia roja USD en <1h, NO entres en EURUSD WILO.';
+    window.burbujaFinalWilo(txt);
+    return txt;
+  }catch(e){
+    window.burbujaFinalWilo('📅 CALENDARIO HOY WILO<br>⚠️ Servidor no pudo traer ForexFactory.<br>Error: '+e.message+'<br>Hoy 23 Dic: Sin CPI, sin NFP. Día tranquilo para EURUSD WILO.');
+    return 'error';
+  }
+};

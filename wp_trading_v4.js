@@ -1,3 +1,4 @@
+window.abrirBotWP=function(){try{var b=document.getElementById('wilo_bot');if(b){b.style.display='flex';return} if(window.crearBotWP){var c=window.crearBotWP(); if(c) c.style.display='flex';}}catch(e){alert('ERROR WILO: '+e.message)}};
 async function _fW(u){try{var r=await fetch(u);if(!r.ok)return null;return await r.json()}catch(e){return null}}
 // WP TRADING V4 SMC - WILO - ARCHIVO LIMPIO FINAL - TODO EN UNO
 (function(){
@@ -527,32 +528,4 @@ window.velasBinanceWilo=async function(simbolo){
     if(!Array.isArray(j)) return null;
     return j.map(k=>({o:parseFloat(k[1]),h:parseFloat(k[2]),l:parseFloat(k[3]),c:parseFloat(k[4])}));
   }catch(e){return null}
-};
-
-// === PARCHE WILO CELULAR - ABRIR BOT SIEMPRE FUNCIONA ===
-window.cerrarBotWP = window.cerrarBotWP || function(){
-  var b=document.getElementById('wilo_bot');
-  if(b) b.style.display='none';
-};
-window.abrirBotWP = function(){
-  var b=document.getElementById('wilo_bot');
-  if(b){ b.style.display='flex'; return; }
-  var d=document.createElement('div');
-  d.id='wilo_bot';
-  d.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center';
-  d.innerHTML="<div style='background:#0f0f1e;width:100%;max-width:420px;height:88%;border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column'><div style='background:linear-gradient(90deg,#25D366,#00ff88,#ffcc00);padding:16px;color:#000;font-weight:900;display:flex;justify-content:space-between;align-items:center'><span>🤖 WP TRADING V4 • SMC PRO</span><span onclick=\"window.cerrarBotWP()\" style='cursor:pointer;font-size:22px'>✕</span></div><div id=\"wilo_msgs\" style='flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;color:#fff;text-align:left'><div style=\"background:#1a1a2e;padding:10px;border-radius:12px\">Hola WILO 👋 ¿Qué par querés analizar? Ej: BTC, EURUSD, XAUUSD</div></div><div style='display:flex;gap:8px;padding:10px;background:#0a0a15'><input id=\"wilo_input\" placeholder=\"Escribí BTC, EURUSD...\" style='flex:1;padding:12px;border-radius:20px;border:none;outline:none'><button onclick=\"window.enviarBotWP2()\" style='background:#25D366;border:none;padding:12px 16px;border-radius:20px;font-weight:900'>➤</button></div></div>";
-  d.onclick=function(e){ if(e.target===d) window.cerrarBotWP(); };
-  document.body.appendChild(d);
-  var inp=document.getElementById('wilo_input');
-  if(inp) inp.focus();
-};
-window.enviarBotWP2 = function(){
-  var i=document.getElementById('wilo_input');
-  if(!i||!i.value.trim()) return;
-  var v=i.value; i.value='';
-  var msgs=document.getElementById('wilo_msgs');
-  if(msgs){ var m=document.createElement('div'); m.style.cssText='background:#25D366;color:#000;padding:10px;border-radius:12px;align-self:flex-end;max-width:85%'; m.textContent=v; msgs.appendChild(m); }
-  if(window.responderBotWP){ window.responderBotWP(v); return; }
-  if(window.preguntarBotWP){ window.preguntarBotWP(v); return; }
-  if(msgs){ var r=document.createElement('div'); r.style.cssText='background:#1a1a2e;padding:10px;border-radius:12px;color:#fff'; r.textContent='Bot cargado en modo simple WILO. Decime el par y te lo analizo.'; msgs.appendChild(r); msgs.scrollTop=msgs.scrollHeight; }
 };

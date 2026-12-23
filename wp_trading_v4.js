@@ -595,3 +595,90 @@ window.responderBotWP = function(texto){
 };
 window.preguntarBotWP = window.responderBotWP;
 })();
+
+// === WILO TANDA 2 - CALENDARIO + SENTIMIENTO + BACKTEST ===
+(function(){
+if(window._wiloTanda2) return; window._wiloTanda2=true;
+
+function burbuja2(html){ var m=document.getElementById('wilo_msgs'); if(!m) return; var d=document.createElement('div'); d.style.cssText='background:#1a1a2e;padding:10px;border-radius:12px;color:#fff'; d.innerHTML=html; m.appendChild(d); m.scrollTop=m.scrollHeight; }
+
+// 1. CALENDARIO PRO - usa lo que ya tenes de calendarioWP + noticias rojas
+window.calendarioProWilo = async function(){
+  try{
+    var txt='';
+    if(window.calendarioWP){ try{ txt = await window.calendarioWP(); }catch(e){} }
+    if(!txt) txt='Calendario no disponible';
+    return '📅 CALENDARIO HOY WILO\n'+txt+'\n\n🔴 Regla WILO: Si hay noticia roja en USD en menos de 1 hora, NO entres en EURUSD / ORO / BTC. Esperá que pase.';
+  }catch(e){ return 'Error calendario WILO: '+e.message; }
+};
+
+// 2. SENTIMIENTO - DXY + BTC + ORO para decirte si el mercado está alcista o bajista
+window.sentimientoWilo = async function(){
+  try{
+    var out=[];
+    // DXY
+    try{ var dxy = await window.calcDXY(); out.push('💵 DXY: '+dxy+' '+(parseFloat(dxy)>106?'| Dólar FUERTE = malo para ORO/BTC 🔻':'| Dólar débil = bueno para ORO/BTC 🚀')); }catch(e){ out.push('💵 DXY: sin datos'); }
+    // BTC 24h
+    try{
+      var v = await window.velasBinanceWilo('BTCUSDT');
+      if(v && v.length>25){
+        var ahora=parseFloat(v[v.length-1][4]);
+        var ayer=parseFloat(v[v.length-25][4]);
+        var cambio=((ahora-ayer)/ayer*100);
+        out.push('₿ BTC 24h: '+cambio.toFixed(2)+'% '+(cambio>1?'| Sentimiento ALCISTA 🚀':cambio<-1?'| Sentimiento BAJISTA 🔻':'| Sentimiento LATERAL 😐'));
+      }
+    }catch(e){}
+    // RSI si existe
+    try{ if(window.rsiWilo){ var r=await window.rsiWilo('BTCUSDT'); out.push('📈 RSI BTC: '+r); } }catch(e){}
+    return '🧠 SENTIMIENTO WILO\n'+out.join('\n')+'\n\n💡 Si DXY fuerte + BTC bajista = no compres. Si DXY débil + BTC alcista = buscá compra.';
+  }catch(e){ return 'Error sentimiento WILO: '+e.message; }
+};
+
+// 3. BACKTEST RÁPIDO - "BACKTEST BTC" = si hubieras comprado ayer, ¿ganabas?
+window.backtestWilo = async function(sym){
+  try{
+    sym=(sym||'BTC').toUpperCase();
+    var par = sym.includes('USDT')?sym:(sym==='BTC'?'BTCUSDT':sym==='ETH'?'ETHUSDT':sym+'USDT');
+    var v = await window.velasBinanceWilo(par);
+    if(!v||v.length<50) return 'Sin datos para backtest '+sym;
+    var cierres=v.map(x=>parseFloat(x[4]));
+    var gan=0, per=0, total=0;
+    // Estrategia simple: si RSI-like sube 2 velas seguidas, compra, vende 5 velas después
+    for(var i=10;i<cierres.length-5;i++){
+      if(cierres[i]>cierres[i-1] && cierres[i-1]>cierres[i-2]){
+        total++;
+        if(cierres[i+5]>cierres[i]) gan++; else per++;
+      }
+    }
+    var win = total?((gan/total*100).toFixed(1)):0;
+    var ult=cierres[cierres.length-1];
+    var hace24=cierres[Math.max(0,cierres.length-25)];
+    var cambio=((ult-hace24)/hace24*100).toFixed(2);
+    return '📚 BACKTEST '+sym+' (últimas '+total+' señales)\n✅ Ganadoras: '+gan+'\n❌ Perdedoras: '+per+'\n🎯 Winrate: '+win+'%\n📊 Cambio 24h: '+cambio+'%\n\n💡 Si winrate > 60% WILO, la estrategia está caliente. Si < 50%, mejor esperar.';
+  }catch(e){ return 'Error backtest WILO: '+e.message; }
+};
+
+// 4. ENGANCHE - nuevos comandos, sin romper los viejos
+var _origResp2 = window.responderBotWP;
+window.responderBotWP = function(texto){
+  var t=(texto||'').toUpperCase().trim();
+  if(t.startsWith('CALENDARIO')||t==='NOTICIAS'){
+    burbuja2('⏳ Revisando calendario WILO...');
+    window.calendarioProWilo().then(r=>burbuja2(r.replace(/\n/g,'<br>')));
+    return;
+  }
+  if(t.startsWith('SENTIMIENTO')||t==='SENTIMIENTO' || t==='MERCADO'){
+    burbuja2('⏳ Leyendo sentimiento WILO...');
+    window.sentimientoWilo().then(r=>burbuja2(r.replace(/\n/g,'<br>')));
+    return;
+  }
+  if(t.startsWith('BACKTEST')){
+    var s=t.replace('BACKTEST','').trim()||'BTC';
+    burbuja2('⏳ Haciendo backtest '+s+' WILO...');
+    window.backtestWilo(s).then(r=>burbuja2(r.replace(/\n/g,'<br>')));
+    return;
+  }
+  if(_origResp2) return _origResp2(texto);
+};
+window.preguntarBotWP = window.responderBotWP;
+})();

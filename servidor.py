@@ -94,6 +94,9 @@ def load(f):
     return {}
 def save(f,d):
     try:
+        _CACHE_WILO[f]=d; _CACHE_TIEMPO[f]=_time_wilo.time()
+    except: pass
+    try:
         if _wdb and f==AU: _wdb.save_usuarios_todo(d)
     except: pass
     # WILO ANTI-BORRADO: nunca subir {} vacio si en la nube ya habia datos

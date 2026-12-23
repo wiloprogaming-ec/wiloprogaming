@@ -115,7 +115,7 @@ var delta = pts - guardados;
 if(delta<=0) return;
 guardados = pts;
 document.getElementById('guardado').innerText='Guardando +'+delta+' coins...';
-fetch('/guardar_puntos',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'u=YO&yo=YO&pts='+delta})
+fetch('/guardar_puntos',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'u='+(new URLSearchParams(location.search).get('yo')||'YO')+'&yo='+(new URLSearchParams(location.search).get('yo')||'YO')+'&pts='+delta})
 .then(r=>r.text()).then(t=>{
 document.getElementById('guardado').innerText = (t.indexOf('OK')>=0 ? '✅ +'+delta+' COINS guardados en tu perfil WILO!' : 'Guardado: '+t);
 }).catch(e=>{ document.getElementById('guardado').innerText='Sin internet, se guardara luego'; });

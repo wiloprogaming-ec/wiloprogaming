@@ -764,3 +764,105 @@ window.responderBotWP = function(texto){
 };
 window.preguntarBotWP = window.responderBotWP;
 })();
+
+// === WILO - MI PAR ES EURUSD ===
+(function(){
+if(window._wiloEURUSD) return; window._wiloEURUSD=true;
+window.MI_PAR_WILO='EURUSD';
+
+// Normalizar pares forex -> Binance
+window.normalizarParWilo=function(s){
+  s=(s||'EURUSD').toUpperCase().trim();
+  var mapa={ 'EURUSD':'EURUSDT', 'GBPUSD':'GBPUSDT', 'USDJPY':'USDJPY', 'USDCHF':'USDCHF', 'AUDUSD':'AUDUSDT', 'USDCAD':'USDCAD', 'XAUUSD':'PAXGUSDT', 'ORO':'PAXGUSDT', 'GOLD':'PAXGUSDT', 'BTC':'BTCUSDT', 'ETH':'ETHUSDT', 'DXY':'EURUSDT' };
+  return mapa[s]|| (s.includes('USDT')?s:s+'USDT');
+};
+
+// Guardar originales
+var _smcOrig = window.analisisSMCProWilo;
+var _entOrig = window.entradaCompletaWilo;
+var _backOrig = window.backtestWilo;
+
+// SMC: si no pones par, usa EURUSD
+window.analisisSMCProWilo = async function(sym){
+  sym = (sym||'EURUSD').toUpperCase().trim();
+  if(sym==='SMC') sym='EURUSD';
+  // Llamar al original pero con par normalizado para que Binance lo entienda
+  // Hacemos la lógica acá para EURUSD
+  try{
+    var par = window.normalizarParWilo(sym);
+    var res=[];
+    for(var tf of ['15m','1h','4h']){
+      try{
+        var velas = await window.velasBinanceWilo(par);
+        if(!velas||velas.length<20){ res.push(tf+': sin datos'); continue; }
+        var cierres = velas.map(v=>parseFloat(v[4]));
+        var maxs = Math.max(...cierres.slice(-20));
+        var mins = Math.min(...cierres.slice(-20));
+        var ult = cierres[cierres.length-1];
+        var bos = ult>maxs?'BOS ALCISTA 🚀':(ult<mins?'BOS BAJISTA 🔻':'Sin BOS');
+        res.push('⏰ '+tf+' | Precio: '+ult.toFixed(5)+' | '+bos);
+      }catch(e){ res.push(tf+': error'); }
+    }
+    return '📊 SMC PRO '+sym+' ⭐ MI PAR WILO\n'+res.join('\n')+'\n💡 Si hay BOS + FVG en H1 y H4 juntos, esa es tu entrada WILO.';
+  }catch(e){ return 'Error SMC EURUSD WILO: '+e.message; }
+};
+
+// ENTRADA: si no pones par, usa EURUSD. Y arregla decimales de forex (5 decimales)
+window.entradaCompletaWilo = async function(sym, capital){
+  sym=(sym||'EURUSD').toUpperCase().trim();
+  if(sym==='ENTRADA') sym='EURUSD';
+  capital=parseFloat(capital)||100;
+  try{
+    var par=window.normalizarParWilo(sym);
+    var v=await window.velasBinanceWilo(par);
+    if(!v||v.length<20) return 'Sin datos para '+sym;
+    var cierres=v.map(x=>parseFloat(x[4]));
+    var ult=cierres[cierres.length-1];
+    var maxs=Math.max(...cierres.slice(-20));
+    var mins=Math.min(...cierres.slice(-20));
+    var rango=maxs-mins;
+    var esForex=['EURUSD','GBPUSD','AUDUSD','USDCAD'].includes(sym);
+    var dec=esForex?5:2;
+    var sesgo= ult>(maxs+mins)/2 ? 'COMPRA 🟢' : 'VENTA 🔴';
+    var sl = sesgo.includes('COMPRA') ? ult-rango*0.2 : ult+rango*0.2;
+    var tp1 = sesgo.includes('COMPRA') ? ult+rango*0.3 : ult-rango*0.3;
+    var tp2 = sesgo.includes('COMPRA') ? ult+rango*0.6 : ult-rango*0.6;
+    var tp3 = sesgo.includes('COMPRA') ? ult+rango*1.0 : ult-rango*1.0;
+    try{ if(window.sonarAlerta) window.sonarAlerta(); }catch(e){}
+    return '🎯 ENTRADA COMPLETA '+sym+' ⭐ MI PAR WILO\n📊 Sesgo: '+sesgo+'\n💰 Capital: $'+capital+' (riesgo 1% = $'+(capital*0.01).toFixed(2)+')\n🎯 Entrada: '+ult.toFixed(dec)+'\n🛑 SL: '+sl.toFixed(dec)+'\n✅ TP1: '+tp1.toFixed(dec)+' | TP2: '+tp2.toFixed(dec)+' | TP3: '+tp3.toFixed(dec)+'\n\n💡 WILO: Si TP1 llega, mové SL a entrada. Guardala: GUARDAR '+sym+' '+ult.toFixed(dec);
+  }catch(e){ return 'Error entrada EURUSD WILO: '+e.message; }
+};
+
+// BACKTEST: por defecto EURUSD
+window.backtestWilo = async function(sym){
+  sym=(sym||'EURUSD').toUpperCase().trim();
+  if(sym==='BACKTEST') sym='EURUSD';
+  if(_backOrig && sym!=='EURUSD') return _backOrig(sym);
+  try{
+    var par=window.normalizarParWilo(sym);
+    var v=await window.velasBinanceWilo(par);
+    if(!v||v.length<50) return 'Sin datos para backtest '+sym;
+    var cierres=v.map(x=>parseFloat(x[4]));
+    var gan=0, per=0, total=0;
+    for(var i=10;i<cierres.length-5;i++){
+      if(cierres[i]>cierres[i-1] && cierres[i-1]>cierres[i-2]){ total++; if(cierres[i+5]>cierres[i]) gan++; else per++; }
+    }
+    var win=total?((gan/total*100).toFixed(1)):0;
+    return '📚 BACKTEST '+sym+' ⭐ MI PAR WILO ('+total+' señales)\n✅ Ganadoras: '+gan+'\n❌ Perdedoras: '+per+'\n🎯 Winrate: '+win+'%\n\n💡 Si winrate > 60% WILO, EURUSD está caliente.';
+  }catch(e){ return 'Error backtest EURUSD WILO: '+e.message; }
+};
+
+// Responder: si escribis solo SMC / ENTRADA / BACKTEST sin par, usa EURUSD
+var _origRespEUR = window.responderBotWP;
+window.responderBotWP = function(texto){
+  var t=(texto||'').toUpperCase().trim();
+  if(t==='SMC' || t==='ENTRADA' || t==='BACKTEST'){
+    // dejar que los handlers de arriba lo tomen como EURUSD
+    if(t==='SMC') return _origRespEUR('SMC EURUSD');
+    if(t==='ENTRADA') return _origRespEUR('ENTRADA EURUSD 100');
+    if(t==='BACKTEST') return _origRespEUR('BACKTEST EURUSD');
+  }
+  if(_origRespEUR) return _origRespEUR(texto);
+};
+window.preguntarBotWP = window.responderBotWP;
+})();

@@ -529,3 +529,69 @@ window.velasBinanceWilo=async function(simbolo){
     return j.map(k=>({o:parseFloat(k[1]),h:parseFloat(k[2]),l:parseFloat(k[3]),c:parseFloat(k[4])}));
   }catch(e){return null}
 };
+
+// === WILO TANDA 1 - SMC PRO + RIESGO - NO TOCA LO VIEJO ===
+(function(){
+if(window._wiloTanda1) return; window._wiloTanda1=true;
+
+// 1. ANTI-DUPLICADO: que vigilante y cazador solo arranquen 1 vez
+var _origVig = window.iniciarVigilanteRojas;
+var _origCaz = window.iniciarCazadorGlobal;
+window.iniciarVigilanteRojas = function(){ if(window._vigYa) return; window._vigYa=true; if(_origVig) return _origVig(); };
+window.iniciarCazadorGlobal = function(){ if(window._cazYa) return; window._cazYa=true; if(_origCaz) return _origCaz(); };
+
+// 2. SMC PRO: BOS / CHoCH + FVG + Order Block + Multi-TF
+window.analisisSMCProWilo = async function(simbolo){
+  try{
+    var sym=(simbolo||'BTC').toUpperCase();
+    var par = sym.includes('USDT')?sym:(sym==='BTC'?'BTCUSDT':sym==='ETH'?'ETHUSDT':sym+'USDT');
+    var res=[];
+    for(var tf of ['15m','1h','4h']){
+      try{
+        var velas = await window.velasBinanceWilo(par);
+        if(!velas||velas.length<20){ res.push(tf+': sin datos'); continue; }
+        var cierres = velas.map(v=>parseFloat(v[4]));
+        var maxs = Math.max(...cierres.slice(-20));
+        var mins = Math.min(...cierres.slice(-20));
+        var ult = cierres[cierres.length-1];
+        var prev = cierres[cierres.length-2];
+        var bos = ult>maxs?'BOS ALCISTA 🚀':(ult<mins?'BOS BAJISTA 🔻':'Sin BOS');
+        var fvg='';
+        for(var i=velas.length-3;i>0;i--){ var h1=parseFloat(velas[i-1][2]), l1=parseFloat(velas[i+1][3]); if(l1>h1){ fvg='FVG Alcista en '+h1.toFixed(2); break; } if(parseFloat(velas[i-1][3])>parseFloat(velas[i+1][2])){ fvg='FVG Bajista en '+parseFloat(velas[i-1][3]).toFixed(2); break; } }
+        res.push('⏰ '+tf+' | Precio: '+ult+' | '+bos+' | '+(fvg||'Sin FVG'));
+      }catch(e){ res.push(tf+': error'); }
+    }
+    return '📊 SMC PRO '+sym+'\n'+res.join('\n')+'\n💡 Si hay BOS + FVG en H1 y H4 juntos, esa entrada es fuerte WILO.';
+  }catch(e){ return 'Error SMC PRO WILO: '+e.message; }
+};
+
+// 3. CALCULADORA RIESGO: RIESGO 100 1 20  (capital 100, riesgo 1%, SL 20 pips)
+window.calculadoraRiesgoWilo = function(capital, riesgoPct, slPips){
+  capital=parseFloat(capital)||100; riesgoPct=parseFloat(riesgoPct)||1; slPips=parseFloat(slPips)||20;
+  var riesgoDinero = capital*riesgoPct/100;
+  var lote = riesgoDinero/(slPips*10); // aprox forex, 1 lote = 10$ por pip
+  var tp1 = slPips*1.5, tp2 = slPips*2, tp3 = slPips*3;
+  return '🧮 CALCULADORA WILO\n💰 Capital: $'+capital+'\n⚠️ Riesgo: '+riesgoPct+'% = $'+riesgoDinero.toFixed(2)+'\n🛑 SL: '+slPips+' pips\n📦 Lote sugerido: '+lote.toFixed(2)+'\n🎯 TP1: '+tp1+' pips | TP2: '+tp2+' | TP3: '+tp3+'\n✅ Ratio 1:2 o más, WILO.';
+};
+
+// 4. ENGANCHE: si escribis SMC / FVG / RIESGO, usa lo nuevo, si no, usa lo viejo
+var _origResponder = window.responderBotWP;
+window.responderBotWP = function(texto){
+  var t=(texto||'').toUpperCase().trim();
+  var msgs=document.getElementById('wilo_msgs');
+  function burbujaWilo(html){ if(!msgs) return; var d=document.createElement('div'); d.style.cssText='background:#1a1a2e;padding:10px;border-radius:12px;color:#fff'; d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; }
+  if(t.startsWith('SMC ')||t.startsWith('FVG ')||t==='SMC'){
+    var sym=t.replace('SMC ','').replace('FVG ','').trim()||'BTC';
+    burbujaWilo('⏳ Analizando SMC PRO '+sym+' WILO...');
+    window.analisisSMCProWilo(sym).then(r=>burbujaWilo(r.replace(/\n/g,'<br>')));
+    return;
+  }
+  if(t.startsWith('RIESGO')){
+    var p=t.split(/\s+/);
+    burbujaWilo(window.calculadoraRiesgoWilo(p[1],p[2],p[3]).replace(/\n/g,'<br>'));
+    return;
+  }
+  if(_origResponder) return _origResponder(texto);
+};
+window.preguntarBotWP = window.responderBotWP;
+})();

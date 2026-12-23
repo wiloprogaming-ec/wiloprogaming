@@ -895,3 +895,81 @@ window.entradaEURUSD = window.entradaWP;
 window.entradaEurusd = window.entradaWP;
 
 })();
+
+// === WILO TANDA 4 - ALERTA CPI / INFLACION EN VIVO SIN RETRASO ===
+(function(){
+if(window._wiloCPI) return; window._wiloCPI=true;
+
+function burbujaCPI(html){ var m=document.getElementById('wilo_msgs'); if(!m) return; var d=document.createElement('div'); d.style.cssText='background:linear-gradient(90deg,#ff0000,#ffcc00);padding:12px;border-radius:12px;color:#000;font-weight:900'; d.innerHTML=html; m.appendChild(d); m.scrollTop=m.scrollHeight; }
+function sonarFuerte(){ try{ if(window.sonarAlerta) window.sonarAlerta(); }catch(e){} try{ var ctx=new (window.AudioContext||window.webkitAudioContext)(); [0,0.2,0.4].forEach(function(t){ var o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+0.15); }); }catch(e){} }
+
+// Revisar calendario esta semana - fuente rapida ForexFactory
+window.revisarCPIWilo = async function(){
+  try{
+    var url='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+    var r=await fetch(url);
+    var datos=await r.json();
+    var hoy=new Date().toISOString().slice(0,10);
+    var importantes=datos.filter(x=>{
+      var t=(x.title||'').toUpperCase();
+      return (t.includes('CPI')||t.includes('INFLA')||t.includes('PPI')||t.includes('NFP')||t.includes('NON-FARM')||t.includes('FOMC')||t.includes('RATE')||t.includes('INTEREST')) && (x.country==='USD'||x.country==='EUR');
+    });
+    var conDato=importantes.filter(x=>x.actual && x.actual!=='');
+    var sinDato=importantes.filter(x=>!x.actual || x.actual==='');
+    var txt='🚨 RADAR INFLACIÓN WILO - SUPER ACTUAL\n';
+    txt+='⏰ Revisado ahora: '+new Date().toLocaleTimeString('es-EC')+'\n\n';
+    if(conDato.length){
+      conDato.slice(-3).forEach(x=>{
+        var act=parseFloat(x.actual), fore=parseFloat(x.forecast), prev=parseFloat(x.previous);
+        var impacto = !isNaN(act)&&!isNaN(fore) ? (act>fore?'🔴 MÁS ALTO que esperado = DÓLAR FUERTE = EURUSD BAJA 🔻':'🟢 MÁS BAJO que esperado = DÓLAR DÉBIL = EURUSD SUBE 🚀') : '';
+        txt+='✅ YA SALIÓ: '+x.title+' ('+x.country+')\nActual: '+x.actual+' | Esperado: '+x.forecast+' | Anterior: '+x.previous+'\n'+impacto+'\n\n';
+      });
+      sonarFuerte();
+    } else {
+      txt+='⏳ Todavía no salió el dato de hoy WILO.\n';
+    }
+    if(sinDato.length){
+      txt+='📅 PRÓXIMOS DATOS CALIENTES:\n';
+      sinDato.slice(0,4).forEach(x=>{ txt+='- '+x.date+' '+x.time+' '+x.title+' ('+x.country+') Esperado: '+(x.forecast||'?')+'\n'; });
+    }
+    txt+='\n💡 WILO: Si CPI sale ALTO, NO compres EURUSD. Si sale BAJO, buscá COMPRA.';
+    return txt;
+  }catch(e){ return 'Error radar CPI WILO: '+e.message+'\nProbá en 10 segundos, la fuente a veces se satura justo cuando sale el dato.'; }
+};
+
+// Vigilante CPI: cada 20 segundos cuando estás en la app
+window.iniciarVigilanteCPI = function(){
+  if(window._vigCPIYa) return; window._vigCPIYa=true;
+  var yaAvisados={};
+  setInterval(async function(){
+    try{
+      var url='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+      var r=await fetch(url); var datos=await r.json();
+      datos.forEach(function(x){
+        var t=(x.title||'').toUpperCase();
+        if((t.includes('CPI')||t.includes('PPI')||t.includes('NFP')) && x.actual && x.actual!=='' && !yaAvisados[x.title+x.date]){
+          yaAvisados[x.title+x.date]=true;
+          sonarFuerte();
+          burbujaCPI('🚨🚨 DATO SALIÓ AHORA WILO 🚨🚨<br>'+x.title+'<br>Actual: '+x.actual+' | Esperado: '+x.forecast+'<br>'+(parseFloat(x.actual)>parseFloat(x.forecast)?'🔴 DÓLAR FUERTE = EURUSD BAJA':'🟢 DÓLAR DÉBIL = EURUSD SUBE'));
+          if(window.pedirPermisoNoti) try{ new Notification('🚨 CPI SALIÓ WILO: '+x.title+' Actual '+x.actual); }catch(e){}
+        }
+      });
+    }catch(e){}
+  }, 20000); // 20 segundos = sin retraso
+  return 'Vigilante CPI activado WILO, revisa cada 20 segundos';
+};
+window.iniciarVigilanteCPI();
+
+// Enganche comandos
+var _origResp4 = window.responderBotWP;
+window.responderBotWP = function(texto){
+  var t=(texto||'').toUpperCase().trim();
+  if(t==='CPI' || t==='INFLACION' || t==='INFLACIÓN' || t==='DATO' || t==='NFP'){
+    burbujaCPI('⏳ Revisando dato de inflación AHORA MISMO WILO...');
+    window.revisarCPIWilo().then(r=>burbujaCPI(r.replace(/\n/g,'<br>')));
+    return;
+  }
+  if(_origResp4) return _origResp4(texto);
+};
+window.preguntarBotWP = window.responderBotWP;
+})();

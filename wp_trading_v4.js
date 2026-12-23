@@ -982,3 +982,44 @@ window.responderBotWP = function(texto){
 };
 window.preguntarBotWP = window.responderBotWP;
 })();
+// WILO FIX FINAL PARTE 1
+(function(){
+if(window._wiloFixFinal) return; window._wiloFixFinal=true;
+window._origPreguntarWilo = window.preguntarBotWP;
+window._origEnviarWilo = window.enviarBotWP;
+window.burbujaFinalWilo = function(html){
+  var c=document.getElementById('wilo_chat'); if(!c) return;
+  c.innerHTML+="<div style='padding:11px 14px;border-radius:18px;margin-bottom:8px;max-width:88%;font-size:14px;background:#1e1e35;color:#fff'>"+html+"</div>";
+  c.scrollTop=c.scrollHeight;
+};
+})();
+// WILO FIX FINAL PARTE 2
+(function(){
+window.preguntarBotWP = function(t){
+  var up=(t||'').toUpperCase().trim();
+  if(up==='CALENDARIO'){
+    window.burbujaFinalWilo('⏳ Revisando calendario WILO...');
+    if(window.calendarioWP) window.calendarioWP();
+    return;
+  }
+  if(up==='CPI'){
+    window.burbujaFinalWilo('⏳ Revisando CPI WILO...');
+    if(window.revisarCPIWilo) window.revisarCPIWilo().then(function(r){ window.burbujaFinalWilo(r.replace(/\n/g,'<br>')); });
+    return;
+  }
+  if(up.startsWith('ENTRADA')||up==='ENTRADA'){
+    var p=up.split(/\s+/); var sym=p[1]||'EURUSD';
+    window.burbujaFinalWilo('⏳ Calculando entrada '+sym+' WILO...');
+    if(window.entradaCompletaWilo) window.entradaCompletaWilo(sym,100).then(function(r){ window.burbujaFinalWilo(r.replace(/\n/g,'<br>')); });
+    return;
+  }
+  if(window._origPreguntarWilo) return window._origPreguntarWilo(t);
+};
+window.enviarBotWP = function(){
+  var i=document.getElementById('wilo_input'); if(!i||!i.value.trim()) return;
+  var v=i.value; i.value='';
+  window.burbujaFinalWilo(v);
+  window.preguntarBotWP(v);
+};
+console.log('WILO FIX FINAL ACTIVADO');
+})();

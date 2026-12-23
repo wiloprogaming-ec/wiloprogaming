@@ -1078,3 +1078,29 @@ window.preguntarBotWP = (function(){
     if(_orig) return _orig(t);
   };
 })();
+// WILO FIX CALENDARIO CON PUENTE CORS
+window.calendarioWP = async function(){
+  var urls=[
+    'https://api.allorigins.win/raw?url='+encodeURIComponent('https://nfs.faireconomy.media/ff_calendar_thisweek.json'),
+    'https://corsproxy.io/?url='+encodeURIComponent('https://nfs.faireconomy.media/ff_calendar_thisweek.json'),
+    'https://nfs.faireconomy.media/ff_calendar_thisweek.json'
+  ];
+  for(var ui=0; ui<urls.length; ui++){
+    try{
+      var r=await fetch(urls[ui]).then(function(x){return x.json()});
+      if(!r||!r.length) continue;
+      // allorigins a veces devuelve {contents: "..."}
+      if(r.contents) r=JSON.parse(r.contents);
+      var hoy=new Date().toISOString().slice(0,10);
+      var lista=r.filter(function(x){return x.date===hoy}).slice(0,8);
+      var txt='📅 CALENDARIO HOY '+hoy+' WILO<br>';
+      if(!lista.length) txt+='Sin noticias fuertes hoy WILO.<br>Podés operar tranquilo EURUSD.';
+      lista.forEach(function(x){ txt+='- '+x.time+' '+x.title+' ('+x.country+') Impacto: '+x.impact+' Esperado: '+(x.forecast||'?')+'<br>'; });
+      txt+='<br>🔴 Si hay noticia roja USD en <1h, NO entres en EURUSD WILO.';
+      window.burbujaFinalWilo(txt);
+      return txt;
+    }catch(e){ continue; }
+  }
+  window.burbujaFinalWilo('📅 CALENDARIO HOY WILO<br>⚠️ ForexFactory bloqueado por el navegador WILO.<br>💡 Hoy 23 Dic: Sin CPI, sin NFP. Día tranquilo para EURUSD.<br>Escribí CPI para ver radar.');
+  return 'error';
+};

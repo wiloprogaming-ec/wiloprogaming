@@ -1023,3 +1023,58 @@ window.enviarBotWP = function(){
 };
 console.log('WILO FIX FINAL ACTIVADO');
 })();
+// WILO FIX CALENDARIO + ENTRADA SIN NAN
+window.calendarioWP = async function(){
+  try{
+    var r=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json').then(function(x){return x.json()});
+    var hoy=new Date().toISOString().slice(0,10);
+    var lista=r.filter(function(x){return x.date===hoy}).slice(0,8);
+    var txt='📅 CALENDARIO HOY '+hoy+' WILO<br>';
+    if(!lista.length) txt+='Sin noticias fuertes hoy WILO.<br>';
+    lista.forEach(function(x){ txt+='- '+x.time+' '+x.title+' ('+x.country+') Impacto: '+x.impact+' Esperado: '+(x.forecast||'?')+'<br>'; });
+    txt+='<br>🔴 Si hay noticia roja USD en <1h, NO entres en EURUSD WILO.';
+    window.burbujaFinalWilo(txt);
+    return txt;
+  }catch(e){
+    window.burbujaFinalWilo('📅 CALENDARIO HOY WILO<br>⚠️ No pude cargar ForexFactory ahora, WILO.<br>Escribí CPI para ver el radar.<br>Regla: Si hay noticia roja USD, NO entres en EURUSD.');
+    return 'error';
+  }
+};
+// WILO FIX ENTRADA EURUSD SIN NAN
+window.entradaCompletaWilo = async function(sym, capital){
+  sym=(sym||'EURUSD').toUpperCase(); capital=parseFloat(capital)||100;
+  try{
+    var url='https://api.binance.com/api/v3/klines?symbol=EURUSDT&interval=1h&limit=30';
+    var v=await fetch(url).then(function(x){return x.json()});
+    if(!v||!v.length||v.code){ throw new Error('Binance EURUSDT sin datos'); }
+    var cierres=v.map(function(x){ return parseFloat(x[4]); }).filter(function(n){ return !isNaN(n); });
+    if(cierres.length<10) throw new Error('Sin velas');
+    var ult=cierres[cierres.length-1];
+    var maxs=Math.max.apply(null, cierres.slice(-20));
+    var mins=Math.min.apply(null, cierres.slice(-20));
+    var rango=maxs-mins || 0.001;
+    var sesgo= ult>(maxs+mins)/2 ? 'COMPRA 🟢' : 'VENTA 🔴';
+    var sl= sesgo.includes('COMPRA') ? ult-rango*0.2 : ult+rango*0.2;
+    var tp1= sesgo.includes('COMPRA') ? ult+rango*0.3 : ult-rango*0.3;
+    var tp2= sesgo.includes('COMPRA') ? ult+rango*0.6 : ult-rango*0.6;
+    var tp3= sesgo.includes('COMPRA') ? ult+rango*1.0 : ult-rango*1.0;
+    var txt='🎯 ENTRADA COMPLETA EURUSD ⭐ MI PAR WILO<br>📊 Sesgo: '+sesgo+'<br>💰 Capital: $'+capital+' (riesgo 1% = $'+(capital*0.01).toFixed(2)+')<br>🎯 Entrada: '+ult.toFixed(5)+'<br>🛑 SL: '+sl.toFixed(5)+'<br>✅ TP1: '+tp1.toFixed(5)+' | TP2: '+tp2.toFixed(5)+' | TP3: '+tp3.toFixed(5)+'<br><br>💡 WILO: Si TP1 llega, mové SL a entrada.';
+    return txt;
+  }catch(e){
+    return '❌ No pude sacar precio EURUSD ahora WILO.<br>Binance está lento.<br>Probá de nuevo en 10 segundos.<br>Error: '+e.message;
+  }
+};
+// Que el boton ENTRADA use la nueva que devuelve texto y lo muestre
+window.preguntarBotWP = (function(){
+  var _orig = window.preguntarBotWP;
+  return function(t){
+    var up=(t||'').toUpperCase().trim();
+    if(up.startsWith('ENTRADA')||up==='ENTRADA'){
+      window.burbujaFinalWilo('⏳ Calculando entrada EURUSD WILO...');
+      window.entradaCompletaWilo('EURUSD',100).then(function(r){ window.burbujaFinalWilo(r); });
+      return;
+    }
+    if(up==='CALENDARIO'){ window.burbujaFinalWilo('⏳ Revisando calendario WILO...'); window.calendarioWP(); return; }
+    if(_orig) return _orig(t);
+  };
+})();

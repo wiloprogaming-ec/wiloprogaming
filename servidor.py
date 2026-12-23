@@ -187,9 +187,9 @@ class H(http.server.BaseHTTPRequestHandler):
         # WILO_PWA_INICIO
         if pa == '/api/calendario_wilo':
             try:
-                import urllib.request, json as _js
-                req=urllib.request.Request('https://nfs.faireconomy.media/ff_calendar_thisweek.json', headers={'User-Agent':'Mozilla/5.0'})
-                data=urllib.request.urlopen(req, timeout=10).read()
+                import urllib.request as _ureq
+                req=_ureq.Request('https://nfs.faireconomy.media/ff_calendar_thisweek.json', headers={'User-Agent':'Mozilla/5.0'})
+                data=_ureq.urlopen(req, timeout=10).read()
                 self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
             except Exception as e:
                 err=('{"error":"'+str(e)+'"}').encode()

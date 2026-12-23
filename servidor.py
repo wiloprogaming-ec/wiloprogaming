@@ -187,12 +187,25 @@ class H(http.server.BaseHTTPRequestHandler):
         # WILO_PWA_INICIO
         if pa == '/api/calendario_wilo':
             try:
-                import urllib.request as _ureq
-                req=_ureq.Request('https://nfs.faireconomy.media/ff_calendar_thisweek.json', headers={'User-Agent':'Mozilla/5.0'})
-                data=_ureq.urlopen(req, timeout=10).read()
+                import time as _time, os as _os, urllib.request as _ureq
+                _cf='/tmp/wilo_cal.json'
+                # si hay cache de menos de 10 min, usarlo WILO
+                if _os.path.exists(_cf) and _time.time()-_os.path.getmtime(_cf)<600:
+                    data=open(_cf,'rb').read()
+                else:
+                    req=_ureq.Request('https://nfs.faireconomy.media/ff_calendar_thisweek.json', headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+                    data=_ureq.urlopen(req, timeout=10).read()
+                    open(_cf,'wb').write(data)
                 self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
             except Exception as e:
-                err=('{"error":"'+str(e)+'"}').encode()
+                # si falla por 429, devolver cache viejo si existe
+                try:
+                    import os as _os2
+                    if _os2.path.exists('/tmp/wilo_cal.json'):
+                        data=open('/tmp/wilo_cal.json','rb').read()
+                        self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
+                except: pass
+                err=('{"error":"'+str(e).replace('"','')+'"}').encode()
                 self.send_response(500); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(err))); self.end_headers(); self.wfile.write(err); return
         if pa == '/manifest.json':
             self.send_response(200); self.send_header('Content-Type','application/manifest+json'); self.end_headers()

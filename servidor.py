@@ -928,11 +928,11 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             self.send(html_candy); return
         self.send(LOGIN_BONITO)
     def do_HEAD(self):
-  self.send_response(200)
-  self.send_header("Content-Type","text/html")
-  self.end_headers()
-  return
-def do_POST(self):
+        self.send_response(200)
+        self.send_header("Content-Type","text/html")
+        self.end_headers()
+        return
+    def do_POST(self):
         l=int(self.headers.get("Content-Length",0)); d=urllib.parse.parse_qs(self.rfile.read(l).decode()); yo=d.get("yo",[""])[0].lower()
         if self.path=="/login":
             nom=d.get("usuario",[""])[0].lower().strip(); clave=d.get("clave",[""])[0].strip(); u=load(AU)

@@ -1084,3 +1084,30 @@ print('REVISA wilo-log.txt para ver que virus encontro')
             self.send("OK"); return
 
 http.server.ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT",8000))), H).serve_forever()
+
+@app.route('/admin-crear', methods=['GET','POST'])
+def admin_crear():
+    from flask import request, session
+    if session.get('usuario') != 'wiloprogaming':
+        return "Solo admin WILO"
+    if request.method == 'POST':
+        import json, random, string
+        u = request.form.get('usuario','').strip().lower()
+        clave = request.form.get('clave','')
+        us = json.load(open('usuarios.json'))
+        codigo = 'WILO-' + ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+        us[u] = {'clave': clave, 'codigo': codigo}
+        json.dump(us, open('usuarios.json','w'), indent=2)
+        try:
+            import wilo_db as _w; _w.save_usuarios_todo(us)
+        except: pass
+        return f"""<div style='font-family:sans-serif;text-align:center;padding:40px;background:#0a0a0a;color:white;min-height:100vh'>
+        <h1>✅ USUARIO CREADO</h1><h2>{u}</h2><p>Clave: {clave}</p>
+        <p>🔐 CODIGO DE RESPALDO - COPIALO Y DASELO:</p>
+        <div style='background:#00ccff;color:black;font-size:36px;font-weight:bold;padding:20px;border-radius:15px;display:inline-block'>{codigo}</div>
+        <br><br><a href='/admin-crear' style='color:#00ccff'>← Crear otro usuario</a></div>"""
+    return """<div style='font-family:sans-serif;text-align:center;padding:40px;background:#0a0a0a;color:white;min-height:100vh'>
+    <h1>👑 CREAR USUARIO - ADMIN WILO</h1>
+    <form method='POST'><input name='usuario' placeholder='Usuario nuevo' required style='padding:12px;margin:5px;border-radius:10px'><br>
+    <input name='clave' placeholder='Clave' required style='padding:12px;margin:5px;border-radius:10px'><br><br>
+    <button style='background:#00ccff;padding:12px 30px;border:none;border-radius:10px;font-weight:bold'>CREAR + VER CODIGO</button></form></div>"""
